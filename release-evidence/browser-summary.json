@@ -1,0 +1,18 @@
+{
+  "reviewDate": "2026-11-21",
+  "status": "blocked",
+  "reason": "npm run test:browser attempted; Playwright Chromium executable is not installed in this environment",
+  "localServer": "Started at http://127.0.0.1:8080; connected browser could not reach it",
+  "screenReaderTested": false,
+  "physicalDeviceTested": false,
+  "currentRunnerTargets": [
+    "SOS emergency dialog",
+    "motion-monitor limits",
+    "synthetic trace isolation",
+    "responsive route matrix",
+    "medical-term search and bookmarks",
+    "translation unavailable state",
+    "local first-aid emergency response",
+    "offline first-aid page"
+  ]
+}
