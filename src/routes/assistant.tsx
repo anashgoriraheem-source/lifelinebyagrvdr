@@ -16,6 +16,16 @@ export const Route = createFileRoute("/assistant")({
   validateSearch: (search: Record<string, unknown>): { guide?: string } => ({
     guide: typeof search.guide === "string" && guideById(search.guide) ? search.guide : undefined,
   }),
+  head: () => ({
+    meta: [
+      { title: "Assistant · Lifeline" },
+      {
+        name: "description",
+        content:
+          "Lifeline's on-device first-aid assistant: search emergency guidance and the medical-terms library.",
+      },
+    ],
+  }),
   component: AssistantPage,
 });
 const titlesHi: Record<string, string> = {
@@ -84,11 +94,26 @@ function AssistantPage() {
     setUnmatched(!match && !guideMatch);
   };
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-4 pb-32 pt-8">
-      <h1 className="font-display text-3xl font-bold">{t("release.aid")}</h1>
-      <p className="mt-3">{t("release.noDelivery")}</p>
+    <main id="main-content" tabIndex={-1} className="ll-learn">
+      <div className="ll-shell" style={{ maxWidth: 900 }}>
+        <section className="ll-ai-hero" aria-labelledby="assistant-title">
+          <div>
+            <span className="ll-eyebrow">Lifeline Assistant</span>
+            <h1 id="assistant-title">
+              Your AI
+              <span>Health Assistant</span>
+            </h1>
+            <p>
+              Ask about a symptom, look up a medical term, or open a real first-aid guide. The
+              search runs on this device — nothing is sent to an AI service.
+            </p>
+          </div>
+          <div className="ll-ai-art" aria-hidden="true">
+            <img src="/brand/learn-assistant.png" alt="" />
+          </div>
+        </section>
       <section
-        className="mt-5 rounded-xl border border-border bg-card p-4"
+        className="ll-panel mt-5"
         aria-label="Choose guidance mode"
       >
         <h2 className="font-semibold">Choose how Lifeline helps</h2>
@@ -134,8 +159,11 @@ function AssistantPage() {
       <p className="mt-5 rounded-lg border border-border p-4 text-sm">
         {t("release.guidanceLanguage")}
       </p>
+      <p className="ll-sos-hint mt-3 text-start">
+        {t("release.noDelivery")}
+      </p>
       <form
-        className="mt-5 rounded-lg border border-border p-4"
+        className="ll-panel mt-5"
         onSubmit={(e) => {
           e.preventDefault();
           setUrgent(detectEmergency(question).emergent);
@@ -149,7 +177,7 @@ function AssistantPage() {
         </label>
         <textarea
           id="first-aid-search"
-          className="mt-3 w-full rounded-lg border border-border p-3"
+          className="ll-field mt-3"
           rows={2}
           maxLength={1000}
           value={question}
@@ -213,7 +241,7 @@ function AssistantPage() {
         <section
           lang="en-IN"
           aria-labelledby="guide-title"
-          className="mt-5 rounded-xl border border-border bg-card p-5"
+          className="ll-panel mt-5"
         >
           <h2 id="guide-title" className="text-xl font-bold">
             {guide.title}
@@ -277,6 +305,7 @@ function AssistantPage() {
       <Button asChild variant="outline" className="mt-5 h-auto min-h-12 whitespace-normal">
         <a href="/offline.html">{t("release.offline")}</a>
       </Button>
+      </div>
     </main>
   );
 }

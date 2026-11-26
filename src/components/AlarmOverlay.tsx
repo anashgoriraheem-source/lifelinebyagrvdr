@@ -29,6 +29,7 @@ const SENSOR_SOURCES = new Set<AlarmReason["type"]>(["fall", "jolt", "stillness"
 export function AlarmOverlay() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const alarm = useApp((s) => s.alarm);
+  const sos = useApp((s) => s.sos);
   const country = useApp((s) => s.countryCode);
   const contacts = useApp((s) => s.contacts);
   const fix = useApp((s) => s.location.fix);
@@ -87,7 +88,7 @@ export function AlarmOverlay() {
     "flex min-h-12 items-center rounded-lg border border-border px-4 py-3 font-semibold text-primary underline underline-offset-4";
   return (
     <Dialog.Root
-      open={alarm.phase !== "idle"}
+      open={alarm.phase !== "idle" && !sos}
       onOpenChange={(open) => {
         if (!open) clear();
       }}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Open book + graduation cap mark, drawn as gold strokes. -->
+    <path
+        android:fillColor="#F6B81E"
+        android:pathData="M54,28 L78,38 L54,48 L30,38 Z" />
+    <path
+        android:strokeColor="#F6B81E"
+        android:strokeWidth="2.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M30,44 L30,68 Q42,74 54,68 Q66,74 78,68 L78,44" />
+    <path
+        android:strokeColor="#F6B81E"
+        android:strokeWidth="2.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,48 L54,68" />
+    <path
+        android:strokeColor="#F6B81E"
+        android:strokeWidth="2"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M78,38 L78,54" />
+</vector>

@@ -14,6 +14,25 @@ This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://lifelinebyagrvdr.lovable.app
 
+## Two modes
+
+Lifeline now opens on a mode chooser:
+
+- **Learning mode** (`/learn`) — a black-and-gold study space: the assistant,
+  the first-aid field guide and the practice curriculum.
+- **Emergency mode** (`/emergency`) — a high-contrast red SOS screen with a
+  press-and-hold alarm, your trusted contacts, location status and settings.
+
+The SOS countdown is 15 seconds by default and can be silenced without
+cancelling. In a browser the countdown ends on a large dial button; in the
+Android app (source in `android/`) a foreground service can place the call with
+`ACTION_CALL` after explicit consent. A call is only reported as connected when
+Android says so. Public emergency numbers are never dialled automatically.
+
+Read [docs/dual-mode.md](./docs/dual-mode.md) and
+[docs/android-native.md](./docs/android-native.md) first; the latter explains
+why no APK is built in this workspace and what Android can still stop.
+
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2183ada4-af48-4ee5-b473-dfcfb53c612f).

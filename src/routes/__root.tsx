@@ -4,6 +4,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import appCss from "../styles.css?url";
 import { Nav } from "@/components/Nav";
 import { AlarmOverlay } from "@/components/AlarmOverlay";
+import { SosSessionScreen } from "@/components/emergency/SosSessionScreen";
 import { RuntimeNotices } from "@/components/RuntimeNotices";
 import { MovementMonitorRunner } from "@/components/MovementMonitorRunner";
 import { AccountSync } from "@/components/AccountSync";
@@ -55,6 +56,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <Nav />
           {children}
           <RuntimeNotices />
+          {/* The SOS session replaces the generic alarm screen while it is open. */}
+          <SosSessionScreen />
           <AlarmOverlay />
         </I18nProvider>
         <Scripts />

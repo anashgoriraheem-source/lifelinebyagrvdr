@@ -25,6 +25,13 @@ export const persistedSettingsSchema = z.object({
   contacts: z.array(contact).max(50).optional(),
   countryCode: z.enum(["IN", "US", "GB", "EU", "AU"]).optional(),
   countdownSeconds: z.number().int().min(0).max(60).optional(),
+  primaryContactId: z.string().max(120).nullable().optional(),
+  alarmSound: z.boolean().optional(),
+  alarmVibration: z.boolean().optional(),
+  autoCallConsent: z.boolean().optional(),
+  autoCallEnabled: z.boolean().optional(),
+  escalationSeconds: z.number().int().min(5).max(120).optional(),
+  emergencyTestMode: z.boolean().optional(),
   profile: z
     .object({
       name: z.string().trim().max(120),

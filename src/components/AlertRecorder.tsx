@@ -25,6 +25,8 @@ import { appStore, set } from "@/lib/store";
  */
 export function AlertRecorder() {
   const alarm = useApp((s) => s.alarm);
+  const sosId = useApp((s) => s.sos?.id ?? null);
+  const sosPhase = useApp((s) => s.sos?.phase ?? null);
   const userId = useApp((s) => s.userId);
   const dispatch = useApp((s) => s.dispatch);
   const record = useServerFn(dispatchEmergency);
@@ -33,6 +35,10 @@ export function AlertRecorder() {
   const cancel = useServerFn(cancelDispatch);
   const lastKey = useRef<string | null>(null);
   const canceledKey = useRef<string | null>(null);
+  // Kept even when the alarm is already gone: cancelling an SOS must be able to
+  // stop the incident that was created moments earlier. The session id keeps a
+  // late cancellation from touching a different session's incident.
+  const incident = useRef<{ eventId: string; sosId: string | null } | null>(null);
 
   useEffect(() => {
     const armed = alarm.phase === "countdown" || alarm.phase === "active";
@@ -48,6 +54,7 @@ export function AlertRecorder() {
       return;
     }
     set({ dispatchState: "sending", alertRecord: "saving" });
+    const sosIdAtRecord = appStore.state.sos?.id ?? null;
     const isCurrent = () => lastKey.current === key && appStore.state.alarm.startedAt === startedAt;
     const loc = appStore.state.location.fix;
     record({
@@ -62,6 +69,7 @@ export function AlertRecorder() {
       },
     })
       .then((view) => {
+        if (view?.eventId) incident.current = { eventId: view.eventId, sosId: sosIdAtRecord };
         if (!isCurrent()) return;
         // null means automatic alerts are off (or this trigger is not selected):
         // the alarm keeps its manual actions and nothing was sent.
@@ -118,6 +126,22 @@ export function AlertRecorder() {
         /* the server still expires the deadline and dispatches; nothing hidden */
       });
   }, [alarm.phase, dispatch?.eventId, dispatch?.incidentStatus, cancel]);
+
+  // Cancelling an SOS during its countdown is an explicit "I'm safe": stop any
+  // further escalation as well. A message the provider already accepted cannot
+  // be recalled, so the panel keeps showing exactly what was sent.
+  useEffect(() => {
+    if (sosPhase !== "cancelled" || !sosId) return;
+    const created = incident.current;
+    if (!created || created.sosId !== sosId) return;
+    if (canceledKey.current === created.eventId) return;
+    canceledKey.current = created.eventId;
+    cancel({ data: { eventId: created.eventId, reason: "SOS cancelled before the countdown finished" } })
+      .then((view) => set({ dispatch: view }))
+      .catch(() => {
+        /* the stored incident keeps its real state; nothing is hidden */
+      });
+  }, [sosPhase, sosId, cancel]);
 
   return null;
 }

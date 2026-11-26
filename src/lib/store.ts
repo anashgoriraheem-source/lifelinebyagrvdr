@@ -3,6 +3,12 @@ import { EMERGENCY_BY_COUNTRY } from "./fixtures";
 import { persistedSettingsSchema } from "./settings";
 import type { RecordedPlace } from "./places";
 import type { AlertRecordState } from "./alertPlan";
+import {
+  newSosSession,
+  sessionLogLine,
+  type SosCallAttempt,
+  type SosSessionState,
+} from "./emergencySession";
 import type { LocaleCode } from "@/i18n/locales";
 import type { DispatchView } from "./dispatch.functions";
 import type {
@@ -47,6 +53,21 @@ export interface AppState {
   /** Server-side dispatch record for the current alarm, if one was created. */
   dispatch: DispatchView | null;
   dispatchState: "idle" | "countdown" | "sending" | "ready" | "error" | "signed-out";
+  /** Active SOS workflow. Null when no SOS session is open. */
+  sos: SosSessionState | null;
+  /** The trusted person the countdown calls first. */
+  primaryContactId: string | null;
+  /** Emergency alarm preferences. Sound and vibration are independent. */
+  alarmSound: boolean;
+  alarmVibration: boolean;
+  /** Explicit consent to let Lifeline start a call without another tap. */
+  autoCallConsent: boolean;
+  /** The person switched automatic calling on. Requires consent. */
+  autoCallEnabled: boolean;
+  /** Seconds between call attempts when the native call-state API allows it. */
+  escalationSeconds: number;
+  /** Emergency test mode: no real call leaves the device. */
+  emergencyTestMode: boolean;
 }
 
 const SETTINGS_KEY = "lifeline:settings:v1";
@@ -75,6 +96,14 @@ const initial: AppState = {
   alertRecord: "idle",
   dispatch: null,
   dispatchState: "idle",
+  sos: null,
+  primaryContactId: null,
+  alarmSound: true,
+  alarmVibration: true,
+  autoCallConsent: false,
+  autoCallEnabled: false,
+  escalationSeconds: 30,
+  emergencyTestMode: false,
 };
 
 export const appStore = new Store<AppState>(initial);
@@ -139,6 +168,91 @@ export function cancelAlarm(note: string) {
   });
 }
 
+/* ---- SOS session (press-and-hold → deadline countdown → call) ---- */
+
+/**
+ * Start the SOS workflow. The countdown is stored as an absolute deadline, so a
+ * backgrounded tab, a screen change or a slow interval cannot make it drift.
+ * A session already counting down is never restarted by a second press.
+ */
+export function startSos(opts: { testMode?: boolean; countdownSeconds?: number } = {}) {
+  const s = appStore.state;
+  if (s.sos && (s.sos.phase === "countdown" || s.sos.phase === "calling")) return s.sos;
+  const testMode = opts.testMode ?? s.emergencyTestMode;
+  const fix = s.location.fix;
+  const session = newSosSession({
+    now: Date.now(),
+    countdownSeconds: opts.countdownSeconds ?? s.countdownSeconds,
+    testMode,
+    location: fix ? { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, at: fix.at } : null,
+  });
+  // The consent-based automatic alert pipeline (SMS/voice where configured)
+  // still runs alongside the on-device call workflow.
+  raiseAlarm(
+    {
+      type: "sos",
+      label: testMode ? "SOS test" : "SOS pressed",
+      reading: testMode ? "Test mode — no call placed" : "Emergency call workflow started",
+    },
+    { demo: testMode, immediate: true },
+  );
+  set({ sos: session, assistantOpen: false });
+  addLog("sos", testMode ? "SOS test session started" : "SOS session started");
+  return session;
+}
+
+export function updateSos(
+  patch: Partial<SosSessionState> | ((s: SosSessionState) => Partial<SosSessionState>),
+) {
+  set((state) => {
+    if (!state.sos) return {};
+    return { sos: { ...state.sos, ...(typeof patch === "function" ? patch(state.sos) : patch) } };
+  });
+}
+
+export function setSosMuted(muted: boolean) {
+  updateSos({ muted });
+}
+
+export function addSosAttempt(attempt: SosCallAttempt) {
+  updateSos((s) => ({ attempts: [...s.attempts, attempt], activeContactId: attempt.contactId }));
+}
+
+export function updateLastSosAttempt(patch: Partial<SosCallAttempt>) {
+  updateSos((s) => {
+    if (!s.attempts.length) return {};
+    const attempts = [...s.attempts];
+    attempts[attempts.length - 1] = { ...attempts[attempts.length - 1], ...patch };
+    return { attempts };
+  });
+}
+
+/** End the call phase without hiding the summary. */
+export function completeSos() {
+  const s = appStore.state;
+  if (!s.sos) return;
+  updateSos({ phase: "completed" });
+  addLog("sos", sessionLogLine({ ...s.sos, phase: "completed" }));
+  // The SOS screen replaces the generic alarm screen. Closing it must not leave
+  // an alarm open behind it.
+  if (s.alarm.phase !== "idle") cancelAlarm("SOS session ended");
+}
+
+/** Cancel during the countdown or stop an in-progress session. */
+export function cancelSos(note: string) {
+  const s = appStore.state;
+  if (!s.sos) return;
+  updateSos({ phase: "cancelled", error: null });
+  addLog("cancel", `SOS cancelled · ${note}`);
+  if (s.alarm.phase !== "idle") cancelAlarm(note);
+}
+
+/** Remove the finished screen. The activity log keeps the summary. */
+export function closeSos() {
+  set({ sos: null });
+}
+
+
 /* ---- settings persistence (device-local until accounts land, see PLAN.md) ---- */
 
 type Persisted = Pick<
@@ -153,6 +267,13 @@ type Persisted = Pick<
   | "languageChosen"
   | "dispatchConsent"
   | "shareLocation"
+  | "primaryContactId"
+  | "alarmSound"
+  | "alarmVibration"
+  | "autoCallConsent"
+  | "autoCallEnabled"
+  | "escalationSeconds"
+  | "emergencyTestMode"
 >;
 
 let unsubscribeSettings: { unsubscribe: () => void } | null = null;
@@ -212,6 +333,13 @@ export function loadSettings() {
       languageChosen: s.languageChosen,
       dispatchConsent: s.dispatchConsent,
       shareLocation: s.shareLocation,
+      primaryContactId: s.primaryContactId,
+      alarmSound: s.alarmSound,
+      alarmVibration: s.alarmVibration,
+      autoCallConsent: s.autoCallConsent,
+      autoCallEnabled: s.autoCallEnabled,
+      escalationSeconds: s.escalationSeconds,
+      emergencyTestMode: s.emergencyTestMode,
     };
     const next = JSON.stringify(p);
     if (next === previous) return;
@@ -256,6 +384,11 @@ export function deleteDeviceLocalData() {
     shareLocation: false,
     dispatchConsent: false,
     demoMode: false,
+    sos: null,
+    primaryContactId: null,
+    autoCallConsent: false,
+    autoCallEnabled: false,
+    emergencyTestMode: false,
     storageIssue: failed ? "blocked" : "none",
   });
   if (!failed) loadSettings();

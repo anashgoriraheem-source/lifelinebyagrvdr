@@ -1,4 +1,5 @@
 @import "tailwindcss" source("../");
+@import "./styles/lifeline.css";
 
 :root {
   color-scheme: dark;

@@ -14,12 +14,15 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as ContactsRouteImport } from './routes/contacts'
+import { Route as EmergencyRouteImport } from './routes/emergency'
 import { Route as GuideRouteImport } from './routes/guide'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as MonitorRouteImport } from './routes/monitor'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PreparednessRouteImport } from './routes/preparedness'
 import { Route as SaathRouteImport } from './routes/saath'
 import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TranslateRouteImport } from './routes/translate'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
@@ -53,9 +56,19 @@ const ContactsRoute = ContactsRouteImport.update({
   path: '/contacts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmergencyRoute = EmergencyRouteImport.update({
+  id: '/emergency',
+  path: '/emergency',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuideRoute = GuideRouteImport.update({
   id: '/guide',
   path: '/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MonitorRoute = MonitorRouteImport.update({
@@ -81,6 +94,11 @@ const SaathRoute = SaathRouteImport.update({
 const ScheduleRoute = ScheduleRouteImport.update({
   id: '/schedule',
   path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -125,12 +143,15 @@ export interface FileRoutesByFullPath {
   '/alerts': typeof AlertsRoute
   '/assistant': typeof AssistantRoute
   '/contacts': typeof ContactsRoute
+  '/emergency': typeof EmergencyRoute
   '/guide': typeof GuideRoute
+  '/learn': typeof LearnRoute
   '/monitor': typeof MonitorRoute
   '/practice': typeof PracticeRoute
   '/preparedness': typeof PreparednessRoute
   '/saath': typeof SaathRoute
   '/schedule': typeof ScheduleRoute
+  '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/translate': typeof TranslateRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -145,12 +166,15 @@ export interface FileRoutesByTo {
   '/alerts': typeof AlertsRoute
   '/assistant': typeof AssistantRoute
   '/contacts': typeof ContactsRoute
+  '/emergency': typeof EmergencyRoute
   '/guide': typeof GuideRoute
+  '/learn': typeof LearnRoute
   '/monitor': typeof MonitorRoute
   '/practice': typeof PracticeRoute
   '/preparedness': typeof PreparednessRoute
   '/saath': typeof SaathRoute
   '/schedule': typeof ScheduleRoute
+  '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/translate': typeof TranslateRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -166,12 +190,15 @@ export interface FileRoutesById {
   '/alerts': typeof AlertsRoute
   '/assistant': typeof AssistantRoute
   '/contacts': typeof ContactsRoute
+  '/emergency': typeof EmergencyRoute
   '/guide': typeof GuideRoute
+  '/learn': typeof LearnRoute
   '/monitor': typeof MonitorRoute
   '/practice': typeof PracticeRoute
   '/preparedness': typeof PreparednessRoute
   '/saath': typeof SaathRoute
   '/schedule': typeof ScheduleRoute
+  '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/translate': typeof TranslateRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -188,12 +215,15 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/assistant'
     | '/contacts'
+    | '/emergency'
     | '/guide'
+    | '/learn'
     | '/monitor'
     | '/practice'
     | '/preparedness'
     | '/saath'
     | '/schedule'
+    | '/settings'
     | '/terms'
     | '/translate'
     | '/auth/callback'
@@ -208,12 +238,15 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/assistant'
     | '/contacts'
+    | '/emergency'
     | '/guide'
+    | '/learn'
     | '/monitor'
     | '/practice'
     | '/preparedness'
     | '/saath'
     | '/schedule'
+    | '/settings'
     | '/terms'
     | '/translate'
     | '/auth/callback'
@@ -228,12 +261,15 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/assistant'
     | '/contacts'
+    | '/emergency'
     | '/guide'
+    | '/learn'
     | '/monitor'
     | '/practice'
     | '/preparedness'
     | '/saath'
     | '/schedule'
+    | '/settings'
     | '/terms'
     | '/translate'
     | '/auth/callback'
@@ -249,12 +285,15 @@ export interface RootRouteChildren {
   AlertsRoute: typeof AlertsRoute
   AssistantRoute: typeof AssistantRoute
   ContactsRoute: typeof ContactsRoute
+  EmergencyRoute: typeof EmergencyRoute
   GuideRoute: typeof GuideRoute
+  LearnRoute: typeof LearnRoute
   MonitorRoute: typeof MonitorRoute
   PracticeRoute: typeof PracticeRoute
   PreparednessRoute: typeof PreparednessRoute
   SaathRoute: typeof SaathRoute
   ScheduleRoute: typeof ScheduleRoute
+  SettingsRoute: typeof SettingsRoute
   TermsRoute: typeof TermsRoute
   TranslateRoute: typeof TranslateRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -301,11 +340,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/emergency': {
+      id: '/emergency'
+      path: '/emergency'
+      fullPath: '/emergency'
+      preLoaderRoute: typeof EmergencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guide': {
       id: '/guide'
       path: '/guide'
       fullPath: '/guide'
       preLoaderRoute: typeof GuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/monitor': {
@@ -341,6 +394,13 @@ declare module '@tanstack/react-router' {
       path: '/schedule'
       fullPath: '/schedule'
       preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -401,12 +461,15 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsRoute: AlertsRoute,
   AssistantRoute: AssistantRoute,
   ContactsRoute: ContactsRoute,
+  EmergencyRoute: EmergencyRoute,
   GuideRoute: GuideRoute,
+  LearnRoute: LearnRoute,
   MonitorRoute: MonitorRoute,
   PracticeRoute: PracticeRoute,
   PreparednessRoute: PreparednessRoute,
   SaathRoute: SaathRoute,
   ScheduleRoute: ScheduleRoute,
+  SettingsRoute: SettingsRoute,
   TermsRoute: TermsRoute,
   TranslateRoute: TranslateRoute,
   AuthCallbackRoute: AuthCallbackRoute,
