@@ -51,3 +51,31 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Environment and build
+
+1. Copy `.env.example` to `.env` (or set the same variables in your hosting
+   dashboard) and replace the placeholders. `VITE_*` values are public and end up
+   in the browser bundle; the service-role key and every provider key stay
+   server-side.
+2. Install and run:
+
+   ```sh
+   npm ci          # or npm i
+   npm run dev     # Vite dev server
+   npm run build   # production build
+   npm test        # vitest
+   npm run typecheck
+   ```
+
+3. Google sign-in, email confirmation and password recovery need dashboard
+   configuration (OAuth client, SMTP). See
+   [docs/authentication.md](./docs/authentication.md). Without it the app still
+   runs, and the Google button is disabled with a stated reason.
+4. The AI assistant is off by default and answers from the curated library. To
+   enable a model, set the server-only `LIFELINE_AI_*` variables described in
+   [docs/ai-assistant.md](./docs/ai-assistant.md).
+5. The Android project in `android/` is source-only in this workspace; see
+   [docs/android-native.md](./docs/android-native.md) before attempting a build.
+6. Release status, verified checks and remaining configuration are recorded in
+   [LIFELINE_FINAL_RELEASE_STATUS.md](./LIFELINE_FINAL_RELEASE_STATUS.md).
