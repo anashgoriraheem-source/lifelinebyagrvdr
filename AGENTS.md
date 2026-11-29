@@ -107,7 +107,13 @@ and the publishable/service keys; all of them are supplied by compose.
   app never states a dose, brand, prescription choice or substitution. Run
   `medications.test.ts` after touching the reference or the factor checks.
 - Assistant knowledge is versioned in `src/data/health-sources.ts`
-  (`KNOWLEDGE_BASE`) and is never written by a model response.
+  (`KNOWLEDGE_BASE`). A model answer is optional and off by default: it requires
+  `LIFELINE_AI_ENABLED=1` plus a complete server-only provider configuration
+  (`docs/ai-assistant.md`). Without it the assistant answers from the curated
+  library. When enabled, output passes an emergency-first prompt and a
+  conservative diagnosis/dose filter; a rejected or failed answer falls back to
+  the library. No provider is configured in this workspace, so generative
+  answers are not tested here.
 - Translation provider: `TRANSLATE_API_URL` (+ optional `TRANSLATE_API_KEY`)
   configures a LibreTranslate-compatible service; without it
   `translationConfigured()` is false and `/translate` shows the explicit

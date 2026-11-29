@@ -41,6 +41,7 @@ export function AccountSync() {
         location: { status: "idle", fix: null, error: null },
         userId: user?.id ?? null,
         userEmail: user?.email ?? null,
+        userEmailVerified: Boolean(user?.email_confirmed_at ?? user?.confirmed_at),
         contacts: local?.contacts ?? [],
         profile: local?.profile ?? EMPTY_PROFILE,
         log: [],

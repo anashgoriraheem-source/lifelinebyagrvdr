@@ -1,7 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Download, LogOut, Save, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  LogOut,
+  MailWarning,
+  Save,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +28,8 @@ import {
 import { DevicePrivacy } from "@/components/DevicePrivacy";
 import { persistedSettingsSchema } from "@/lib/settings";
 import { contactsFromRows } from "@/lib/accountContacts";
+import { classifyAuthFailure } from "@/lib/authErrors";
+import { authFailureKey } from "@/lib/authFailureCopy";
 import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/account")({
@@ -45,10 +56,12 @@ function Account() {
   const { t } = useI18n();
   const userId = useApp((s) => s.userId);
   const email = useApp((s) => s.userEmail);
+  const emailVerified = useApp((s) => s.userEmailVerified);
   const profile = useApp((s) => s.profile);
   const status = useApp((s) => s.accountStatus);
   const [recovery, setRecovery] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [feedback, setFeedback] = useState("");
   const save = useServerFn(saveSafetyProfile);
   const saveContacts = useServerFn(saveSafetyContacts);
@@ -110,6 +123,26 @@ function Account() {
     setFeedback(userId ? t("account.exportDoneAccount") : t("account.exportDoneLocal"));
   };
   const input = "mt-2 min-h-11 w-full rounded-md border border-border bg-card px-3 py-2";
+  const resendVerification = async () => {
+    if (!email || resending) return;
+    setResending(true);
+    setFeedback("");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/account`,
+        },
+      });
+      if (error) throw error;
+      setFeedback(t("account.verificationResent"));
+    } catch (error) {
+      setFeedback(t(authFailureKey(classifyAuthFailure(error).kind)));
+    } finally {
+      setResending(false);
+    }
+  };
   return (
     <main id="main-content" className="mx-auto max-w-3xl px-4 pb-32 pt-8">
       <div className="flex items-center gap-3">
@@ -163,6 +196,9 @@ function Account() {
           <section className="mt-8 flex flex-wrap items-center gap-3 border-y border-border py-4">
             <ShieldCheck className="size-5 text-success" />
             <span className="mr-auto break-all">{email}</span>
+            <span className={`text-xs ${emailVerified ? "text-success" : "text-muted-foreground"}`}>
+              {emailVerified ? t("account.verifiedEmail") : t("account.unverifiedEmail")}
+            </span>
             <Button
               variant="outline"
               disabled={busy}
@@ -177,6 +213,27 @@ function Account() {
               {t("account.signOut")}
             </Button>
           </section>
+          {!emailVerified && (
+            <div role="status" className="mt-4 rounded-lg border border-border p-4">
+              <p className="flex items-start gap-2 text-sm">
+                <MailWarning aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  <strong>{t("account.unverifiedEmail")}.</strong>{" "}
+                  {t("account.verifyBannerBody", { email: email ?? "" })}
+                </span>
+              </p>
+              <Button
+                variant="outline"
+                className="mt-3"
+                disabled={resending}
+                aria-busy={resending}
+                onClick={() => void resendVerification()}
+              >
+                {resending && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+                {t("account.resendVerification")}
+              </Button>
+            </div>
+          )}
           {status === "loading" && (
             <p role="status" className="mt-4">
               {t("account.loadingPrivate")}
@@ -219,7 +276,12 @@ function Account() {
                     // A stale or expired session is the usual cause; sign out
                     // locally so the sign-in panel can be used again.
                     await supabase.auth.signOut();
-                    set({ userId: null, userEmail: null, accountStatus: "signed-out" });
+                    set({
+                      userId: null,
+                      userEmail: null,
+                      userEmailVerified: false,
+                      accountStatus: "signed-out",
+                    });
                   })
                 }
               >

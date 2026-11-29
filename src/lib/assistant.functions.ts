@@ -216,21 +216,41 @@ export const askAssistant = createServerFn({ method: "POST" })
       ]
         .filter(Boolean)
         .join("\n"),
-      context,
+      // Personal records are included only when the owner explicitly enabled
+      // that transmission; otherwise the model sees no health data at all.
+      config.allowPersonalContext
+        ? context
+        : { signedIn: false, age: null, contacts: [], incidents: [] },
       retrieved,
       { today: formatter("en-CA").format(new Date()), languageName: locale.englishName },
     );
+    if (data.imageDataUrl && !config.allowImages) {
+      return {
+        answer: {
+          ...library,
+          limitation: [
+            library.limitation,
+            "The attached image was not sent to the language model because image transmission is disabled on this deployment.",
+          ]
+            .filter(Boolean)
+            .join(" "),
+        },
+        modelConfigured: true,
+        providerName: config.name,
+      };
+    }
     const result = await callChatModel(
       [
         { role: "system", content: modelContext },
         {
           role: "user",
-          content: data.imageDataUrl
-            ? [
-                { type: "text" as const, text: data.question },
-                { type: "image_url" as const, image_url: { url: data.imageDataUrl } },
-              ]
-            : data.question,
+          content:
+            data.imageDataUrl && config.allowImages
+              ? [
+                  { type: "text" as const, text: data.question },
+                  { type: "image_url" as const, image_url: { url: data.imageDataUrl } },
+                ]
+              : data.question,
         },
       ],
       config,
@@ -243,7 +263,7 @@ export const askAssistant = createServerFn({ method: "POST" })
           limitation: [
             library.limitation,
             result.error ??
-              "The model answer was rejected because it contained unsupported placeholders.",
+              "The model answer was rejected by Lifeline's safety filter (diagnosis, dosing or placeholder text).",
             "Showing Lifeline’s curated library answer instead.",
           ]
             .filter(Boolean)
@@ -258,7 +278,7 @@ export const askAssistant = createServerFn({ method: "POST" })
       ? `CALL YOUR LOCAL EMERGENCY NUMBER NOW. This sounds like ${emergency.label ?? "a time-critical emergency"}. Do not wait for this assistant.\n\n`
       : "";
     const groundedIn = new Set<AssistantAnswer["groundedIn"][number]>();
-    if (context.signedIn) {
+    if (config.allowPersonalContext && context.signedIn) {
       if (context.name) groundedIn.add("profile");
       if (context.contacts.length) groundedIn.add("contacts");
       if (context.incidents.length) groundedIn.add("incidents");

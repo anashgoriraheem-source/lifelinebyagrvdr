@@ -55,7 +55,7 @@ export const en = {
   "chat.thinking": "Looking through your Lifeline records and sources…",
   "chat.empty": "Ask a question, or choose a starting point below.",
   "chat.unavailable":
-    "The language model is not configured on this deployment. Showing vetted first-aid guidance and your own records instead.",
+    "The language model is not configured on this deployment. Showing Lifeline's curated first-aid library instead; it has not been clinically reviewed.",
   "chat.sources": "Sources",
   "chat.escalationTitle": "This may be life-threatening",
   "chat.escalationBody":

@@ -36,6 +36,8 @@ export interface AppState {
   profile: Profile;
   userId: string | null;
   userEmail: string | null;
+  /** True only when the auth provider reports the email as confirmed. */
+  userEmailVerified: boolean;
   accountStatus: "signed-out" | "loading" | "ready" | "error";
   assistantLanguage: "en" | "hi" | "pa" | "ur";
   /** Interface language. Persisted locally when signed out and saved to the account when signed in. */
@@ -86,6 +88,7 @@ const initial: AppState = {
   profile: { name: "", age: null, bloodType: "", conditions: [], allergies: [], medications: [] },
   userId: null,
   userEmail: null,
+  userEmailVerified: false,
   accountStatus: "signed-out",
   assistantLanguage: "en",
   language: "en",
@@ -251,7 +254,6 @@ export function cancelSos(note: string) {
 export function closeSos() {
   set({ sos: null });
 }
-
 
 /* ---- settings persistence (device-local until accounts land, see PLAN.md) ---- */
 

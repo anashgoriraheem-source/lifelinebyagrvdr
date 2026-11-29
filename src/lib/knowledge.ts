@@ -70,7 +70,93 @@ export function answerFromLibrary(
       "Draft English first-aid information; clinical and jurisdiction review not completed. Hindi safety translations have not been approved. No AI provider or help delivery is configured.",
   };
 }
-export const buildModelContext = (_q: string, _c: PersonalContext, _r: unknown, _o: unknown) =>
-  "Generative medical answers are disabled pending review.";
-export const unacceptableModelAnswer = (_text: string) => true;
+const MODEL_RULES = `You are Lifeline's educational assistant. You explain first aid, medical literacy, health and safety, and emergency preparedness in plain language.
+
+Hard rules:
+- Never diagnose, confirm a diagnosis, or say a person is safe or unsafe.
+- Never prescribe, recommend a dose, name a medicine to take, or suggest substituting a prescription.
+- Never claim to be a clinician, doctor, nurse or emergency operator.
+- If the question suggests an emergency (chest pain, difficulty breathing, unconsciousness, severe bleeding, overdose, poisoning, suicidal thoughts, throat swelling), start by telling the person to call their local emergency number now and to follow the operator's instructions.
+- Use only the curated reference text below and general first-aid literacy. If it does not cover the question, say so plainly and suggest asking a qualified clinician.
+- Do not invent sources, statistics, phone numbers or local laws.
+- Do not ask for personal identifiers or medical records.
+- Keep the answer under 180 words, use short sentences, and put urgent actions first.
+- Write in the requested language only.`;
+
+interface Retrieved {
+  guide: { title: string; intro: string; steps: string[]; avoid?: string[] } | null;
+  sources: HealthSource[];
+}
+
+export function buildModelContext(
+  question: string,
+  context: PersonalContext,
+  retrieved: Retrieved,
+  options: { today: string; languageName: string },
+): string {
+  const reference = retrieved.guide
+    ? [
+        `Guide: ${retrieved.guide.title}`,
+        retrieved.guide.intro,
+        ...retrieved.guide.steps.map((step, index) => `${index + 1}. ${step}`),
+        ...(retrieved.guide.avoid?.length ? [`Do not: ${retrieved.guide.avoid.join("; ")}`] : []),
+      ].join("\n")
+    : "No matching first-aid guide was found in the curated library.";
+  const sources = retrieved.sources
+    .map((source) => `- ${source.title} — ${source.publisher} (${source.url})`)
+    .join("\n");
+  const personal = context.signedIn
+    ? [
+        context.name ? `Name: ${context.name}` : "",
+        context.age !== null ? `Age: ${context.age}` : "",
+        context.bloodType ? `Blood type: ${context.bloodType}` : "",
+        context.conditions?.length ? `Conditions: ${context.conditions.join(", ")}` : "",
+        context.allergies?.length ? `Allergies: ${context.allergies.join(", ")}` : "",
+        context.medications?.length ? `Medications: ${context.medications.join(", ")}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : "";
+  return [
+    MODEL_RULES,
+    `Answer language: ${options.languageName}. Today: ${options.today}.`,
+    personal
+      ? `The person shared these self-reported details. Treat them as unverified and do not repeat them unless directly relevant:\n${personal}`
+      : "No personal health details were provided. Do not ask for any.",
+    `Curated reference (the only clinical material you may use):\n${reference}`,
+    sources ? `Curated sources:\n${sources}` : "",
+    `Question: ${question}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+/**
+ * A conservative output filter, not a clinical guarantee. A rejected answer
+ * falls back to the curated library answer, which is the safer default.
+ */
+export function unacceptableModelAnswer(text: string) {
+  const value = text.trim();
+  if (value.length < 20) return true;
+  if (/\[(insert|add|todo)|lorem ipsum|\{\{|\}\}/i.test(value)) return true;
+  // Doses, medicine choices and prescriptions are never the assistant's job.
+  if (
+    /\b\d+(\.\d+)?\s?(mg|mcg|µg|ml|millilitres?|milligrams?|tablets?|pills?|capsules?)\b/i.test(
+      value,
+    )
+  )
+    return true;
+  if (
+    /\b(take|use|start|stop|increase|reduce)\s+(your\s+)?[a-z-]+\s+(tablets?|pills?|doses?|inhalers?|insulin)\b/i.test(
+      value,
+    )
+  )
+    return true;
+  // Diagnosis and clinician impersonation.
+  if (/\byou (have|are suffering from|are diagnosed with|definitely have)\b/i.test(value))
+    return true;
+  if (/\bi am (a|your) (doctor|clinician|nurse|physician|emergency operator)\b/i.test(value))
+    return true;
+  return false;
+}
 export const libraryGuideCount = GUIDES.length;

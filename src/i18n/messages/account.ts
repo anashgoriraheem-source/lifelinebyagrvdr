@@ -95,6 +95,10 @@ export const accountEn = {
   "account.sessionExpiredHint":
     "This usually means the session expired or the connection dropped. Try again, or sign in again to renew it.",
   "account.signInAgain": "Sign in again",
+  "account.verifiedEmail": "Email verified",
+  "account.unverifiedEmail": "Email not verified",
+  "account.verifyBannerBody":
+    "Some account actions stay limited until you confirm {email}. Check your inbox and spam folder, or resend the confirmation link.",
 
   "account.importHeading": "Import this device’s contacts",
   "account.importBody":
@@ -229,6 +233,10 @@ export const accountHi: Record<AccountKey, string> = {
   "account.sessionExpiredHint":
     "इसका सामान्य कारण है सत्र समाप्त होना या कनेक्शन टूटना। फिर कोशिश करें, या नया सत्र पाने के लिए दोबारा साइन इन करें।",
   "account.signInAgain": "दोबारा साइन इन करें",
+  "account.verifiedEmail": "ईमेल सत्यापित",
+  "account.unverifiedEmail": "ईमेल सत्यापित नहीं",
+  "account.verifyBannerBody":
+    "जब तक आप {email} की पुष्टि नहीं करते, कुछ खाता क्रियाएँ सीमित रहेंगी। अपना इनबॉक्स और स्पैम फ़ोल्डर देखें, या पुष्टि लिंक फिर भेजें।",
 
   "account.importHeading": "इस डिवाइस के संपर्क आयात करें",
   "account.importBody":
