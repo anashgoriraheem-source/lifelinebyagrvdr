@@ -1,283 +1,290 @@
-import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Ambulance, Check, Copy, MapPin, MessageSquare, Phone, Share2, Shield, Volume2, VolumeX } from 'lucide-react'
-import { useApp } from '@/hooks/useApp'
-import { cancelAlarm, dispatchAlarm, emergencyNumbers } from '@/lib/store'
-import { startTracking } from '@/lib/location'
-import { startSiren, stopSiren } from '@/lib/siren'
-import { buildSosMessage, clockTime, mapsLink, smsHref, telHref } from '@/lib/sos'
-import { PATIENT } from '@/lib/fixtures'
+import { useEffect, useState, useRef } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useApp } from "@/hooks/useApp";
+import { useNow } from "@/hooks/useNow";
+import { useI18n } from "@/i18n";
+import { appStore, cancelAlarm, openAlarmActions, emergencyNumbers, set } from "@/lib/store";
+import { EMERGENCY_BY_COUNTRY } from "@/lib/fixtures";
+import { smsHref, telHref, mapsLink, STALE_FIX_MS } from "@/lib/sos";
+import { Button } from "@/components/ui/button";
+import { cancelDispatch } from "@/lib/dispatch.functions";
+import { INCIDENT_STATUS_LABEL } from "@/lib/alertTypes";
+import type { AlarmReason } from "@/lib/types";
 
+/** Which sensor (or person) opened this alarm, said plainly. */
+const ALARM_SOURCE: Record<AlarmReason["type"], string> = {
+  sos: "the SOS button / SOS बटन",
+  fall: "the fall detector / गिरने का पता लगाना",
+  jolt: "a possible impact on the motion sensor / संभावित टक्कर",
+  stillness: "60 seconds without movement on the motion sensor / 60 सेकंड बिना हलचल",
+};
+const SENSOR_SOURCES = new Set<AlarmReason["type"]>(["fall", "jolt", "stillness"]);
+/** Focus-trapped, ordinary click/keyboard controls. Automatic alerts are
+ * created by AlertRecorder from the settings the person saved; this screen only
+ * reports their stored state and offers a cancel during the countdown. It never
+ * claims a call or message succeeded on its own.
+ * Share switches reset on every new incident and default to no private data.
+ */
 export function AlarmOverlay() {
-  const alarm = useApp((s) => s.alarm)
-  const countdown = useApp((s) => s.countdownSeconds)
-  if (alarm.phase === 'idle') return null
-  return alarm.phase === 'countdown' ? <Countdown total={countdown} /> : <Dispatched />
-}
-
-function Countdown({ total }: { total: number }) {
-  const alarm = useApp((s) => s.alarm)
-  const [left, setLeft] = useState(total)
-
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const alarm = useApp((s) => s.alarm);
+  const sos = useApp((s) => s.sos);
+  const country = useApp((s) => s.countryCode);
+  const contacts = useApp((s) => s.contacts);
+  const fix = useApp((s) => s.location.fix);
+  const profile = useApp((s) => s.profile);
+  const { t, formatNumber, formatDateTime, locale } = useI18n();
+  const now = useNow(250);
+  const [shareLocation, setShareLocation] = useState(false);
+  const [shareMedical, setShareMedical] = useState(false);
+  const [selected, setSelected] = useState(false);
+  const dispatch = useApp((s) => s.dispatch);
+  const cancelAlert = useServerFn(cancelDispatch);
+  const [stopping, setStopping] = useState(false);
   useEffect(() => {
-    startSiren()
-    startTracking()
-    const started = alarm.startedAt ?? Date.now()
-    const id = setInterval(() => {
-      const l = Math.max(0, total - Math.floor((Date.now() - started) / 1000))
-      setLeft(l)
-      if (l === 0) dispatchAlarm()
-    }, 200)
-    return () => {
-      clearInterval(id)
-      stopSiren()
-    }
-  }, [alarm.startedAt, total])
-
+    setShareLocation(false);
+    setShareMedical(false);
+    setSelected(false);
+  }, [alarm.startedAt]);
+  const remaining =
+    alarm.startedAt === null
+      ? 0
+      : Math.max(
+          0,
+          Math.ceil((appStore.state.countdownSeconds * 1000 - (now - alarm.startedAt)) / 1000),
+        );
+  useEffect(() => {
+    if (alarm.phase === "countdown" && remaining === 0) openAlarmActions();
+  }, [alarm.phase, remaining]);
+  const n = useApp(emergencyNumbers);
+  const stale = Boolean(fix && now - fix.at > STALE_FIX_MS);
+  const msg = [
+    t("release.draftBody"),
+    shareLocation && fix
+      ? `${mapsLink(fix)} (±${Math.round(fix.accuracy)} m; ${formatDateTime(fix.at)}${stale ? " — OUT OF DATE / पुराना" : ""})`
+      : null,
+    shareMedical
+      ? `${profile.name}\n${profile.age ?? "—"}\n${profile.bloodType}\n${profile.conditions.join(", ")}\n${profile.allergies.join(", ")}\n${profile.medications.join(", ")}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const clear = () => {
+    cancelAlarm("User closed options; no delivery status inferred");
+    set({ assistantOpen: false });
+  };
+  const countryNames =
+    locale === "hi"
+      ? {
+          IN: "भारत",
+          US: "संयुक्त राज्य",
+          GB: "यूनाइटेड किंगडम",
+          EU: "यूरोपीय संघ",
+          AU: "ऑस्ट्रेलिया",
+        }
+      : null;
+  const linkClass =
+    "flex min-h-12 items-center rounded-lg border border-border px-4 py-3 font-semibold text-primary underline underline-offset-4";
   return (
-    <div role="alertdialog" aria-live="assertive" className="fixed inset-0 z-40 flex flex-col items-center justify-between overflow-y-auto bg-rose-600 px-6 py-10 text-white">
-      {alarm.demo && <DemoStrip />}
-      <div className="mt-6 text-center">
-        <AlertTriangle className="mx-auto size-12 animate-flash" strokeWidth={2.2} />
-        <p className="mt-4 text-sm font-semibold uppercase tracking-[0.25em] text-rose-100">Emergency detected</p>
-        <h2 className="mt-2 font-display text-4xl font-extrabold sm:text-5xl">{alarm.reason?.label}</h2>
-        <p className="mt-2 font-mono text-lg text-rose-100">{alarm.reason?.reading}</p>
-      </div>
-      <div className="my-8 grid place-items-center">
-        <div className="relative grid size-52 place-items-center rounded-full border-8 border-white/30">
-          <span className="font-display text-8xl font-extrabold tabular">{left}</span>
-        </div>
-        <p className="mt-4 max-w-xs text-center text-rose-50">
-          Calling for help in {left} s. Your location and medical details will be shared.
-        </p>
-      </div>
-      <div className="flex w-full max-w-sm flex-col gap-3">
-        <HoldToCancel />
-        <button onClick={dispatchAlarm} className="rounded-2xl border-2 border-white/60 py-4 text-lg font-bold transition hover:bg-white/10">
-          Get help now
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/** Cancelling needs a deliberate 1.5 s hold so a fall or a pocket press can't dismiss it. */
-function HoldToCancel() {
-  const [p, setP] = useState(0)
-  const raf = useRef<number | null>(null)
-  const begin = () => {
-    const t0 = performance.now()
-    const step = () => {
-      const v = Math.min(1, (performance.now() - t0) / 1500)
-      setP(v)
-      if (v >= 1) return cancelAlarm('cancelled by wearer')
-      raf.current = requestAnimationFrame(step)
-    }
-    raf.current = requestAnimationFrame(step)
-  }
-  const end = () => {
-    if (raf.current) cancelAnimationFrame(raf.current)
-    setP(0)
-  }
-  return (
-    <button
-      onPointerDown={begin}
-      onPointerUp={end}
-      onPointerLeave={end}
-      onPointerCancel={end}
-      className="relative h-20 select-none touch-none overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-rose-700 shadow-2xl"
+    <Dialog.Root
+      open={alarm.phase !== "idle" && !sos}
+      onOpenChange={(open) => {
+        if (!open) clear();
+      }}
     >
-      <span className="absolute inset-y-0 left-0 bg-emerald-400/40" style={{ width: `${p * 100}%` }} />
-      <span className="relative">{p > 0 ? 'Keep holding…' : "I'm OK — hold to cancel"}</span>
-    </button>
-  )
-}
-
-function DemoStrip() {
-  return (
-    <div className="w-full max-w-xl rounded-xl bg-amber-300 px-4 py-2 text-center text-sm font-bold text-amber-950">
-      DEMO MODE · no real alerts · nobody will be contacted
-    </div>
-  )
-}
-
-function Dispatched() {
-  const alarm = useApp((s) => s.alarm)
-  const loc = useApp((s) => s.location)
-  const contacts = useApp((s) => s.contacts)
-  const n = useApp(emergencyNumbers)
-  const [done, setDone] = useState<Record<string, boolean>>({})
-  const [siren, setSiren] = useState(false)
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    startTracking()
-    return () => stopSiren()
-  }, [])
-  useEffect(() => (siren ? startSiren() : stopSiren()), [siren])
-
-  const msg = buildSosMessage(alarm.reason, loc.fix, { test: alarm.demo })
-  const smsContacts = contacts.filter((c) => c.sms)
-  const mark = (k: string) => setDone((d) => ({ ...d, [k]: true }))
-
-  const share = async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: 'Emergency — Lifeline', text: msg })
-      else {
-        await navigator.clipboard.writeText(msg)
-        setCopied(true)
-      }
-      mark('share')
-    } catch {
-      /* user dismissed */
-    }
-  }
-
-  const resolve = () => {
-    const okMsg = `${PATIENT.name} is safe now — the Lifeline alert at ${clockTime(alarm.startedAt ?? Date.now())} is resolved. Thank you.`
-    if (!alarm.demo && Object.keys(done).length && smsContacts.length && confirm('Send an "I\'m OK" message to your contacts?')) {
-      window.location.href = smsHref(smsContacts.map((c) => c.phone), okMsg)
-    }
-    cancelAlarm('marked resolved')
-  }
-
-  return (
-    <div role="alertdialog" className="fixed inset-0 z-40 overflow-y-auto bg-slate-950 text-white">
-      <div className="bg-rose-600 px-5 pb-6 pt-8">
-        <div className="mx-auto max-w-2xl">
-          {alarm.demo && <DemoStrip />}
-          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.25em] text-rose-100">
-            {alarm.reason?.label} · {clockTime(alarm.startedAt ?? Date.now())}
-          </p>
-          <h2 className="mt-1 font-display text-3xl font-extrabold sm:text-4xl">
-            {alarm.demo ? 'Demo alert — this is what happens next' : 'Get help now'}
-          </h2>
-          <p className="mt-1 text-rose-50">
-            {alarm.demo ? 'In a real alert these buttons call and message your contacts.' : 'Tap to call. Messages open in your phone with your location attached — press Send.'}
-          </p>
-          <a
-            href={alarm.demo ? undefined : telHref(n.general)}
-            onClick={() => mark('call-general')}
-            aria-disabled={alarm.demo}
-            className={`mt-5 flex items-center justify-center gap-3 rounded-2xl bg-white py-5 text-2xl font-extrabold text-rose-700 shadow-2xl ${alarm.demo ? 'pointer-events-none opacity-60' : 'active:scale-[0.98]'}`}
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[90] bg-background/90" />
+        <Dialog.Content
+          onOpenAutoFocus={() => {
+            returnFocus.current = document.activeElement as HTMLElement;
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            returnFocus.current?.focus();
+          }}
+          aria-describedby="emergency-description"
+          className="fixed inset-2 z-[100] overflow-y-auto rounded-xl border border-border bg-background p-4 shadow-xl sm:inset-x-[max(1rem,calc((100vw-48rem)/2))] sm:p-6"
+        >
+          <Dialog.Title className="font-display text-2xl font-bold">
+            {t(alarm.demo ? "release.demoTitle" : "release.alarmTitle")}
+          </Dialog.Title>
+          <Dialog.Description id="emergency-description" className="mt-3 text-sm">
+            {t("release.urgent")}
+          </Dialog.Description>
+          <p
+            className="mt-3 rounded-lg border border-border p-3 text-sm"
+            data-alarm-source={alarm.reason?.type ?? "none"}
           >
-            <Phone className="size-7" strokeWidth={2.6} /> Call emergency {n.general}
-          </a>
-        </div>
-      </div>
-
-      <div className="mx-auto grid max-w-2xl gap-4 px-5 py-6">
-        {/* Location */}
-        <section className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <MapPin className="size-4 text-rose-400" /> Live location
-            <span className="ml-auto text-xs font-medium text-slate-400">
-              {loc.status === 'tracking' && loc.fix ? `±${Math.round(loc.fix.accuracy)} m · ${clockTime(loc.fix.at)}` : loc.status === 'denied' ? 'Permission denied' : 'Locating…'}
-            </span>
-          </div>
-          {loc.fix ? (
-            <a href={mapsLink(loc.fix)} target="_blank" rel="noreferrer" className="mt-2 block font-mono text-sm text-sky-300 underline-offset-4 hover:underline">
-              {loc.fix.lat.toFixed(5)}, {loc.fix.lng.toFixed(5)} — open map
-            </a>
-          ) : (
-            <p className="mt-2 text-sm text-slate-400">
-              {loc.status === 'denied' ? 'Enable location for this site so responders can find you. Say your address when you call.' : 'Getting a GPS fix. Messages sent now will say location is unavailable.'}
-            </p>
-          )}
-        </section>
-
-        {/* Emergency services */}
-        <section className="grid grid-cols-2 gap-3">
-          <ServiceButton icon={<Shield className="size-5" />} label="Police" number={n.police} demo={alarm.demo} onUse={() => mark('police')} done={done.police} />
-          <ServiceButton icon={<Ambulance className="size-5" />} label="Ambulance" number={n.ambulance} demo={alarm.demo} onUse={() => mark('ambulance')} done={done.ambulance} />
-          <a
-            href={alarm.demo ? undefined : smsHref([n.smsNumber], msg)}
-            onClick={() => mark('sms-112')}
-            className={`col-span-2 flex items-center gap-3 rounded-2xl bg-rose-500/15 p-4 ring-1 ring-rose-400/30 ${alarm.demo ? 'pointer-events-none opacity-50' : 'hover:bg-rose-500/25'}`}
+            <span className="font-semibold">This alarm came from </span>
+            {alarm.reason ? ALARM_SOURCE[alarm.reason.type] : "an unknown source"} —{" "}
+            {alarm.reason?.label}
+            {alarm.reason?.reading ? ` · ${alarm.reason.reading}` : ""}
+            {alarm.reason && SENSOR_SOURCES.has(alarm.reason.type) && (
+              <span className="mt-2 block text-xs text-muted-foreground">
+                A sensor pattern is not proof that someone is unconscious or injured. If you can
+                respond, choose “I’m OK — cancel the automatic alert” while the countdown runs.
+              </span>
+            )}
+          </p>
+          <p className="mt-3 rounded-lg bg-critical-soft p-3 text-sm">{t("release.nearby")}</p>
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-4 rounded-lg border border-border p-3"
           >
-            <MessageSquare className="size-5 text-rose-300" />
-            <span className="flex-1">
-              <span className="block font-semibold">Text police & ambulance ({n.smsNumber})</span>
-              <span className="block text-xs text-slate-400">Emergency SMS where your region supports it. If unsure, call.</span>
-            </span>
-            {done['sms-112'] && <Check className="size-5 text-emerald-400" />}
-          </a>
-        </section>
-
-        {/* Contacts */}
-        <section className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold">Your emergency contacts</h3>
-            {smsContacts.length > 0 && (
-              <a
-                href={alarm.demo ? undefined : smsHref(smsContacts.map((c) => c.phone), msg)}
-                onClick={() => mark('sms-all')}
-                className={`rounded-full bg-white px-3 py-1.5 text-sm font-bold text-slate-900 ${alarm.demo ? 'pointer-events-none opacity-50' : ''}`}
+            {dispatch
+              ? `Automatic alert: ${INCIDENT_STATUS_LABEL[dispatch.incidentStatus] ?? dispatch.incidentStatus}. Lifeline has not placed a public emergency call.`
+              : t(selected ? "release.linkSelected" : "release.notSent")}
+          </p>
+          {alarm.phase === "countdown" && (
+            <div className="mt-4">
+              <p>{t("release.countdown", { count: formatNumber(remaining) })}</p>
+              <Button className="mt-3" onClick={openAlarmActions}>
+                {t("release.openNow")}
+              </Button>
+              <Button
+                variant="outline"
+                className="mt-2 min-h-11 w-full"
+                onClick={() => {
+                  cancelAlarm("Acknowledged — the person says they are OK");
+                  set({ assistantOpen: false });
+                }}
               >
-                {done['sms-all'] ? '✓ ' : ''}Message all
+                I’m OK — cancel the automatic alert / ठीक हूँ — अलर्ट रद्द करें
+              </Button>
+            </div>
+          )}
+          {dispatch && (
+            <div className="mt-4 rounded-lg border border-border p-3 text-sm">
+              <p role="status" aria-live="polite">
+                <strong>Automatic alert:</strong>{" "}
+                {INCIDENT_STATUS_LABEL[dispatch.incidentStatus] ?? dispatch.incidentStatus}
+                {dispatch.mode === "test" ? " · test mode, no real contact is messaged" : ""}
+              </p>
+              {dispatch.incidentStatus === "countdown" && (
+                <Button
+                  variant="outline"
+                  className="mt-2 min-h-11"
+                  disabled={stopping}
+                  onClick={async () => {
+                    setStopping(true);
+                    try {
+                      set({ dispatch: await cancelAlert({ data: { eventId: dispatch.eventId, reason: "Canceled from the alarm screen" } }) });
+                    } catch {
+                      setStopping(false);
+                    }
+                  }}
+                >
+                  Cancel automatic alert
+                </Button>
+              )}
+              <p className="mt-2 text-xs text-muted-foreground">
+                Delivery status is on the alert panel. An answered call is not an acknowledgement;
+                only a contact pressing 1 is.
+              </p>
+            </div>
+          )}
+          <label htmlFor="emergency-country" className="mt-5 block text-sm font-semibold">
+            {t("release.country")}
+          </label>
+          <select
+            id="emergency-country"
+            value={country}
+            onChange={(e) => set({ countryCode: e.target.value })}
+            className="mt-2 min-h-12 w-full rounded-lg border border-border p-2"
+          >
+            {Object.entries(EMERGENCY_BY_COUNTRY).map(([code, v]) => (
+              <option key={code} value={code}>
+                {countryNames?.[code as keyof typeof countryNames] ?? v.country}
+              </option>
+            ))}
+          </select>
+          <div className="mt-3">
+            {alarm.demo ? (
+              <Button disabled className="w-full">
+                {t("release.call", { number: n.general })}
+              </Button>
+            ) : n.general ? (
+              <a className={linkClass} href={telHref(n.general)} onClick={() => setSelected(true)}>
+                {t("release.call", { number: n.general })}
               </a>
+            ) : (
+              <p>{t("release.noDelivery")}</p>
             )}
           </div>
-          <ul className="mt-3 divide-y divide-white/10">
-            {contacts.map((c) => (
-              <li key={c.id} className="flex items-center gap-3 py-2.5">
-                <span className="grid size-9 place-items-center rounded-full bg-white/10 text-sm font-bold">{c.name[0]}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{c.name}</span>
-                  <span className="block text-xs text-slate-400">{c.relationship} · {c.phone}</span>
-                </span>
-                {c.sms && (
-                  <a aria-label={`Text ${c.name}`} href={alarm.demo ? undefined : smsHref([c.phone], msg)} onClick={() => mark(`s-${c.id}`)} className={`grid size-10 place-items-center rounded-full ${done[`s-${c.id}`] ? 'bg-emerald-500' : 'bg-white/10'} ${alarm.demo ? 'pointer-events-none opacity-50' : ''}`}>
-                    <MessageSquare className="size-4" />
-                  </a>
-                )}
-                {c.call && (
-                  <a aria-label={`Call ${c.name}`} href={alarm.demo ? undefined : telHref(c.phone)} onClick={() => mark(`c-${c.id}`)} className={`grid size-10 place-items-center rounded-full ${done[`c-${c.id}`] ? 'bg-emerald-500' : 'bg-white/10'} ${alarm.demo ? 'pointer-events-none opacity-50' : ''}`}>
-                    <Phone className="size-4" />
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Message preview */}
-        <section className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-          <div className="flex items-center gap-2">
-            <h3 className="mr-auto font-semibold">Message being sent</h3>
-            <button onClick={share} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20">
-              {copied ? <Copy className="size-4" /> : <Share2 className="size-4" />} {copied ? 'Copied' : 'Share'}
-            </button>
-          </div>
-          <pre className="mt-3 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-300">{msg}</pre>
-        </section>
-
-        <div className="flex flex-wrap gap-3 pb-[48dvh] sm:pb-28">
-          <button onClick={() => setSiren((v) => !v)} className="flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-3 font-semibold hover:bg-white/20">
-            {siren ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />} {siren ? 'Stop siren' : 'Sound siren'}
-          </button>
-          <button onClick={resolve} className="flex-1 rounded-2xl bg-emerald-500 px-4 py-3 font-bold text-emerald-950 hover:bg-emerald-400">
-            I'm safe — mark resolved
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+          <section className="mt-6 border-t border-border pt-4">
+            <h2 className="text-lg font-bold">{t("nav.contacts")}</h2>
+            {!contacts.length && <p className="mt-3 text-sm">{t("release.noContacts")}</p>}
+            <ul className="mt-3 space-y-3">
+              {contacts.map((c) => (
+                <li key={c.id} className="rounded-lg border border-border p-3">
+                  <p className="font-semibold break-words">{c.name}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {c.call &&
+                      (alarm.demo ? (
+                        <Button disabled>{t("release.callContact", { name: c.name })}</Button>
+                      ) : (
+                        <a
+                          className={linkClass}
+                          href={telHref(c.phone)}
+                          onClick={() => setSelected(true)}
+                        >
+                          {t("release.callContact", { name: c.name })}
+                        </a>
+                      ))}
+                    {c.sms &&
+                      (alarm.demo ? (
+                        <Button disabled>{t("release.draft", { name: c.name })}</Button>
+                      ) : (
+                        <a
+                          className={linkClass}
+                          href={smsHref([c.phone], msg)}
+                          onClick={() => setSelected(true)}
+                        >
+                          {t("release.draft", { name: c.name })}
+                        </a>
+                      ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="mt-5 space-y-3 rounded-lg border border-border p-4">
+            <h2 className="text-lg font-bold">{t("release.message")}</h2>
+            <label className="flex min-h-11 items-start gap-3">
+              <input
+                type="checkbox"
+                checked={shareLocation}
+                disabled={!fix}
+                onChange={(e) => setShareLocation(e.target.checked)}
+                className="mt-1 size-5 shrink-0"
+              />
+              {t("release.shareLocation")}
+            </label>
+            {!fix && <p className="text-sm">{t("release.noLocation")}</p>}
+            {stale && <p className="text-sm text-warning">{t("release.oldLocation")}</p>}
+            <label className="flex min-h-11 items-start gap-3">
+              <input
+                type="checkbox"
+                checked={shareMedical}
+                onChange={(e) => setShareMedical(e.target.checked)}
+                className="mt-1 size-5 shrink-0"
+              />
+              {t("release.shareMedical")}
+            </label>
+            <p className="whitespace-pre-wrap break-words rounded-lg bg-card p-3 text-sm">{msg}</p>
+            <p className="text-sm text-muted-foreground">{t("release.privacyNote")}</p>
+          </section>
+          <p className="mt-5 text-sm">{t("release.noDelivery")}</p>
+          <Dialog.Close asChild>
+            <Button variant="outline" className="mt-5">
+              {t("release.dismiss")}
+            </Button>
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }
-
-function ServiceButton(props: { icon: React.ReactNode; label: string; number: string; demo: boolean; done?: boolean; onUse: () => void }) {
-  return (
-    <a
-      href={props.demo ? undefined : telHref(props.number)}
-      onClick={props.onUse}
-      className={`flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 ${props.demo ? 'pointer-events-none opacity-50' : 'hover:bg-white/10'}`}
-    >
-      <span className="grid size-10 place-items-center rounded-xl bg-white/10">{props.icon}</span>
-      <span className="flex-1">
-        <span className="block text-sm text-slate-400">{props.label}</span>
-        <span className="block font-mono text-xl font-bold">{props.number}</span>
-      </span>
-      {props.done && <Check className="size-5 text-emerald-400" />}
-    </a>
-  )
-}
-

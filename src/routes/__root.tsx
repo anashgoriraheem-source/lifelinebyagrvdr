@@ -1,41 +1,44 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/react-query";
 
-import '../styles.css'
-import { Nav } from '@/components/Nav'
-import { AlarmOverlay } from '@/components/AlarmOverlay'
-import { Assistant } from '@/components/Assistant'
-import { VitalsEngine } from '@/components/VitalsEngine'
+import appCss from "../styles.css?url";
+import { Nav } from "@/components/Nav";
+import { AlarmOverlay } from "@/components/AlarmOverlay";
+import { SosSessionScreen } from "@/components/emergency/SosSessionScreen";
+import { RuntimeNotices } from "@/components/RuntimeNotices";
+import { MovementMonitorRunner } from "@/components/MovementMonitorRunner";
+import { AccountSync } from "@/components/AccountSync";
+// Mounted globally: it is the only bridge from a raised alarm to the durable
+// server incident, so every page can trigger the saved automatic alert rules.
+import { AlertRecorder } from "@/components/AlertRecorder";
 
-const siteName = 'Lifeline — automatic emergency response'
+import { I18nProvider } from "@/i18n";
+
+const siteName = "Lifeline — personal safety and first aid";
 const siteDescription =
-  'Lifeline watches your vitals from real Bluetooth health devices, detects emergencies and falls, shares your live location and helps you reach police, ambulance and family — with a voice first-aid assistant.'
+  "Lifeline helps you prepare for emergencies, contact trusted people, and learn practical first aid.";
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { name: 'theme-color', content: '#0f172a' },
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#101114" },
       { title: siteName },
-      { name: 'description', content: siteDescription },
-      { property: 'og:title', content: siteName },
-      { property: 'og:description', content: siteDescription },
-      { property: 'og:type', content: 'website' },
-      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: "description", content: siteDescription },
+      { property: "og:title", content: siteName },
+      { property: "og:description", content: siteDescription },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-      { rel: 'manifest', href: '/manifest.webmanifest' },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-      {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap',
-      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootDocument,
-})
+});
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
@@ -43,14 +46,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="grain min-h-screen">
-        <VitalsEngine />
-        <Nav />
-        {children}
-        <Assistant />
-        <AlarmOverlay />
+      <body className="min-h-screen">
+        <I18nProvider>
+          {/* The app's single motion listener: fall, stillness and jolt. */}
+          <MovementMonitorRunner />
+          <AccountSync />
+          <AlertRecorder />
+
+          <Nav />
+          {children}
+          <RuntimeNotices />
+          {/* The SOS session replaces the generic alarm screen while it is open. */}
+          <SosSessionScreen />
+          <AlarmOverlay />
+        </I18nProvider>
         <Scripts />
       </body>
     </html>
-  )
+  );
 }

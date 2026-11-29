@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lifeline</string>
+    <string name="title_activity_main">Lifeline</string>
+    <string name="package_name">com.lifeline.safety</string>
+    <string name="custom_url_scheme">com.lifeline.safety</string>
+
+    <string name="notification_channel_session">Emergency session</string>
+    <string name="notification_channel_session_desc">Shows the SOS countdown while the app is in the background.</string>
+    <string name="notification_channel_alarm">Emergency alarm</string>
+    <string name="notification_channel_alarm_desc">Full-screen alarm and sound during an SOS countdown.</string>
+</resources>

@@ -1,0 +1,10 @@
+{
+  "reviewDate": "2026-11-21",
+  "status": "not-run",
+  "command": "npm run test:browser",
+  "error": "Playwright Chromium executable is not installed; no browser journeys or responsive matrix were executed.",
+  "connectedBrowser": "Could not reach the local Vite server at 127.0.0.1:8080.",
+  "hardware": "No physical motion sensor used.",
+  "externalRequests": [],
+  "screenReaderTesting": false
+}

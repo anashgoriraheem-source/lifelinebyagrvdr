@@ -1,0 +1,25 @@
+{
+  "reviewDate": "2026-11-21",
+  "disposition": "review-only / not release-ready",
+  "unitTests": 164,
+  "unitTestFiles": 19,
+  "unitTestsStatus": "passed",
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "changedFileLint": "passed for targeted modified source files",
+  "wholeRepositoryLint": {
+    "status": "failed",
+    "prettierErrors": 2207,
+    "warnings": 14
+  },
+  "browserTests": "blocked: Playwright Chromium is not installed",
+  "physicalSensorTested": false,
+  "realContactDeliveryTested": false,
+  "hostedBackendAuthorizationTested": false,
+  "clinicalReview": false,
+  "languageReview": false,
+  "deploymentPerformed": false,
+  "explicitDualModeSwitch": "implemented with separate emergency guidance and educational local-library assistant modes; dedicated dashboards and generative AI remain unavailable",
+  "preparednessCentre": "eight interactive local checklists implemented",
+  "medicalTerminologyLibrary": "initial English searchable glossary implemented; expansion and clinical/language review remain"
+}
