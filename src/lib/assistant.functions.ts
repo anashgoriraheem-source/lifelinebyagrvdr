@@ -10,6 +10,7 @@ import {
   type AssistantAnswer,
   type PersonalContext,
 } from "./knowledge";
+import { classifyEmergency, combineTriage, splitModelTriage } from "./triage";
 import { localeByCode, isLocaleCode } from "@/i18n/locales";
 
 const deviceSnapshot = z.object({
@@ -158,6 +159,16 @@ export const askAssistant = createServerFn({ method: "POST" })
     const ip = request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
     const { optionalSupabaseUser } = await import("./serverAuth.server");
     const session = await optionalSupabaseUser();
+
+    // Classify before any network/provider work so an emergency is never hidden
+    // by a rate limit, a provider failure or a missing configuration.
+    const recentUserText = data.history
+      .filter((entry) => entry.role === "user")
+      .slice(-3)
+      .map((entry) => entry.text)
+      .join("\n");
+    const triage = classifyEmergency([recentUserText, data.question].filter(Boolean).join("\n"));
+
     if (!checkRateLimit(rateKey("assistant", session?.userId ?? null, ip), 20, 60_000)) {
       return {
         modelConfigured: false,
@@ -165,11 +176,20 @@ export const askAssistant = createServerFn({ method: "POST" })
         answer: {
           status: "unavailable",
           provider: "library",
-          escalate: false,
-          text: "Too many questions in a short time. Wait a minute and try again. If this is an emergency, call your local emergency number now.",
+          escalate: triage.level >= 2,
+          text:
+            (triage.level >= 3
+              ? "Call your local emergency number now. Do not wait for this assistant.\n\n"
+              : "") +
+            "Too many questions in a short time. Wait a minute and try again. If this is an emergency, call your local emergency number now.",
           sources: [],
           groundedIn: [],
           languageFallback: false,
+          limitation:
+            triage.level >= 2
+              ? "The urgency level came from Lifeline's rule-based safety check, not a diagnosis."
+              : undefined,
+          triage,
         },
       };
     }
@@ -179,7 +199,7 @@ export const askAssistant = createServerFn({ method: "POST" })
     const context = await loadContext(session?.userId ?? null, data.device, tag);
     const formatTime = (t: number) => formatter(tag).format(new Date(t));
     const emergency = detectEmergency(data.question);
-    const retrieved = retrieveKnowledge(data.question);
+    const retrieved = retrieveKnowledge(data.question, triage);
 
     const { aiProviderConfig, callChatModel } = await import("./aiProvider.server");
     const config = aiProviderConfig();
@@ -187,6 +207,7 @@ export const askAssistant = createServerFn({ method: "POST" })
       formatTime,
       language: locale.code,
       languageName: locale.englishName,
+      triage,
     });
 
     if (!config) {
@@ -222,7 +243,11 @@ export const askAssistant = createServerFn({ method: "POST" })
         ? context
         : { signedIn: false, age: null, contacts: [], incidents: [] },
       retrieved,
-      { today: formatter("en-CA").format(new Date()), languageName: locale.englishName },
+      {
+        today: formatter("en-CA").format(new Date()),
+        languageName: locale.englishName,
+        triage,
+      },
     );
     if (data.imageDataUrl && !config.allowImages) {
       return {
@@ -256,14 +281,22 @@ export const askAssistant = createServerFn({ method: "POST" })
       config,
     );
 
-    if (!result.ok || !result.text || unacceptableModelAnswer(result.text)) {
+    const parsed =
+      result.ok && result.text ? splitModelTriage(result.text) : { level: null, text: "" };
+    const finalTriage = combineTriage(triage, parsed.level);
+    const modelText = parsed.text.trim();
+
+    if (!result.ok || !modelText || unacceptableModelAnswer(modelText, finalTriage)) {
       return {
         answer: {
           ...library,
+          // Keep a model-raised level even when its wording is rejected.
+          escalate: finalTriage.level >= 2,
+          triage: finalTriage,
           limitation: [
             library.limitation,
             result.error ??
-              "The model answer was rejected by Lifeline's safety filter (diagnosis, dosing or placeholder text).",
+              "The model answer was rejected by Lifeline's safety filter (diagnosis, dosing, reassurance in a possible emergency, or a claim that a call or message was sent).",
             "Showing Lifeline’s curated library answer instead.",
           ]
             .filter(Boolean)
@@ -274,9 +307,14 @@ export const askAssistant = createServerFn({ method: "POST" })
       };
     }
 
-    const escalationLine = emergency.emergent
-      ? `CALL YOUR LOCAL EMERGENCY NUMBER NOW. This sounds like ${emergency.label ?? "a time-critical emergency"}. Do not wait for this assistant.\n\n`
-      : "";
+    const escalationLine =
+      finalTriage.level >= 3
+        ? `CALL YOUR LOCAL EMERGENCY NUMBER NOW. This description contains warning signs that can be life-threatening. Do not wait for this assistant.\n\n`
+        : finalTriage.level === 2
+          ? `This may need urgent medical attention. Contact emergency services or a clinician now rather than waiting.\n\n`
+          : emergency.emergent
+            ? `CALL YOUR LOCAL EMERGENCY NUMBER NOW. This sounds like ${emergency.label ?? "a time-critical emergency"}. Do not wait for this assistant.\n\n`
+            : "";
     const groundedIn = new Set<AssistantAnswer["groundedIn"][number]>();
     if (config.allowPersonalContext && context.signedIn) {
       if (context.name) groundedIn.add("profile");
@@ -287,15 +325,16 @@ export const askAssistant = createServerFn({ method: "POST" })
       answer: {
         status: "answered",
         provider: "model",
-        escalate: Boolean(emergency.emergent),
-        text: escalationLine + result.text.trim(),
+        escalate: finalTriage.level >= 2,
+        text: escalationLine + modelText,
         sources: retrieved.sources.length ? retrieved.sources : library.sources,
         groundedIn: [...groundedIn],
         languageFallback: false,
+        triage: finalTriage,
         limitation:
           locale.code !== "en"
-            ? "Machine-generated text in the selected language. Not reviewed by a clinician or a human translator."
-            : "Machine-generated text. Not reviewed by a clinician.",
+            ? "Machine-generated text in the selected language. Not reviewed by a clinician or a human translator. Urgency comes from a rule-based check, not a diagnosis."
+            : "Machine-generated text. Not reviewed by a clinician. Urgency comes from a rule-based check, not a diagnosis.",
         guideId: library.guideId,
       },
       modelConfigured: true,

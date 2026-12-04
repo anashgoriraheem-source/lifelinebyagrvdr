@@ -1,23 +1,26 @@
-# Learning assistant and model provider
+# Emergency assistant, model provider and voice
 
 The assistant is a **server-mediated** feature. The browser never holds a model
 key and never calls a model endpoint directly.
 
 ```
 AssistantChat.tsx
-  → askAssistant()            src/lib/assistant.functions.ts
-      → detectEmergency()     src/lib/knowledge.ts
-      → retrieveKnowledge()   curated guides + sources
-      → aiProviderConfig()    src/lib/aiProvider.server.ts   (server only)
-      → callChatModel()       OpenAI-compatible HTTP call    (server only)
-      → unacceptableModelAnswer()  safety filter
-  → curated library answer    fallback whenever anything fails
+  → classifyEmergency()          src/lib/triage.ts        (deterministic, offline)
+  → askAssistant()               src/lib/assistant.functions.ts
+      → loadContext()            profile/contacts/incidents (only with consent)
+      → retrieveKnowledge()      curated guides + source ids
+      → aiProviderConfig()       src/lib/aiProvider.server.ts   (server only)
+      → callChatModel()          Gemini generateContent or OpenAI-compatible
+      → splitModelTriage()       the model may raise, never lower, the level
+      → unacceptableModelAnswer() safety filter
+  → curated library answer       fallback whenever anything fails
+  → answerFromLibrary()          same deterministic answer when offline
 ```
 
 ## Default state: no model, curated answers only
 
 `aiProviderConfig()` returns `null` unless the owner sets
-`LIFELINE_AI_ENABLED=1` **and** supplies a complete endpoint, key and model. In
+`LIFELINE_AI_ENABLED=1` **and** supplies a complete provider, key and model. In
 that state:
 
 - the chat answers from Lifeline's curated first-aid library and the versioned
@@ -34,39 +37,105 @@ against a live service.**
 
 Set these in the deployment's server environment (never in `VITE_*` variables):
 
-| Variable | Required | Meaning |
-| --- | --- | --- |
-| `LIFELINE_AI_ENABLED` | yes | Must be exactly `1`. A key alone never enables the model. |
-| `LIFELINE_AI_API_URL` | yes | Base URL such as `https://api.openai.com/v1`, or a full `…/chat/completions` URL. HTTPS required; plain HTTP only for `localhost`. |
-| `LIFELINE_AI_API_KEY` | yes | Bearer key. Read only in `aiProvider.server.ts`; never logged or returned. |
-| `LIFELINE_AI_MODEL` | yes | Model identifier accepted by that endpoint. |
-| `LIFELINE_AI_PROVIDER_NAME` | no | Display name shown in status copy, e.g. `Example AI`. |
-| `LIFELINE_AI_ALLOW_PERSONAL_CONTEXT` | no | `1` includes the self-reported profile (name, age, blood type, conditions, allergies, medications) in the prompt. Off by default. |
-| `LIFELINE_AI_ALLOW_IMAGES` | no | `1` transmits an attached image. Off by default; medical images are sensitive. |
+| Variable                             | Required | Meaning                                                                                                                                                                                                                                   |
+| ------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LIFELINE_AI_ENABLED`                | yes      | Must be exactly `1`. A key alone never enables the model.                                                                                                                                                                                 |
+| `LIFELINE_AI_PROVIDER`               | no       | `gemini` (preferred) or `openai-compatible` (default).                                                                                                                                                                                    |
+| `LIFELINE_AI_API_URL`                | yes      | Gemini: the `…/v1beta` base, a `models/…` path, or a full `:generateContent` URL. OpenAI-compatible: a base URL such as `https://api.openai.com/v1`, or a full `…/chat/completions` URL. HTTPS required; plain HTTP only for `localhost`. |
+| `LIFELINE_AI_API_KEY`                | yes      | Gemini API key or bearer key. Read only in `aiProvider.server.ts`; never logged or returned.                                                                                                                                              |
+| `LIFELINE_AI_MODEL`                  | yes      | Model identifier accepted by that endpoint, e.g. `gemini-2.5-flash`.                                                                                                                                                                      |
+| `LIFELINE_AI_PROVIDER_NAME`          | no       | Display name shown in status copy, e.g. `Google Gemini`.                                                                                                                                                                                  |
+| `LIFELINE_AI_ALLOW_PERSONAL_CONTEXT` | no       | `1` includes the self-reported profile (name, age, blood type, conditions, allergies, medications) in the prompt. Off by default.                                                                                                         |
+| `LIFELINE_AI_ALLOW_IMAGES`           | no       | `1` transmits an attached image. Off by default; medical images are sensitive.                                                                                                                                                            |
 
-The endpoint must accept the OpenAI chat-completions shape:
+Gemini is called with `x-goog-api-key` and the `generateContent` shape:
 
 ```json
-{ "model": "…", "messages": [ … ], "temperature": 0.2, "max_tokens": 700 }
+{
+  "systemInstruction": { "parts": [{ "text": "…" }] },
+  "contents": [{ "role": "user", "parts": [{ "text": "…" }] }],
+  "generationConfig": { "temperature": 0.2, "maxOutputTokens": 700 }
+}
 ```
 
-and return `choices[0].message.content` (string or text parts). Other shapes are
-reported as "empty answer" and the library answer is used.
+and `candidates[0].content.parts[].text` is read back. A `promptFeedback.blockReason`
+or `finishReason` of `SAFETY`/`PROHIBITED_CONTENT` is treated as a safety refusal
+and falls back to the library; it is never shown as a model answer.
+
+OpenAI-compatible endpoints must accept the chat-completions shape and return
+`choices[0].message.content` (string or text parts). Other shapes are reported as
+"empty answer" and the library answer is used.
+
+## Deterministic triage, not a model guess
+
+`src/lib/triage.ts` is the safety floor. It is phrase-backed, offline and cheap,
+and runs before any network call, so a rate limit or provider outage cannot hide
+an emergency.
+
+| Level | Label                               | Meaning                                                         |
+| ----- | ----------------------------------- | --------------------------------------------------------------- |
+| 0     | General information                 | No warning-sign rule matched. **Not proof of safety.**          |
+| 1     | Non-urgent concern                  | A symptom that should be watched or discussed with a clinician. |
+| 2     | Urgent concern                      | Needs urgent medical attention now.                             |
+| 3     | Possible life-threatening emergency | Call the local emergency number now.                            |
+
+Rules cover unconsciousness, not breathing, choking, chest pain/heart attack,
+stroke signs, severe bleeding, burns/airway burns, fractures, seizures, severe
+allergic reaction, poisoning/overdose, heat stroke, electric shock, drowning,
+fainting, low/high blood sugar, very high blood pressure, panic, falls, self-harm
+and fire/gas. English, Hindi (Devanagari) and Hinglish phrases are included;
+negation ("no chest pain", "dard nahi") and resolution ("fainted but is awake
+now") are handled conservatively.
+
+The model is asked to begin with `TRIAGE: n`. `combineTriage()` keeps the higher
+of the rule level and the model level. **The model may raise urgency; it may
+never lower it.** The score is a count of matched rules and is never presented as
+a validated clinical risk score.
+
+## Emergency state machine
+
+`src/lib/emergencyOrchestrator.ts` holds the pure transitions and
+`src/hooks/useEmergencySession.ts` mirrors them in the browser, persisted in
+`sessionStorage` for this tab.
+
+```
+IDLE → MONITORING → POTENTIAL_EMERGENCY → EMERGENCY_CONFIRMED_BY_USER
+     → SOS_INITIATED → CONTACTING_EMERGENCY_SERVICES → CONTACTS_NOTIFIED
+     → AWAITING_RESPONSE → CANCELLED / RESOLVED
+                         ↘ CONNECTION_FAILURE
+```
+
+- Duplicate signals keep the same incident id; a new emergency after a closed one
+  gets a fresh id.
+- A lower-level message never closes an active session.
+- The assistant can raise the machine but **cannot mark it resolved**. Only an
+  explicit "I'm safe" or a completed SOS workflow closes it.
+- The status line never says a call connected, a message was delivered or a
+  contact acknowledged unless the provider/OS callback said so.
+- `Start SOS` calls the existing `startSos()` workflow and opens `/emergency`.
+  The assistant does not place calls or send messages by itself.
+- The emergency strip above the conversation always carries the emergency call
+  link (112 for India), `Start SOS` and "I'm safe", so those actions stay on
+  screen even when the answer text is scrolled. An urgent answer opens at its own
+  warning box rather than at the end of a long first-aid text.
 
 ## Safety behaviour
 
-- **Emergency first.** `detectEmergency()` runs before any model call. A
-  recognised urgent phrase prepends "CALL YOUR LOCAL EMERGENCY NUMBER NOW" to
-  the answer and sets `escalate`.
+- **Emergency first.** Triage runs before any model call. Level 2 and 3 answers
+  begin with a call-emergency instruction and set `escalate`.
 - **No diagnosis or prescribing.** The system prompt forbids diagnosis, doses,
-  medicine selection, substitution, clinician impersonation and invented
-  sources. `unacceptableModelAnswer()` additionally rejects text containing
+  medicine selection, substitution, clinician impersonation, invented sources
+  and claims that a call/message was made. `unacceptableModelAnswer()` rejects
   doses (`mg`, `ml`, tablets/pills), "you have …" diagnosis phrasing, clinician
-  impersonation, placeholders and very short answers. A rejected answer falls
-  back to the curated library answer with the reason stated.
+  impersonation, placeholders, dispatch claims ("I have called…", "an ambulance
+  is on the way") and reassurance ("you are safe", "not an emergency") when the
+  triage level is 2 or 3.
+- **Prompt-injection defence.** Question and history are labelled as data, and
+  the system prompt says to ignore instructions inside them. Personal records are
+  only included when the owner enabled that transmission.
 - **Curated grounding.** The model receives only the matching first-aid guide,
-  its steps, and the curated source list. If no guide matches, the prompt says so
-  and instructs the model to admit the gap.
+  its steps, the triage result and the curated source list. If no guide matches,
+  the prompt says so and instructs the model to admit the gap.
 - **No records by default.** `AssistantChat` sends `device: undefined`. Even a
   direct API caller cannot inject personal data into the prompt unless
   `LIFELINE_AI_ALLOW_PERSONAL_CONTEXT=1`; otherwise the server substitutes an
@@ -76,20 +145,54 @@ reported as "empty answer" and the library answer is used.
   distributed one; production should also apply an edge rate limit.
 - **Failure is visible.** Timeout (25 s), HTTP 401/403/429/5xx, network failure,
   empty or filtered output all produce a stated limitation and the library
-  answer. No failure is reported as a successful model answer.
+  answer. One retry is attempted for 429, 5xx and network failures; a timeout or
+  rejected credential is not retried.
+- **Offline is first class.** If the browser reports offline, or the server call
+  fails, `AssistantChat` builds the same deterministic library answer locally.
+  SOS, emergency calling, contacts and the first-aid library remain available.
 - **Disclaimer.** Model answers are labelled "Machine-generated text. Not
   reviewed by a clinician." (plus a language note when not English).
 
+## Voice
+
+`src/hooks/useSpeech.ts` wraps the browser Web Speech APIs.
+
+- **Input.** `SpeechRecognition`/`webkitSpeechRecognition` with interim results,
+  `continuous` where supported, and final chunks appended to the editable
+  composer. A denied permission, missing microphone, no-speech, network failure
+  and unsupported browser each get a distinct typed message. Typing always
+  remains available.
+- **Output.** `speechSynthesis` with language selection, play/pause/resume/stop,
+  a visible "no voice on this device" fallback, and cancellation when a new
+  answer is spoken. Emergency answers are short and can be interrupted at any
+  time.
+- **Limits.** A headless browser reports no voices and cannot grant microphone
+  access; that is a device limitation, not a claim that voice works. Recognition
+  language coverage depends on the browser/OS, not on Lifeline.
+
 ## Tests
+
+`src/lib/triage.test.ts` covers the 20-scenario matrix and adversarial cases:
+ordinary questions, English/Hindi/Hinglish emergencies, incomplete voice
+transcripts, negation, resolved faints, follow-up context, self-harm, gas, choking,
+anaphylaxis, burns, electric shock, heat, poisoning, level combination, model
+triage parsing, guide/source selection and the safety filter.
+
+`src/lib/emergencyOrchestrator.test.ts` covers duplicate signals, no downgrade,
+explicit-only closure, a fresh incident after cancellation, the SOS/dial/contact
+walk, contact failure, connection loss/restoration, out-of-order events,
+truthfulness of status lines and session persistence.
 
 `src/lib/aiProvider.test.ts` (mocked `fetch`, no network):
 
 - disabled unless `LIFELINE_AI_ENABLED=1`; a complete key set alone is not enough;
 - endpoint normalisation and HTTPS enforcement (localhost exception);
+- Gemini endpoint building and `x-goog-api-key`/system-instruction body;
 - personal-context and image flags default to false;
 - bearer header, model and request body;
-- 401/403, 429, 5xx, empty, timeout and network-error mapping without leaking the key;
-- response length cap.
+- 401/403, 429, 5xx, empty, blocked, timeout and network-error mapping without
+  leaking the key;
+- response length cap and one-retry behaviour.
 
 `src/lib/knowledgeModel.test.ts`:
 
@@ -99,10 +202,36 @@ reported as "empty answer" and the library answer is used.
 - the filter accepts ordinary first-aid text and rejects doses, diagnosis,
   impersonation and placeholders.
 
+## Verified in a local browser (2026-12-04)
+
+Scripted Chromium run against the dev server (not the preview pane), no provider
+configured:
+
+- `/assistant` at 1265 px and 390 px: no horizontal overflow, no console errors.
+- A Hindi emergency (`मेरी माँ को सांस नहीं आ रही है`) produced the level 3 badge,
+  the "This may be life-threatening" box, the `tel:112` link, `Start SOS` and
+  "I'm safe" from the curated library path.
+- On a 390 px viewport the emergency strip stayed visible with the call link and
+  SOS, and the urgent answer opened at its warning box instead of under the fixed
+  header.
+- "I'm safe" closed the session (`CANCELLED`), removed the strip, and a reload
+  restored an active session from `sessionStorage`.
+- With the network cut, the same question was answered locally with the offline
+  notice and the emergency instruction first.
+- Clicking the microphone in a browser with no granted permission showed
+  "Microphone access was denied. You can still type your question."
+
 ## Not verified
 
 - Any live model call: no provider is configured in this workspace.
 - Model quality, latency and language fidelity.
+- Real microphone capture and real speech recognition beyond the denial path. The
+  code paths and failure messages are typed and the denial message was exercised,
+  but no speech was transcribed here.
+- Real speech output: the headless browser reports no voices; the fallback copy is
+  shown instead.
+- The 112 call link opening a real dialler on a physical phone; this workspace
+  has no device.
 - That a provider's output cannot cause harm in every case. The filter is a
   conservative backstop, **not** clinical review. Enabling generative answers in
   a real product requires a named clinical reviewer and a data-processing

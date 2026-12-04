@@ -85,6 +85,26 @@ export const en = {
   "chat.noPersonalData": "No personal records are saved to your account yet.",
   "chat.disclaimer":
     "General information, not a diagnosis. Emergency instructions from a dispatcher always take priority.",
+  "chat.voiceInput": "Speak your question",
+  "chat.voiceStopListening": "Stop listening",
+  "chat.voiceListening": "Listening… speak now. You can edit the text before sending.",
+  "chat.voiceDenied": "Microphone access was denied. You can still type your question.",
+  "chat.voiceNoMic": "No microphone was found. You can still type your question.",
+  "chat.voiceNoSpeech": "No speech was recognised. Try again or type your question.",
+  "chat.voiceNetwork": "Voice recognition needs a connection. Type your question instead.",
+  "chat.voiceFailed": "Voice input could not start. Type your question instead.",
+  "chat.voiceUnsupportedInput": "This browser cannot capture speech. Type your question instead.",
+  "chat.triageLabel": "Urgency",
+  "chat.triage0": "General information",
+  "chat.triage1": "Non-urgent concern",
+  "chat.triage2": "Urgent concern",
+  "chat.triage3": "Possible life-threatening emergency",
+  "chat.startSos": "Start SOS",
+  "chat.imSafe": "I’m safe — close this alert",
+  "chat.openGuide": "Open the first-aid guide",
+  "chat.offlineAnswer":
+    "You appear to be offline or the assistant could not be reached. This answer comes from the guidance stored in this app.",
+  "chat.emergencySession": "Emergency session",
 
   "translate.title": "Translate",
   "translate.subtitle":

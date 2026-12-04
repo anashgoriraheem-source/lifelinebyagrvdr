@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -9,16 +10,20 @@ import {
   Pause,
   Phone,
   Play,
+  ShieldAlert,
+  Siren,
   Sparkles,
   Square,
   Volume2,
 } from "lucide-react";
 import { useApp } from "@/hooks/useApp";
+import { useEmergencySession } from "@/hooks/useEmergencySession";
 import { useI18n } from "@/i18n";
 import { useSpeech } from "@/hooks/useSpeech";
 import { askAssistant, assistantStatus, type AssistantReply } from "@/lib/assistant.functions";
-import type { AssistantAnswer, PersonalContext } from "@/lib/knowledge";
-import { emergencyNumbers } from "@/lib/store";
+import { answerFromLibrary, type AssistantAnswer, type PersonalContext } from "@/lib/knowledge";
+import { classifyEmergency } from "@/lib/triage";
+import { emergencyNumbers, startSos } from "@/lib/store";
 import { telHref } from "@/lib/sos";
 import { AiComposer, type OutgoingImage } from "@/components/AiComposer";
 import { cn } from "@/lib/utils";
@@ -28,6 +33,22 @@ type Message =
   | { id: number; role: "assistant"; answer: AssistantAnswer };
 
 let seq = 0;
+
+/**
+ * The app shell pins its header and mode nav to the top on small screens. An
+ * element aligned to the viewport top would hide behind them, so the scroll
+ * correction below starts below the lowest pinned bar instead.
+ */
+function fixedChromeBottom() {
+  let bottom = 0;
+  for (const node of document.querySelectorAll("header, nav")) {
+    const style = getComputedStyle(node);
+    if (style.position !== "fixed" && style.position !== "sticky") continue;
+    const rect = node.getBoundingClientRect();
+    if (rect.top <= 1 && rect.height > 10) bottom = Math.max(bottom, rect.bottom);
+  }
+  return bottom;
+}
 
 function useDeviceSnapshot(): PersonalContext {
   const profile = useApp((s) => s.profile);
@@ -98,11 +119,15 @@ export function AssistantChat({ variant = "inline", className }: Props) {
   const [answerLocale, setAnswerLocale] = useState(locale);
   const lastQuestion = useRef<{ text: string; image: OutgoingImage | null } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
   const ask = useServerFn(askAssistant);
   const statusFn = useServerFn(assistantStatus);
   const snapshot = useDeviceSnapshot();
   const speech = useSpeech(tag);
   const emergency = useApp(emergencyNumbers);
+  const emergencySession = useEmergencySession();
+  const navigate = useNavigate();
 
   useEffect(() => {
     setAnswerLocale(locale);
@@ -122,6 +147,28 @@ export function AssistantChat({ variant = "inline", className }: Props) {
   }, [statusFn]);
 
   useEffect(() => {
+    const last = messages[messages.length - 1];
+    // An urgent answer must open at its own start: the call instruction and the
+    // warning box sit above a long first-aid text, and the person should not
+    // have to scroll back up to find them.
+    if (last && last.role === "assistant" && last.answer.triage.level >= 2) {
+      const el = document.getElementById(`assistant-msg-${last.id}`);
+      const list = listRef.current;
+      if (el && list) {
+        // Scroll the message list itself, not the page: the fixed header would
+        // otherwise cover the warning box we just aligned to the viewport top.
+        list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        // Keep the emergency strip (call, SOS, "I'm safe") and the start of the
+        // answer on screen at the same time, below the fixed app chrome.
+        const anchor = stripRef.current ?? el;
+        const visibleTop = fixedChromeBottom() + 8;
+        const top = anchor.getBoundingClientRect().top;
+        if (top < visibleTop || top > window.innerHeight - 120) {
+          window.scrollBy(0, top - visibleTop);
+        }
+      }
+      return;
+    }
     endRef.current?.scrollIntoView({ block: "nearest" });
   }, [messages, phase]);
 
@@ -135,6 +182,34 @@ export function AssistantChat({ variant = "inline", className }: Props) {
     [speech, tag, voiceURI],
   );
 
+  const offlineAnswer = useCallback(
+    (question: string): AssistantAnswer => {
+      const triage = classifyEmergency(question);
+      const local = answerFromLibrary(question, snapshot, {
+        formatTime: (value) => formatDateTime(value),
+        language: locale,
+        languageName: locale,
+        triage,
+      });
+      return {
+        ...local,
+        limitation: [local.limitation, t("chat.offlineAnswer")].filter(Boolean).join(" "),
+      };
+    },
+    [snapshot, formatDateTime, locale, t],
+  );
+
+  const acceptAnswer = useCallback(
+    (answer: AssistantAnswer) => {
+      setMessages((m) => [...m, { id: seq++, role: "assistant", answer }]);
+      // The AI can raise the emergency machine into a potential emergency; it
+      // can never lower or resolve an existing one (see emergencyOrchestrator).
+      emergencySession.signal(answer.triage.level);
+      if (voiceOn) speak(answer);
+    },
+    [emergencySession, voiceOn, speak],
+  );
+
   const send = useCallback(
     async (question: string, image: OutgoingImage | null) => {
       lastQuestion.current = { text: question, image };
@@ -145,6 +220,18 @@ export function AssistantChat({ variant = "inline", className }: Props) {
       setText("");
       setPhase("thinking");
       setError(null);
+      speech.clearError();
+
+      // Offline is a first-class state: answer from the stored guidance rather
+      // than showing a network error where emergency help is needed.
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      if (offline) {
+        acceptAnswer(offlineAnswer(question));
+        setPhase("idle");
+        setError(t("chat.offlineAnswer"));
+        return;
+      }
+
       try {
         const history = messages
           .slice(-6)
@@ -162,18 +249,32 @@ export function AssistantChat({ variant = "inline", className }: Props) {
             device: undefined,
           },
         });
-        setMessages((m) => [...m, { id: seq++, role: "assistant", answer: reply.answer }]);
+        acceptAnswer(reply.answer);
         setStatus(
           (s) => s ?? { modelConfigured: reply.modelConfigured, providerName: reply.providerName },
         );
         setPhase("idle");
-        if (voiceOn) speak(reply.answer);
-      } catch (e) {
-        setPhase("error");
-        setError(e instanceof Error ? e.message : t("common.error"));
+      } catch {
+        // A provider or network failure still gets deterministic, offline
+        // first-aid guidance instead of an empty screen.
+        acceptAnswer(offlineAnswer(question));
+        setPhase("idle");
+        setError(t("chat.offlineAnswer"));
       }
     },
-    [ask, messages, locale, answerLocale, libraryOn, snapshot, voiceOn, speak, t],
+    [
+      ask,
+      messages,
+      locale,
+      answerLocale,
+      libraryOn,
+      voiceOn,
+      speak,
+      t,
+      acceptAnswer,
+      offlineAnswer,
+      speech,
+    ],
   );
 
   const editLast = () => {
@@ -186,6 +287,38 @@ export function AssistantChat({ variant = "inline", className }: Props) {
   const voices = speech.voices.filter((v) =>
     v.lang.toLowerCase().startsWith(tag.split("-")[0].toLowerCase()),
   );
+
+  const voiceHint = (() => {
+    if (!speech.supported.stt) return t("chat.voiceUnsupportedInput");
+    switch (speech.error) {
+      case "denied":
+        return t("chat.voiceDenied");
+      case "no-speech":
+        return t("chat.voiceNoSpeech");
+      case "no-microphone":
+        return t("chat.voiceNoMic");
+      case "network":
+        return t("chat.voiceNetwork");
+      case "failed":
+        return t("chat.voiceFailed");
+      default:
+        return speech.listening ? t("chat.voiceListening") : null;
+    }
+  })();
+
+  const toggleVoice = () => {
+    if (speech.listening) {
+      speech.stopListening();
+      return;
+    }
+    speech.listen((text) => setText(text), { lang: tag, continuous: true });
+  };
+
+  const beginSos = () => {
+    startSos();
+    emergencySession.startSos(false);
+    void navigate({ to: "/emergency" });
+  };
 
   const suggestions =
     locale === "en"
@@ -248,6 +381,43 @@ export function AssistantChat({ variant = "inline", className }: Props) {
         </button>
       </header>
 
+      {emergencySession.active && (
+        <div
+          ref={stripRef}
+          role="status"
+          className="border-b border-critical bg-critical-soft px-4 py-2 text-xs leading-relaxed"
+        >
+          <p className="flex items-center gap-2 font-bold text-critical">
+            <ShieldAlert className="size-4" aria-hidden="true" /> {t("chat.emergencySession")}
+          </p>
+          <p className="mt-1 text-foreground">{emergencySession.status}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a
+              href={telHref(emergency.general)}
+              onClick={() => emergencySession.dialPrompted()}
+              className="flex min-h-11 items-center gap-1 rounded-lg bg-critical px-3 text-xs font-bold text-destructive-foreground"
+            >
+              <Phone className="size-3.5" aria-hidden="true" /> {t("safety.callEmergency")} ·{" "}
+              {emergency.general}
+            </a>
+            <button
+              type="button"
+              onClick={beginSos}
+              className="flex min-h-11 items-center gap-1 rounded-lg border border-critical px-3 text-xs font-bold text-critical"
+            >
+              <Siren className="size-3.5" aria-hidden="true" /> {t("chat.startSos")}
+            </button>
+            <button
+              type="button"
+              onClick={() => emergencySession.markSafe()}
+              className="min-h-11 rounded-lg border border-border bg-card px-3 text-xs text-foreground"
+            >
+              {t("chat.imSafe")}
+            </button>
+          </div>
+        </div>
+      )}
+
       {voiceOn && (
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-xs text-muted-foreground">
           {!speech.supported.tts ? (
@@ -308,7 +478,17 @@ export function AssistantChat({ variant = "inline", className }: Props) {
         </p>
       )}
 
+      {error && phase !== "error" && (
+        <p
+          role="status"
+          className="border-b border-warning bg-warning-soft px-4 py-2 text-xs leading-relaxed text-foreground"
+        >
+          {error}
+        </p>
+      )}
+
       <div
+        ref={listRef}
         className={cn(
           "min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4",
           variant === "inline" && "max-h-[30rem]",
@@ -354,6 +534,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
           ) : (
             <AssistantBubble
               key={m.id}
+              id={`assistant-msg-${m.id}`}
               answer={m.answer}
               formatDateTime={formatDateTime}
               copied={copied === m.id}
@@ -370,6 +551,10 @@ export function AssistantChat({ variant = "inline", className }: Props) {
               onStop={speech.stopSpeaking}
               onPause={speech.pauseSpeaking}
               onResume={speech.resumeSpeaking}
+              onDial={() => emergencySession.dialPrompted()}
+              onStartSos={beginSos}
+              onSafe={() => emergencySession.markSafe()}
+              canDismiss={emergencySession.active}
               speaking={speech.speaking}
               paused={speech.paused}
               emergencyNumber={emergency.general}
@@ -391,6 +576,14 @@ export function AssistantChat({ variant = "inline", className }: Props) {
                 pause: t("voice.pause"),
                 resume: t("voice.resume"),
                 replay: t("voice.replay"),
+                triageLabel: t("chat.triageLabel"),
+                triage0: t("chat.triage0"),
+                triage1: t("chat.triage1"),
+                triage2: t("chat.triage2"),
+                triage3: t("chat.triage3"),
+                startSos: t("chat.startSos"),
+                imSafe: t("chat.imSafe"),
+                openGuide: t("chat.openGuide"),
               }}
             />
           ),
@@ -433,6 +626,10 @@ export function AssistantChat({ variant = "inline", className }: Props) {
           busy={phase === "thinking"}
           placeholder={t("chat.placeholder")}
           className="mx-auto"
+          onVoice={speech.supported.stt ? toggleVoice : undefined}
+          listening={speech.listening}
+          voiceHint={voiceHint}
+          interim={speech.interim}
         />
         <p className="mt-2 text-center text-[11px] leading-relaxed text-muted-foreground">
           {t("chat.disclaimer")}
@@ -443,6 +640,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
 }
 
 function AssistantBubble({
+  id,
   answer,
   formatDateTime,
   copied,
@@ -451,11 +649,16 @@ function AssistantBubble({
   onStop,
   onPause,
   onResume,
+  onDial,
+  onStartSos,
+  onSafe,
+  canDismiss,
   speaking,
   paused,
   emergencyNumber,
   labels,
 }: {
+  id: string;
   answer: AssistantAnswer;
   formatDateTime: (v: string | number | Date) => string;
   copied: boolean;
@@ -464,25 +667,63 @@ function AssistantBubble({
   onStop: () => void;
   onPause: () => void;
   onResume: () => void;
+  onDial: () => void;
+  onStartSos: () => void;
+  onSafe: () => void;
+  canDismiss: boolean;
   speaking: boolean;
   paused: boolean;
   emergencyNumber: string;
   labels: Record<string, string>;
 }) {
+  const level = answer.triage.level;
   return (
-    <div className="max-w-[92%] space-y-2">
+    <div id={id} className="max-w-[92%] space-y-2">
+      <p
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold",
+          level >= 3
+            ? "border-critical bg-critical-soft text-critical"
+            : level === 2
+              ? "border-warning bg-warning-soft text-warning"
+              : "border-border bg-secondary text-muted-foreground",
+        )}
+      >
+        <ShieldAlert className="size-3.5" aria-hidden="true" />
+        {labels.triageLabel}: {labels[`triage${level}`]}
+      </p>
+
       {answer.escalate && (
         <div role="alert" className="rounded-lg border border-critical bg-critical-soft p-3">
           <p className="flex items-center gap-2 text-sm font-bold text-critical">
             <AlertTriangle className="size-4" aria-hidden="true" /> {labels.escalateTitle}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-foreground">{labels.escalateBody}</p>
-          <a
-            href={telHref(emergencyNumber)}
-            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-3 text-sm font-bold text-destructive-foreground"
-          >
-            <Phone className="size-4" aria-hidden="true" /> {labels.call} · {emergencyNumber}
-          </a>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a
+              href={telHref(emergencyNumber)}
+              onClick={onDial}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-3 text-sm font-bold text-destructive-foreground"
+            >
+              <Phone className="size-4" aria-hidden="true" /> {labels.call} · {emergencyNumber}
+            </a>
+            <button
+              type="button"
+              onClick={onStartSos}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-critical px-3 text-sm font-bold text-critical"
+            >
+              <Siren className="size-4" aria-hidden="true" /> {labels.startSos}
+            </button>
+            {canDismiss && (
+              <button
+                type="button"
+                onClick={onSafe}
+                className="min-h-11 rounded-lg border border-border bg-card px-3 text-sm text-foreground"
+              >
+                {labels.imSafe}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -492,6 +733,16 @@ function AssistantBubble({
       >
         {answer.text}
       </div>
+
+      {answer.guideId && (
+        <Link
+          to="/assistant"
+          search={{ guide: answer.guideId }}
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary underline-offset-2 hover:underline"
+        >
+          {labels.openGuide} <ArrowUpRight className="size-3" aria-hidden="true" />
+        </Link>
+      )}
 
       {answer.limitation && (
         <p className="rounded-lg border border-border bg-secondary/60 p-2 text-[11px] leading-relaxed text-muted-foreground">
