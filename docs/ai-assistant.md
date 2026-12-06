@@ -155,20 +155,46 @@ IDLE → MONITORING → POTENTIAL_EMERGENCY → EMERGENCY_CONFIRMED_BY_USER
 
 ## Voice
 
-`src/hooks/useSpeech.ts` wraps the browser Web Speech APIs.
+`src/hooks/useSpeech.ts` wraps the browser Web Speech APIs and adds a
+server-side transcription fallback.
 
-- **Input.** `SpeechRecognition`/`webkitSpeechRecognition` with interim results,
-  `continuous` where supported, and final chunks appended to the editable
-  composer. A denied permission, missing microphone, no-speech, network failure
-  and unsupported browser each get a distinct typed message. Typing always
-  remains available.
+- **Input, live.** `SpeechRecognition`/`webkitSpeechRecognition` with interim
+  results, `continuous` where supported, and final chunks appended to the
+  editable composer. A denied permission, missing microphone, no-speech, network
+  failure and unsupported browser each get a distinct typed message. Typing
+  always remains available.
+- **Input, recorded fallback.** When the browser has no live recognition
+  (`SpeechRecognition` is absent, as in Firefox and some Safari builds), the
+  microphone button records with `MediaRecorder` and sends the audio to
+  `transcribeVoice` (`src/lib/voice.functions.ts`, `src/lib/transcribe.server.ts`).
+  That function is rate limited (6 recordings a minute), caps size (8 MiB) and
+  duration, and requires `LIFELINE_STT_ENABLED=1` plus either its own
+  OpenAI-compatible endpoint or a Gemini assistant key. Gemini audio input is
+  preferred; any `/audio/transcriptions` endpoint works for Whisper-style
+  providers. The transcript lands in the editable composer — nothing is sent as
+  a question automatically.
+- **Honest failures.** Not configured, too short, insecure page, rejected key,
+  provider busy, no speech and network failure are separate messages. The app
+  never fabricates a transcript; recording without a configured provider says so
+  before it asks for microphone access.
 - **Output.** `speechSynthesis` with language selection, play/pause/resume/stop,
   a visible "no voice on this device" fallback, and cancellation when a new
   answer is spoken. Emergency answers are short and can be interrupted at any
   time.
 - **Limits.** A headless browser reports no voices and cannot grant microphone
   access; that is a device limitation, not a claim that voice works. Recognition
-  language coverage depends on the browser/OS, not on Lifeline.
+  language coverage depends on the browser/OS or the configured STT model, not on
+  Lifeline.
+
+## Verified directory suggestions
+
+`recommendedHelplines(triage, question)` in `src/lib/emergencyDirectory.ts` maps
+a triage result to at most three entries from the verified Saath directory. The
+language model never supplies a number. Level 2–3 answers show 112 and the
+emergency ambulance; a question mentioning poison, mental health, gas, a highway,
+a woman or a child adds the matching service. Each suggestion is a `tel:` link
+and the block says Lifeline cannot confirm the call connected. See
+`docs/saath-directory.md`.
 
 ## Tests
 
@@ -221,17 +247,35 @@ configured:
 - Clicking the microphone in a browser with no granted permission showed
   "Microphone access was denied. You can still type your question."
 
+## Verified in a local browser (2026-12-06, verified directory + recorded fallback)
+
+Scripted Chromium (local Chrome via `playwright-core`) against the dev server, no
+AI or STT provider configured:
+
+- `/saath` at 1265 px and 390 px: 18 All-India entries, no horizontal overflow,
+  no console errors; the Haryana switch shows 20 entries including 1091 and 1073;
+  searching `मेरी माँ को सांस नहीं आ रही है` returns 112 and 108 in that order;
+  a favourite wrote `["erss-112"]`; the source disclosure shows the MHA page and
+  "Last checked: 6 Dec 2026"; the call link is `tel:112`.
+- A level-3 question on `/assistant` rendered the "Verified emergency numbers"
+  block with `tel:112` and `tel:108`, plus the existing 112/dial/SOS strip, at
+  both widths with no overflow or console errors.
+- With `SpeechRecognition` removed (the Firefox/Safari case) the microphone
+  button selects the recording fallback and shows: "This browser cannot transcribe
+  speech live, and server transcription is not configured. Type your question."
+  No recording was sent and no transcript was invented.
+
 ## Not verified
 
 - Any live model call: no provider is configured in this workspace.
 - Model quality, latency and language fidelity.
-- Real microphone capture and real speech recognition beyond the denial path. The
-  code paths and failure messages are typed and the denial message was exercised,
-  but no speech was transcribed here.
+- Real microphone capture and real speech recognition beyond the denial and
+  not-configured paths. No audio was transcribed here, by the browser or the
+  server; no STT credentials exist in this workspace.
 - Real speech output: the headless browser reports no voices; the fallback copy is
   shown instead.
 - The 112 call link opening a real dialler on a physical phone; this workspace
-  has no device.
+  has no device, so no number in the directory was called.
 - That a provider's output cannot cause harm in every case. The filter is a
   conservative backstop, **not** clinical review. Enabling generative answers in
   a real product requires a named clinical reviewer and a data-processing

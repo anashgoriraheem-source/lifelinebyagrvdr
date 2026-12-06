@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { transcribeVoice, voiceCapabilities } from "@/lib/voice.functions";
 
 /* Web Speech API typings are not in lib.dom for recognition. */
 type Recognition = {
@@ -19,6 +21,18 @@ type Recognition = {
   onerror: ((e: { error: string }) => void) | null;
 };
 
+export type VoiceError =
+  | "denied"
+  | "no-microphone"
+  | "no-speech"
+  | "network"
+  | "unsupported"
+  | "insecure"
+  | "too-short"
+  | "unconfigured"
+  | "transcribe-failed"
+  | "failed";
+
 function getRecognitionCtor(): (new () => Recognition) | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as Record<string, unknown>;
@@ -34,31 +48,84 @@ function recognitionLanguage(lang: string) {
   return "en-IN";
 }
 
+function mediaRecordingSupported() {
+  return (
+    typeof navigator !== "undefined" &&
+    typeof window !== "undefined" &&
+    typeof MediaRecorder !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function"
+  );
+}
+
+function preferredMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const mime of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+    if (MediaRecorder.isTypeSupported?.(mime)) return mime;
+  }
+  return "";
+}
+
+function blobToDataUrl(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("read-failed"));
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export function useSpeech(lang = "en-IN") {
   const [supported, setSupported] = useState({ tts: false, stt: false });
   const [listening, setListening] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [serverStt, setServerStt] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [interim, setInterim] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<VoiceError | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const recRef = useRef<Recognition | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
+  const startedAtRef = useRef(0);
   const finalRef = useRef("");
-  const stoppedRef = useRef(false);
+  // True only for an explicit cancellation, not for "stop and transcribe".
+  const cancelledRef = useRef(false);
+  const mountedRef = useRef(true);
+  const capabilities = useServerFn(voiceCapabilities);
+  const transcribe = useServerFn(transcribeVoice);
 
   useEffect(() => {
-    setSupported({ tts: "speechSynthesis" in window, stt: !!getRecognitionCtor() });
+    mountedRef.current = true;
+    setSupported({
+      tts: "speechSynthesis" in window,
+      stt: !!getRecognitionCtor() || mediaRecordingSupported(),
+    });
     const load = () => setVoices(window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
     load();
     window.speechSynthesis?.addEventListener?.("voiceschanged", load);
+    let active = true;
+    capabilities()
+      .then((result) => {
+        if (active) setServerStt(result.serverTranscription);
+      })
+      .catch(() => {
+        if (active) setServerStt(false);
+      });
     return () => {
-      stoppedRef.current = true;
+      active = false;
+      mountedRef.current = false;
+      cancelledRef.current = true;
       recRef.current?.abort?.();
       recRef.current?.stop();
+      recorderRef.current?.state !== "inactive" && recorderRef.current?.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
       window.speechSynthesis?.removeEventListener?.("voiceschanged", load);
       window.speechSynthesis?.cancel();
     };
-  }, []);
+  }, [capabilities]);
 
   const speak = useCallback(
     (text: string, onEnd?: () => void, opts?: { lang?: string; voiceURI?: string }) => {
@@ -117,21 +184,134 @@ export function useSpeech(lang = "en-IN") {
     setPaused(false);
   }, []);
 
-  /**
-   * Start microphone capture. Text is returned in final chunks so the composer
-   * stays editable; a denied permission or a browser failure is reported as a
-   * typed reason instead of being hidden. `continuous` is requested where the
-   * browser supports it, and the person can always stop with `stopListening`.
-   */
-  const listen = useCallback(
-    (onFinal: (text: string) => void, opts?: { lang?: string; continuous?: boolean }) => {
-      const Ctor = getRecognitionCtor();
-      if (!Ctor) {
+  const startRecorder = useCallback(
+    async (onFinal: (text: string) => void, opts?: { lang?: string }) => {
+      if (!mediaRecordingSupported()) {
         setError("unsupported");
         return;
       }
+      if (!serverStt) {
+        // The browser can record, but nothing on this deployment can turn the
+        // audio into text. Say exactly that instead of showing a fake transcript.
+        setError("unconfigured");
+        return;
+      }
+      if (typeof window !== "undefined" && window.isSecureContext === false) {
+        setError("insecure");
+        return;
+      }
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
+      } catch (failure) {
+        const name = failure instanceof DOMException ? failure.name : "";
+        setError(
+          name === "NotAllowedError" || name === "SecurityError"
+            ? "denied"
+            : name === "NotFoundError" || name === "NotReadableError"
+              ? "no-microphone"
+              : "failed",
+        );
+        return;
+      }
+      if (!mountedRef.current || cancelledRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      const mime = preferredMime();
+      let recorder: MediaRecorder;
+      try {
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch {
+        stream.getTracks().forEach((track) => track.stop());
+        setError("unsupported");
+        return;
+      }
+      recRef.current?.abort?.();
+      recRef.current?.stop();
+      streamRef.current = stream;
+      recorderRef.current = recorder;
+      chunksRef.current = [];
+      startedAtRef.current = Date.now();
+      cancelledRef.current = false;
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        recorderRef.current = null;
+        setRecording(false);
+        setListening(false);
+        setError("failed");
+      };
+      recorder.onstop = async () => {
+        const durationMs = Date.now() - startedAtRef.current;
+        const type = recorder.mimeType || mime || "audio/webm";
+        recorderRef.current = null;
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        setRecording(false);
+        setListening(false);
+        if (cancelledRef.current || !mountedRef.current) return;
+        const blob = new Blob(chunksRef.current, { type });
+        chunksRef.current = [];
+        if (blob.size < 600 || durationMs < 450) {
+          setError("too-short");
+          return;
+        }
+        setTranscribing(true);
+        try {
+          const audioDataUrl = await blobToDataUrl(blob);
+          const result = await transcribe({
+            data: { audioDataUrl, language: opts?.lang ?? lang, durationMs },
+          });
+          if (!mountedRef.current) return;
+          if (result.ok && result.text.trim()) {
+            onFinal(result.text.trim());
+            setError(null);
+          } else {
+            setError(result.ok ? "no-speech" : "transcribe-failed");
+          }
+        } catch {
+          if (mountedRef.current) setError("transcribe-failed");
+        } finally {
+          if (mountedRef.current) setTranscribing(false);
+        }
+      };
+      try {
+        recorder.start(250);
+        setRecording(true);
+        setListening(true);
+        setInterim("");
+        setError(null);
+      } catch {
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        recorderRef.current = null;
+        setError("failed");
+      }
+    },
+    [lang, serverStt, transcribe],
+  );
+
+  /**
+   * Start microphone capture. Live browser recognition is used where it exists;
+   * otherwise the recording is sent to the server's configured speech-to-text
+   * provider. Text is returned in editable chunks. Every failure is typed.
+   */
+  const listen = useCallback(
+    (onFinal: (text: string) => void, opts?: { lang?: string; continuous?: boolean }) => {
+      if (recording || transcribing) return;
+      const Ctor = getRecognitionCtor();
+      if (!Ctor) {
+        void startRecorder(onFinal, opts);
+        return;
+      }
       window.speechSynthesis?.cancel();
-      stoppedRef.current = false;
+      cancelledRef.current = false;
       finalRef.current = "";
       recRef.current?.abort?.();
       recRef.current?.stop();
@@ -158,7 +338,7 @@ export function useSpeech(lang = "en-IN") {
       rec.onend = () => {
         setListening(false);
         setInterim("");
-        if (!stoppedRef.current && finalRef.current) onFinal(finalRef.current);
+        if (!cancelledRef.current && finalRef.current) onFinal(finalRef.current);
       };
       rec.onerror = (e) => {
         setListening(false);
@@ -179,13 +359,37 @@ export function useSpeech(lang = "en-IN") {
         setError("failed");
       }
     },
-    [lang],
+    [lang, recording, transcribing, startRecorder],
   );
 
   const stopListening = useCallback(() => {
-    stoppedRef.current = true;
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      // A normal stop: onstop sends the audio for transcription.
+      cancelledRef.current = false;
+      setListening(false);
+      recorder.stop();
+      return;
+    }
+    cancelledRef.current = true;
     recRef.current?.stop();
     setListening(false);
+    setInterim("");
+  }, []);
+
+  const cancelListening = useCallback(() => {
+    cancelledRef.current = true;
+    recRef.current?.abort?.();
+    recRef.current?.stop();
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    recorderRef.current = null;
+    chunksRef.current = [];
+    setListening(false);
+    setRecording(false);
+    setTranscribing(false);
     setInterim("");
   }, []);
 
@@ -194,6 +398,9 @@ export function useSpeech(lang = "en-IN") {
   return {
     supported,
     listening,
+    recording,
+    transcribing,
+    serverStt,
     speaking,
     paused,
     interim,
@@ -205,6 +412,7 @@ export function useSpeech(lang = "en-IN") {
     resumeSpeaking,
     listen,
     stopListening,
+    cancelListening,
     clearError,
   };
 }

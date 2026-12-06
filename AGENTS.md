@@ -593,3 +593,35 @@ and the publishable/service keys; all of them are supplied by compose.
   or device, real calls, ringing/connected detection, escalation timing,
   background or locked-screen behaviour, audio output, signed-in flows. See
   `docs/testing-report.md`; do not upgrade those rows without a device.
+
+## Saath verified directory and speech fallback (2026-12-06)
+
+- `src/data/emergencyDirectory.ts` is the only emergency-number source. Every
+  entry carries the official source URL, `lastVerified` date, a verification
+  flag and optional `states` scope. `DIRECTORY_VERSION` and
+  `DIRECTORY_LAST_REVIEWED` change with the data. Do not add a hospital, blood
+  bank, private ambulance or district number without an official page: an
+  unverified emergency number can cost a life. The page explains each omission.
+- 108 (emergency response) and 102 (patient transport) are separate services and
+  must stay separate. 1091 is state-dependent (Haryana women's line; India.gov.in
+  calls it an anti-obscene-calls cell), so it is Haryana-scoped and the copy says
+  so. 112 is always first.
+- `src/data/saathLegacyRegistry.ts` is the earlier uploaded registry, kept only
+  so records are not destroyed. It is rendered collapsed and labelled unverified,
+  is never searched and is never used for suggestions. Do not restore it as the
+  live directory.
+- `src/lib/emergencyDirectory.ts` is the pure search/rank/favourites logic and
+  `recommendedHelplines()` is the only assistant-to-number mapping. The language
+  model never chooses a contact. `emergencyDirectory.test.ts` pins this.
+- `src/routes/saath.tsx` keeps the `.ll-learn` shell and the assistant panel.
+  Call buttons are `tel:` links and the copy says Lifeline cannot confirm that
+  a call connected; never turn one into an automatic dial.
+- `src/hooks/useSpeech.ts` keeps live Web Speech recognition and falls back to
+  `MediaRecorder` + `transcribeVoice` when the browser has no recognition.
+  Server STT is opt-in (`LIFELINE_STT_ENABLED=1` plus a Gemini key or an
+  OpenAI-compatible endpoint), HTTPS-only, size/duration/rate limited and never
+  logs audio. Without it the app must say transcription is not configured; never
+  fabricate a transcript. `sttConfig()`/`parseAudioDataUrl` are unit-tested.
+- No STT or model credentials exist in this workspace, so no audio has been
+  transcribed and no live model answer has run. No directory number has been
+  called. Keep those rows unverified.

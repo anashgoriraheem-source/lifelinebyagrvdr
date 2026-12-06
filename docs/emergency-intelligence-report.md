@@ -1,8 +1,9 @@
-# Lifeline emergency-intelligence upgrade — 12-point technical report
+# Lifeline emergency-intelligence upgrade — 18-point technical report
 
-Date: 2026-12-04
+Date: 2026-12-06
 Scope: the assistant, emergency detection, SOS orchestration, voice, first-aid
-library, sources, offline behaviour, security and tests.
+library, sources, offline behaviour, the Saath verified directory, security and
+tests.
 
 This report describes what is implemented in this repository. It separates
 **verified here** (commands/tests run in this workspace) from **implemented but
@@ -124,9 +125,18 @@ against a live Supabase incident; any native call-state callback.
   action, a live interim line and a visible reason when capture cannot start.
 - The recognition language follows the interface language (`hi-IN`, `pa-IN`,
   `ur-IN`, otherwise `en-IN`).
+- When the browser has no live recognition, `MediaRecorder` captures audio and
+  `transcribeVoice` (`src/lib/voice.functions.ts` →
+  `src/lib/transcribe.server.ts`) sends it to a server-configured Gemini audio
+  model or an OpenAI-compatible `/audio/transcriptions` endpoint. The transcript
+  is editable and is never submitted automatically.
+- The recorded path refuses to ask for the microphone when transcription is not
+  configured; it says so instead. Size, duration and a 6-per-minute rate limit
+  are enforced server-side.
 
-**Unverified:** no microphone exists in the preview/headless browser. Permission
-grant, denial and real recognition were not exercised on hardware.
+**Unverified:** no microphone or STT credentials exist in this workspace, so no
+audio was transcribed and no permission grant was exercised on hardware. The
+denied and not-configured messages were driven from a real button click.
 
 ---
 
@@ -279,22 +289,32 @@ distributed rate limiter; a penetration test.
 
 ## 12. Testing and honest limits
 
-**Verified in this workspace (2026-12-04):**
+**Verified in this workspace (2026-12-06):**
 
 - `npx tsc --noEmit` — clean.
-- `npx vitest run` — **25 files / 247 tests pass**.
+- `npx vitest run` — **27 files / 267 tests pass**.
 - `npm run build` — succeeds (exit 0).
-- A scripted Chromium pass against the dev server: `/assistant` at 1265 px and
-  390 px with no overflow and no console errors; a Hindi emergency answered at
-  level 3 with the `tel:112` action; "I'm safe" closing the session and a reload
-  restoring it; the offline local answer with the network cut; and the microphone
-  denial message from a real click.
+- Scripted Chromium (local Chrome) against the dev server: `/assistant` and
+  `/saath` at 1265 px and 390 px with no overflow and no console errors; a Hindi
+  emergency answered at level 3 with the `tel:112` action; "I'm safe" closing the
+  session and a reload restoring it; the offline local answer with the network
+  cut; the microphone denial message from a real click; the recorded fallback's
+  not-configured message with `SpeechRecognition` removed.
+- Saath: 18 All-India entries, 20 in the Haryana view (including 1091 and 1073),
+  a Hindi breathing query ranked 112 then 108, a saved favourite, the source
+  disclosure with the MHA page and check date, and `tel:112` from the call link.
+  The assistant's level-3 answer showed the verified-number block with 112 and
+  108 at both widths.
 - New tests:
   - `src/lib/triage.test.ts` — 27 tests over the 20-scenario matrix and
     adversarial cases;
   - `src/lib/emergencyOrchestrator.test.ts` — 11 state-machine tests;
   - `src/lib/aiProvider.test.ts` — extended for Gemini, retry and blocked output;
-  - `src/lib/knowledgeModel.test.ts` — updated prompt/safety assertions.
+  - `src/lib/knowledgeModel.test.ts` — updated prompt/safety assertions;
+  - `src/lib/emergencyDirectory.test.ts` — 14 tests over the verified directory,
+    search, regions, triage mapping and stored-id parsing;
+  - `src/lib/transcribe.test.ts` — 6 tests over STT configuration and audio
+    validation.
 
 **The 20 scenarios requested, mapped to tests:**
 
@@ -305,8 +325,8 @@ distributed rate limiter; a penetration test.
 | 3   | Hindi emergency                    | `सांस नहीं आ रही`                                                                          |
 | 4   | Hinglish emergency                 | `behosh`, `bahut khoon`                                                                    |
 | 5   | Voice-only / incomplete transcript | ellipsis transcript test                                                                   |
-| 6   | Denied microphone                  | typed `denied` branch + UI copy (not driven)                                               |
-| 7   | STT failure                        | typed `failed`/`network`/`no-speech` branches                                              |
+| 6   | Denied microphone                  | typed `denied` branch + real click in the browser                                          |
+| 7   | STT failure                        | typed `failed`/`network`/`no-speech` branches + recorded fallback's not-configured message |
 | 8   | Provider failure                   | provider 401/429/5xx/timeout/network tests                                                 |
 | 9   | Offline                            | local `answerFromLibrary` path + offline notice                                            |
 | 10  | 112 access                         | `tel:` link + ERSS source + emergency number                                               |
@@ -321,7 +341,121 @@ distributed rate limiter; a penetration test.
 | 19  | Existing features                  | full suite + build                                                                         |
 | 20  | Adversarial / ambiguous            | negation, resolved faint, reassurance filter, dispatch-claim filter, prompt-injection rule |
 
-**Not verified / not claimed:**
+---
+
+## 13. Saath verified emergency directory
+
+**Implemented.** `src/data/emergencyDirectory.ts` holds 20 entries, each with
+the number, a Hindi and English name and description, coverage, hours, the
+official source URL, the date it was checked, a verification flag and search
+terms. `DIRECTORY_VERSION` / `DIRECTORY_LAST_REVIEWED` are shown on the page.
+
+- Every number the owner listed is seeded: 112, 108, 102, 100, 101, 1073, 1033,
+  1070, 1077, 1091, 181, 1098, 14416, 1800-891-4416, 1906 and 1930, plus 104
+  (state health information) and the AIIMS poison lines.
+- 112 is the first result and is repeated in the page's danger box and the
+  assistant strip.
+- 108 and 102 are described as different services (emergency response vs patient
+  transport); a test prevents them collapsing into one description.
+- 1091, 1073 and 1077 carry state scope. Haryana is a first-class filter and a
+  state line is never presented as a national number.
+- No hospital, blood bank, private ambulance operator or unverified district
+  number is listed; `LOCAL_RESOURCE_GAPS` explains each omission.
+- The earlier uploaded registry is preserved in
+  `src/data/saathLegacyRegistry.ts` and shown collapsed, labelled unverified. It
+  is not searched and is not used for suggestions. (Its poison line was wrong;
+  the verified entry uses AIIMS's published numbers.)
+
+See `docs/saath-directory.md`.
+
+## 14. Saath search, favourites and call feedback
+
+**Implemented.** `src/lib/emergencyDirectory.ts` holds the pure logic:
+
+- search over curated English/Hindi/Hinglish terms and whole tokens, with an
+  emergency boost that still requires a content match;
+- category chips with region-aware counts, All India / Haryana scope, favourites
+  (max 12) and recents (max 6) in `localStorage` with defensive parsing;
+- `tel:` links built only from published digits;
+- a status line after a call button that says the dialler was opened and that
+  Lifeline cannot confirm the call connected;
+- the page keeps its `.ll-learn` shell, the assistant panel and one-tap calling.
+
+**Verified:** unit tests plus the 390/1265 px browser pass in section 12.
+**Unverified:** an actual call from any entry; no number was dialled here.
+
+## 15. Assistant recommendations from the directory
+
+**Implemented.** `recommendedHelplines(triage, question)` deterministically maps
+the rule result and the question to at most three verified entries; the model
+never chooses a number. Level 2–3 shows 112 and 108; poison adds the AIIMS line,
+mental health adds Tele-MANAS, gas adds 1906, a highway breakdown adds 1033, and
+child/women questions add 1098/181. The chat bubble renders them as `tel:` links
+with the same "cannot confirm" note and a link to `/saath`.
+
+**Verified:** mapping tests and the browser pass (112 then 108 for "not
+breathing"). **Unverified:** the call itself.
+
+## 16. Knowledge, source and version management
+
+**Implemented.** There is no retraining and no self-updating model.
+
+- `src/data/health-sources.ts` is the trusted register (publisher,
+  jurisdiction, URL, review state). The assistant retrieves only from it.
+- `src/data/emergencyDirectory.ts` carries `DIRECTORY_VERSION`,
+  `DIRECTORY_LAST_REVIEWED` and a per-entry `lastVerified` date; changing a
+  number means changing the version and review date.
+- Practice content keeps its own `PRACTICE_GUIDANCE_VERSION` and
+  `awaiting-clinical-review` status.
+- A source is marked reviewed only when a date exists; machine-drafted Hindi and
+  all clinical wording stay explicitly unreviewed.
+
+**Unverified:** link freshness after the check dates and any clinician sign-off.
+
+## 17. Server-side speech-to-text fallback
+
+**Implemented.** `sttConfig()` is opt-in (`LIFELINE_STT_ENABLED=1`) and requires
+either `LIFELINE_STT_API_URL`/`_API_KEY` (HTTPS, OpenAI-compatible) or the Gemini
+assistant key. `transcribeAudio()` validates an audio data URL (audio mime,
+512 B–8 MiB), applies a 30 s timeout, maps credential/rate/short/empty failures
+to distinct messages and never logs audio. The server function adds auth-aware
+rate limiting and a minimum duration. See section 5.
+
+**Unverified:** any real transcription; no provider key exists here.
+
+## 18. Status classification
+
+**Fully working in this workspace (no external credentials needed):**
+
+- deterministic triage, including Hindi/Hinglish, negation and resolved cases;
+- curated first-aid answers, offline fallback and the offline notice;
+- emergency state machine, duplicate protection, explicit closure and
+  `sessionStorage` recovery;
+- the seen 112/Call/SOS strip, SOS entry point and "I'm safe";
+- the verified Saath directory, search, filters, favourites, recents, source
+  disclosure, `tel:` links and assistant recommendations;
+- server-only key handling, auth-aware rate limits, Zod validation and the
+  provider/safety filters (unit-tested);
+- recorded-audio path when unconfigured: it refuses honestly instead of faking a
+  transcript;
+- `tsc --noEmit`, 267 tests and `npm run build`.
+
+**Implemented but credential-dependent (not exercised here):**
+
+- live Gemini/OpenAI-compatible model answers and their language quality;
+- live server speech-to-text (Gemini audio or Whisper-compatible endpoint);
+- device speech output, which needs installed voices;
+- Twilio SMS/calls, delivery callbacks and keypad acknowledgement;
+- signed-in SOS → server incident cancellation against a live Supabase stack;
+- SMTP password recovery and Google sign-in.
+
+**Native-Android-dependent (source exists, not built or run here):**
+
+- silent `ACTION_CALL`, dialling vs connected, phone-state callbacks;
+- background/locked-screen SOS service and reboot survival;
+- any APK: there is no JDK, Gradle, SDK or device in this workspace.
+
+**Also not verified / not claimed:**
 
 - No live model call, no live speech recognition, no live speech output.
 - No physical phone, no 112 dial, no native call-state callback.
@@ -330,3 +464,9 @@ distributed rate limiter; a penetration test.
 - No penetration test, no distributed rate limiter, no provider DPA.
 - The app is not production-ready until the owner completes the credential,
   device and clinical-review steps in `LIFELINE_FINAL_RELEASE_STATUS.md`.
+
+**In one sentence:** the directory, deterministic triage, curated first aid,
+offline behaviour, record-keeping and the software test suite work in this
+workspace; live model answers, live speech, cloud alerts and native Android
+calling depend on credentials or a device and were not exercised, so this is a
+review build, not a production release.

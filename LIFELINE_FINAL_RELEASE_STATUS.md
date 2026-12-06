@@ -59,7 +59,7 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 | Area                                                                      | What was actually run                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Type check                                                                | `npx tsc --noEmit` — clean                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Unit/integration tests                                                    | `npx vitest run` — **25 files / 247 tests pass**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Unit/integration tests                                                    | `npx vitest run` — **27 files / 267 tests pass**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Production build                                                          | `npm run build` — succeeds, Nitro Cloudflare output                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Lint (changed files)                                                      | `npx eslint` on every file touched in this pass — clean (the repo has older unformatted files; only new/changed files were formatted)                                                                                                                                                                                                                                                                                                                                                                                               |
 | Mode routing                                                              | `/`, `/learn`, `/guide`, `/assistant`, `/account`, `/emergency`, `/settings`, `/contacts`, `/monitor`, `/schedule` — correct `data-mode`, no document overflow, no console errors at 390 px and 1265 px                                                                                                                                                                                                                                                                                                                             |
@@ -68,6 +68,9 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 | Assistant without a provider                                              | answers come from the curated library; the UI says no language model is configured; disclaimer present                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Emergency-intelligence layer                                              | deterministic triage levels 0–3 (EN/HI/Hinglish), guide/source selection, emergency session state machine, offline library fallback, mic/TTS wiring and the call/SOS/"I’m safe" controls; unit tests pass. Scripted Chromium run at 1265 px and 390 px: Hindi emergency at level 3 with `tel:112`, "I’m safe" closing the session, reload restoring it, offline local answer with the network cut, microphone denial message, no overflow, no console errors. No live model, granted microphone, speaker or 112 dial was available. |
 | Auth error handling                                                       | provider errors mapped to actionable copy; raw provider message behind a disclosure, never shown as success                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Saath verified directory (2026-12-06)                                     | 20 source-backed entries; 18 shown All India and 20 in the Haryana view; every requested number seeded; 108 vs 102 distinct; 112 first; hospital/blood-bank/private-ambulance omissions stated; favourites, recents, source disclosure and `tel:` links exercised at 390 px and 1265 px with no overflow or console errors. No number was called. |
+| Directory-backed assistant suggestions                                    | level-3 "not breathing" answer rendered 112 and 108 from the directory at both widths; mapping is unit-tested; the model never chooses a number. |
+| Recorded-audio fallback without an STT provider                           | with `SpeechRecognition` removed, the mic button selected the recorder path and showed "server transcription is not configured"; no audio was sent and no transcript invented. |
 
 ### 3.2 Implemented, awaiting external configuration
 
@@ -76,6 +79,7 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 | Google sign-in                          | Google Cloud OAuth client + Supabase provider enablement. Without them the button is disabled.           | `docs/authentication.md` §Google sign-in                 |
 | Email verification / recovery           | Custom SMTP and "Confirm email" in Supabase. The sandbox has `mailer_autoconfirm` and no SMTP.           | `docs/authentication.md` §Production email configuration |
 | Generative assistant                    | `LIFELINE_AI_ENABLED=1`, `LIFELINE_AI_API_URL`, `LIFELINE_AI_API_KEY`, `LIFELINE_AI_MODEL` on the server | `docs/ai-assistant.md`                                   |
+| Server speech-to-text fallback          | `LIFELINE_STT_ENABLED=1` plus its own HTTPS endpoint/key or a Gemini assistant key                      | `docs/ai-assistant.md` §Voice                            |
 | Automatic SMS / automated calls         | Twilio SID, auth token, sender, public base URL, tick secret, test phone                                 | `AGENTS.md` §Automatic emergency alerts                  |
 | Background escalation with no page open | A scheduled job calling `POST /api/alerts/tick` with `x-alert-tick-secret`                               | same                                                     |
 
@@ -157,6 +161,38 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 - `.env.example`, `docs/ai-assistant.md` and
   `docs/emergency-intelligence-report.md` — provider, voice, triage,
   orchestration, security and test documentation.
+
+### Saath verified directory and voice fallback (2026-12-06)
+
+- `src/data/emergencyDirectory.ts` (new) — 20 entries, each with Hindi/English
+  copy, coverage, hours, official source URL, check date, verification flag,
+  state scope and search terms; `DIRECTORY_VERSION` / `DIRECTORY_LAST_REVIEWED`.
+  Seeds every number the owner listed; 108 and 102 are distinct; 1091/1073/1077
+  are state-scoped; hospitals, blood banks and private ambulances are absent with
+  a stated reason.
+- `src/data/saathLegacyRegistry.ts` (new) — the earlier uploaded registry,
+  preserved byte for byte and surfaced only in a collapsed **unverified**
+  section. It is not searched and not used for suggestions.
+- `src/lib/emergencyDirectory.ts` (new) — pure search/ranking, region and
+  category filters, favourites/recents helpers and the deterministic
+  triage→verified-number mapping used by the assistant.
+- `src/routes/saath.tsx` — rebuilt in place: verified/unverified badges,
+  category chips with region-aware counts, All India/Haryana, favourites,
+  recently opened, source + last-checked disclosure, one-tap `tel:` calling and
+  honest call feedback. Keeps the `.ll-learn` shell and the assistant panel.
+- `src/components/AssistantChat.tsx` — verified-number recommendation block in
+  urgent answers (112/108/poison/mental health/highway/child/women/gas), built
+  from the directory, never from model text.
+- `src/hooks/useSpeech.ts` — live recognition retained; `MediaRecorder` +
+  server STT fallback added. New typed states (`recording`, `transcribing`,
+  insecure page, too short, not configured, transcription failed).
+- `src/lib/transcribe.server.ts`, `src/lib/voice.functions.ts` (new) — opt-in
+  Gemini audio or OpenAI-compatible `/audio/transcriptions`, HTTPS only, size,
+  duration and rate limits, no audio logging.
+- `src/i18n/messages/en.ts`, `packs.ts` — new assistant labels and voice states.
+- `.env.example` — `LIFELINE_STT_*` template, off by default.
+- `docs/saath-directory.md` (new), `docs/ai-assistant.md` and
+  `docs/emergency-intelligence-report.md` (now 18 points) updated.
 
 ### Documentation
 

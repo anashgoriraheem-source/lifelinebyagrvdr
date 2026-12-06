@@ -23,6 +23,7 @@ import { useSpeech } from "@/hooks/useSpeech";
 import { askAssistant, assistantStatus, type AssistantReply } from "@/lib/assistant.functions";
 import { answerFromLibrary, type AssistantAnswer, type PersonalContext } from "@/lib/knowledge";
 import { classifyEmergency } from "@/lib/triage";
+import { dialHref, recommendedHelplines } from "@/lib/emergencyDirectory";
 import { emergencyNumbers, startSos } from "@/lib/store";
 import { telHref } from "@/lib/sos";
 import { AiComposer, type OutgoingImage } from "@/components/AiComposer";
@@ -30,7 +31,7 @@ import { cn } from "@/lib/utils";
 
 type Message =
   | { id: number; role: "user"; text: string; imageName?: string }
-  | { id: number; role: "assistant"; answer: AssistantAnswer };
+  | { id: number; role: "assistant"; answer: AssistantAnswer; question: string };
 
 let seq = 0;
 
@@ -200,8 +201,8 @@ export function AssistantChat({ variant = "inline", className }: Props) {
   );
 
   const acceptAnswer = useCallback(
-    (answer: AssistantAnswer) => {
-      setMessages((m) => [...m, { id: seq++, role: "assistant", answer }]);
+    (answer: AssistantAnswer, question: string) => {
+      setMessages((m) => [...m, { id: seq++, role: "assistant", answer, question }]);
       // The AI can raise the emergency machine into a potential emergency; it
       // can never lower or resolve an existing one (see emergencyOrchestrator).
       emergencySession.signal(answer.triage.level);
@@ -226,7 +227,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
       // than showing a network error where emergency help is needed.
       const offline = typeof navigator !== "undefined" && navigator.onLine === false;
       if (offline) {
-        acceptAnswer(offlineAnswer(question));
+        acceptAnswer(offlineAnswer(question), question);
         setPhase("idle");
         setError(t("chat.offlineAnswer"));
         return;
@@ -249,7 +250,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
             device: undefined,
           },
         });
-        acceptAnswer(reply.answer);
+        acceptAnswer(reply.answer, question);
         setStatus(
           (s) => s ?? { modelConfigured: reply.modelConfigured, providerName: reply.providerName },
         );
@@ -257,7 +258,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
       } catch {
         // A provider or network failure still gets deterministic, offline
         // first-aid guidance instead of an empty screen.
-        acceptAnswer(offlineAnswer(question));
+        acceptAnswer(offlineAnswer(question), question);
         setPhase("idle");
         setError(t("chat.offlineAnswer"));
       }
@@ -290,6 +291,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
 
   const voiceHint = (() => {
     if (!speech.supported.stt) return t("chat.voiceUnsupportedInput");
+    if (speech.transcribing) return t("chat.transcribing");
     switch (speech.error) {
       case "denied":
         return t("chat.voiceDenied");
@@ -299,15 +301,28 @@ export function AssistantChat({ variant = "inline", className }: Props) {
         return t("chat.voiceNoMic");
       case "network":
         return t("chat.voiceNetwork");
+      case "insecure":
+        return t("chat.voiceInsecure");
+      case "too-short":
+        return t("chat.voiceTooShort");
+      case "unconfigured":
+        return t("chat.voiceNotConfigured");
+      case "transcribe-failed":
+        return t("chat.voiceTranscribeFailed");
       case "failed":
         return t("chat.voiceFailed");
       default:
-        return speech.listening ? t("chat.voiceListening") : null;
+        return speech.recording
+          ? t("chat.recording")
+          : speech.listening
+            ? t("chat.voiceListening")
+            : null;
     }
   })();
 
   const toggleVoice = () => {
-    if (speech.listening) {
+    if (speech.transcribing) return;
+    if (speech.listening || speech.recording) {
       speech.stopListening();
       return;
     }
@@ -536,6 +551,8 @@ export function AssistantChat({ variant = "inline", className }: Props) {
               key={m.id}
               id={`assistant-msg-${m.id}`}
               answer={m.answer}
+              question={m.question}
+              hi={locale === "hi"}
               formatDateTime={formatDateTime}
               copied={copied === m.id}
               onCopy={() => {
@@ -584,6 +601,9 @@ export function AssistantChat({ variant = "inline", className }: Props) {
                 startSos: t("chat.startSos"),
                 imSafe: t("chat.imSafe"),
                 openGuide: t("chat.openGuide"),
+                saathTitle: t("chat.saathTitle"),
+                saathNote: t("chat.saathNote"),
+                saathOpen: t("chat.saathOpen"),
               }}
             />
           ),
@@ -642,6 +662,8 @@ export function AssistantChat({ variant = "inline", className }: Props) {
 function AssistantBubble({
   id,
   answer,
+  question,
+  hi,
   formatDateTime,
   copied,
   onCopy,
@@ -660,6 +682,8 @@ function AssistantBubble({
 }: {
   id: string;
   answer: AssistantAnswer;
+  question: string;
+  hi: boolean;
   formatDateTime: (v: string | number | Date) => string;
   copied: boolean;
   onCopy: () => void;
@@ -677,6 +701,9 @@ function AssistantBubble({
   labels: Record<string, string>;
 }) {
   const level = answer.triage.level;
+  // Directory suggestions are a deterministic mapping from the triage rules, not
+  // a model choice: the model never supplies a phone number.
+  const suggestions = recommendedHelplines(answer.triage, question);
   return (
     <div id={id} className="max-w-[92%] space-y-2">
       <p
@@ -733,6 +760,40 @@ function AssistantBubble({
       >
         {answer.text}
       </div>
+
+      {suggestions.length > 0 && (
+        <div className="rounded-lg border border-border bg-card/60 p-2.5">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-normal text-muted-foreground">
+            <Phone className="size-3.5" aria-hidden="true" /> {labels.saathTitle}
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+            {labels.saathNote}
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {suggestions.map((entry) => (
+              <li key={entry.id}>
+                <a
+                  href={dialHref(entry)}
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-secondary px-2.5 text-foreground"
+                >
+                  <span className="min-w-0 text-xs font-semibold">
+                    {entry.name[hi ? "hi" : "en"]}
+                  </span>
+                  <span dir="ltr" className="shrink-0 font-mono text-sm font-bold">
+                    {entry.number}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to="/saath"
+            className="mt-1 inline-flex min-h-9 items-center gap-1 text-[11px] font-medium text-primary underline underline-offset-2"
+          >
+            {labels.saathOpen} <ArrowUpRight className="size-3" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
 
       {answer.guideId && (
         <Link

@@ -93,6 +93,15 @@ export const en = {
   "chat.voiceNoSpeech": "No speech was recognised. Try again or type your question.",
   "chat.voiceNetwork": "Voice recognition needs a connection. Type your question instead.",
   "chat.voiceFailed": "Voice input could not start. Type your question instead.",
+  "chat.voiceInsecure":
+    "The microphone needs a secure (HTTPS) page. Open Lifeline over HTTPS or type your question.",
+  "chat.voiceTooShort": "That recording was too short. Tap the microphone, speak, then stop.",
+  "chat.voiceNotConfigured":
+    "This browser cannot transcribe speech live, and server transcription is not configured. Type your question.",
+  "chat.voiceTranscribeFailed":
+    "The recording could not be transcribed. Try again or type your question.",
+  "chat.recording": "Recording. Tap the microphone again to stop and transcribe.",
+  "chat.transcribing": "Transcribing your recording…",
   "chat.voiceUnsupportedInput": "This browser cannot capture speech. Type your question instead.",
   "chat.triageLabel": "Urgency",
   "chat.triage0": "General information",
@@ -102,6 +111,10 @@ export const en = {
   "chat.startSos": "Start SOS",
   "chat.imSafe": "I’m safe — close this alert",
   "chat.openGuide": "Open the first-aid guide",
+  "chat.saathTitle": "Verified emergency numbers",
+  "chat.saathNote":
+    "From Lifeline's verified directory. Tapping opens your phone's dialler; Lifeline cannot confirm that the call connected.",
+  "chat.saathOpen": "Open the Saath directory",
   "chat.offlineAnswer":
     "You appear to be offline or the assistant could not be reached. This answer comes from the guidance stored in this app.",
   "chat.emergencySession": "Emergency session",
