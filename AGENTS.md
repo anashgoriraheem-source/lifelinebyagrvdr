@@ -625,3 +625,43 @@ and the publishable/service keys; all of them are supplied by compose.
 - No STT or model credentials exist in this workspace, so no audio has been
   transcribed and no live model answer has run. No directory number has been
   called. Keep those rows unverified.
+
+## Voice assistant screen (`/assistant`)
+
+- `src/routes/assistant.tsx` renders `src/components/assistant/AssistantVoiceScreen.tsx`
+  full-screen: one layered-CSS orb, the phase label, the answer card, the
+  composer and the emergency row. `src/components/Nav.tsx` hides the site chrome
+  on this route only. `AssistantChat.tsx` still backs the `/saath` panel.
+- The orb's state is decided only by `src/lib/assistantUiState.ts`
+  (`applyVoiceUiEvent` / `orbPhase`) from real events: the recognition hook
+  listening or recording, an `askAssistant` request in flight, a recorded
+  transcription running, `SpeechSynthesisUtterance.onstart`, a triage level >= 2,
+  or a typed microphone failure. Do not derive a phase from a timer or a prop
+  that no callback sets; never show "Listening" or "Speaking" without the
+  browser event behind it.
+- Requests carry monotonic ids. A late answer or failure must not overwrite a
+  newer turn, `listen-start` during `processing` is ignored, and `speak-start`
+  only follows an answer. Emergency is sticky until "I'm safe" (or the session
+  reset); the emergency session is restored from `useEmergencySession`, so a
+  reload keeps the red screen even with no turns.
+- `src/styles/assistant-voice.css` is the scoped `.av-*` system (navy/teal orb,
+  red emergency, amber error, sheets, 100dvh layout, reduced motion). It resets
+  `main { padding-bottom: 160px }` because the screen owns its footer. Keep the
+  answer card as the only copy of a long answer (the line under the orb is for
+  pre-answer states) and keep the whole sheet as the scroll container - a nested
+  scrolling turn list made answers look truncated.
+- Emergency access stays outside any menu and above the controls: a `tel:` 112
+  link from the verified directory, the real `startSos()` + `/emergency`, the
+  Saath button, and "I'm safe". Nothing is dialled or sent automatically and the
+  copy never claims a call connected. Situation-specific verified numbers come
+  from `recommendedHelplines()`, never from model text.
+- Live speech and the `MediaRecorder` + server STT fallback both end in the same
+  place; a recognised final is auto-sent once (duplicate finals suppressed) and
+  "Edit what was heard" returns it to the composer. Speech starts only on
+  `onstart` and ends on end/error/cancel. Error kinds that cannot be fixed by
+  retrying (`transcription-unconfigured`, `speech-unsupported`) do not show a
+  retry button.
+- `scripts/check-assistant-voice.mjs` is the Playwright check (local Chrome);
+  `docs/voice-assistant.md` records the verified/unverified rows. No microphone,
+  STT provider, device voice or model key exists here, so never claim live voice
+  or live AI was exercised.

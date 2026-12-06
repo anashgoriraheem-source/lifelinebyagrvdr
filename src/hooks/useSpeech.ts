@@ -59,7 +59,12 @@ function mediaRecordingSupported() {
 
 function preferredMime() {
   if (typeof MediaRecorder === "undefined") return "";
-  for (const mime of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+  for (const mime of [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4",
+    "audio/ogg;codecs=opus",
+  ]) {
     if (MediaRecorder.isTypeSupported?.(mime)) return mime;
   }
   return "";
@@ -85,6 +90,16 @@ export function useSpeech(lang = "en-IN") {
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<VoiceError | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  // Real microphone amplitude, used only by the voice screen's orb. 0 when no
+  // analyser is running; it is never a decorative fake level.
+  const [level, setLevel] = useState(0);
+  // Increments on real speech-synthesis boundary events, so an orb pulse can be
+  // tied to actual playback where the browser reports boundaries.
+  const [beat, setBeat] = useState(0);
+  // Increments when live recognition reports an interim result. It is evidence
+  // that audio is actually being heard, used for the listening pulse on browsers
+  // that cannot expose a live meter alongside recognition.
+  const [activity, setActivity] = useState(0);
   const recRef = useRef<Recognition | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -94,8 +109,71 @@ export function useSpeech(lang = "en-IN") {
   // True only for an explicit cancellation, not for "stop and transcribe".
   const cancelledRef = useRef(false);
   const mountedRef = useRef(true);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const levelRafRef = useRef<number | null>(null);
   const capabilities = useServerFn(voiceCapabilities);
   const transcribe = useServerFn(transcribeVoice);
+
+  const stopMeter = useCallback(() => {
+    if (levelRafRef.current !== null) {
+      cancelAnimationFrame(levelRafRef.current);
+      levelRafRef.current = null;
+    }
+    analyserRef.current?.disconnect();
+    analyserRef.current = null;
+    const context = audioCtxRef.current;
+    audioCtxRef.current = null;
+    void context?.close().catch(() => undefined);
+    setLevel(0);
+  }, []);
+
+  const startMeter = useCallback(
+    (stream: MediaStream) => {
+      stopMeter();
+      const Ctor =
+        typeof window === "undefined"
+          ? undefined
+          : (window.AudioContext ??
+            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext);
+      if (!Ctor) return;
+      try {
+        const context = new Ctor();
+        // Some browsers create the context suspended even after a click; the
+        // meter reads silence until it runs.
+        void context.resume().catch(() => undefined);
+        const source = context.createMediaStreamSource(stream);
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.7;
+        source.connect(analyser);
+        audioCtxRef.current = context;
+        analyserRef.current = analyser;
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        let frame = 0;
+        const tick = () => {
+          const node = analyserRef.current;
+          if (!node) return;
+          node.getByteTimeDomainData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i += 1) {
+            const value = (data[i] - 128) / 128;
+            sum += value * value;
+          }
+          const rms = Math.sqrt(sum / data.length);
+          // ~15 updates a second is enough for a smooth glow and keeps the whole
+          // voice screen from re-rendering at 60 Hz.
+          if (frame % 4 === 0) setLevel(Math.min(1, rms * 5));
+          frame += 1;
+          levelRafRef.current = requestAnimationFrame(tick);
+        };
+        levelRafRef.current = requestAnimationFrame(tick);
+      } catch {
+        // A meter is optional; capture itself does not depend on it.
+      }
+    },
+    [stopMeter],
+  );
 
   useEffect(() => {
     mountedRef.current = true;
@@ -120,15 +198,20 @@ export function useSpeech(lang = "en-IN") {
       cancelledRef.current = true;
       recRef.current?.abort?.();
       recRef.current?.stop();
-      recorderRef.current?.state !== "inactive" && recorderRef.current?.stop();
+      if (recorderRef.current?.state !== "inactive") recorderRef.current?.stop();
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      stopMeter();
       window.speechSynthesis?.removeEventListener?.("voiceschanged", load);
       window.speechSynthesis?.cancel();
     };
-  }, [capabilities]);
+  }, [capabilities, stopMeter]);
 
   const speak = useCallback(
-    (text: string, onEnd?: () => void, opts?: { lang?: string; voiceURI?: string }) => {
+    (
+      text: string,
+      onEnd?: () => void,
+      opts?: { lang?: string; voiceURI?: string; onStart?: () => void },
+    ) => {
       if (!("speechSynthesis" in window)) return onEnd?.();
       window.speechSynthesis.cancel();
       setPaused(false);
@@ -151,16 +234,23 @@ export function useSpeech(lang = "en-IN") {
         all.find((v) => v.lang.startsWith(spokenLanguage.split("-")[0])) ||
         all.find((v) => v.lang.startsWith("en"));
       if (voice) u.voice = voice;
-      u.onstart = () => setSpeaking(true);
-      u.onend = () => {
+      // One completion path: a cancelled or failed utterance must also clear the
+      // speaking state, or the screen would show "Speaking" with no audio.
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
         setSpeaking(false);
         setPaused(false);
         onEnd?.();
       };
-      u.onerror = () => {
-        setSpeaking(false);
-        setPaused(false);
+      u.onstart = () => {
+        setSpeaking(true);
+        opts?.onStart?.();
       };
+      u.onboundary = () => setBeat((value) => value + 1);
+      u.onend = finish;
+      u.onerror = finish;
       window.speechSynthesis.speak(u);
     },
     [lang],
@@ -236,10 +326,12 @@ export function useSpeech(lang = "en-IN") {
       chunksRef.current = [];
       startedAtRef.current = Date.now();
       cancelledRef.current = false;
+      startMeter(stream);
       recorder.ondataavailable = (event) => {
         if (event.data && event.data.size > 0) chunksRef.current.push(event.data);
       };
       recorder.onerror = () => {
+        stopMeter();
         stream.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
         recorderRef.current = null;
@@ -248,6 +340,7 @@ export function useSpeech(lang = "en-IN") {
         setError("failed");
       };
       recorder.onstop = async () => {
+        stopMeter();
         const durationMs = Date.now() - startedAtRef.current;
         const type = recorder.mimeType || mime || "audio/webm";
         recorderRef.current = null;
@@ -291,10 +384,11 @@ export function useSpeech(lang = "en-IN") {
         stream.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
         recorderRef.current = null;
+        stopMeter();
         setError("failed");
       }
     },
-    [lang, serverStt, transcribe],
+    [lang, serverStt, transcribe, startMeter, stopMeter],
   );
 
   /**
@@ -334,6 +428,7 @@ export function useSpeech(lang = "en-IN") {
           onFinal(finalRef.current);
         }
         setInterim(live.trim());
+        if (committed || live) setActivity((value) => value + 1);
       };
       rec.onend = () => {
         setListening(false);
@@ -383,6 +478,7 @@ export function useSpeech(lang = "en-IN") {
     recRef.current?.stop();
     const recorder = recorderRef.current;
     if (recorder && recorder.state !== "inactive") recorder.stop();
+    stopMeter();
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     recorderRef.current = null;
@@ -391,7 +487,7 @@ export function useSpeech(lang = "en-IN") {
     setRecording(false);
     setTranscribing(false);
     setInterim("");
-  }, []);
+  }, [stopMeter]);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -406,6 +502,9 @@ export function useSpeech(lang = "en-IN") {
     interim,
     error,
     voices,
+    level,
+    beat,
+    activity,
     speak,
     stopSpeaking,
     pauseSpeaking,

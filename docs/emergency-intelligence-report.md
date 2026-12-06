@@ -423,7 +423,57 @@ rate limiting and a minimum duration. See section 5.
 
 **Unverified:** any real transcription; no provider key exists here.
 
-## 18. Status classification
+## 18. Full-screen voice assistant screen
+
+**Implemented.** `/assistant` is now one full-screen surface instead of a stacked
+page. A single layered-CSS orb (no new dependency) is the primary element; the
+phase it displays is decided by one tested reducer
+(`src/lib/assistantUiState.ts`), not by the layout:
+
+| Orb state     | Real event that sets it                                              |
+| ------------- | -------------------------------------------------------------------- |
+| `idle`        | nothing in flight, microphone closed, nothing speaking               |
+| `listening`   | `speech.listening` or `speech.recording` is true                     |
+| `processing`  | an `askAssistant` request is in flight, or recorded audio is transcribing |
+| `speaking`    | `SpeechSynthesisUtterance.onstart` fired                              |
+| `emergency`   | triage level ≥ 2, sticky until “I'm safe” or a reset                 |
+| `error`       | a typed microphone/transcription failure                              |
+
+Every request carries a monotonic id, so a late answer or failure from an older
+turn is dropped. Starting capture during a request is ignored. Speech starts only
+on the utterance's real `onstart` and is cleared on end, error or cancel. The
+emergency presentation stays until an explicit close, including across a reload
+through the existing emergency session.
+
+The voice paths are the existing ones: live `SpeechRecognition`, the
+`MediaRecorder` + server-transcription fallback, and `speechSynthesis`, now with a
+real audio level and speech-boundary counter used by the orb. A completed spoken
+turn is auto-sent once (duplicate finals de-duplicated); “Edit what was heard”
+returns it to the composer. “Type instead” and the keyboard control always open
+the typed alternative.
+
+Emergency access is permanent and outside any menu: `tel:` 112, Start SOS (the
+real `startSos()`), the verified Saath directory, and “I'm safe”. Nothing is
+dialled, texted or shared automatically, and the copy never claims a call
+connected. The same answer selects situation-relevant verified numbers through
+`recommendedHelplines()`, never through model text.
+
+**Verified here:** idle/error/emergency states at 390, 768, 1265 and 1440 px
+with zero horizontal overflow and no console errors; real denied-microphone path
+(headless Chrome denies the permission, and the screen shows the typed fallback);
+removed live-recognition path refuses with “server transcription is not
+configured”; typed emergency answer turns the orb and the whole screen red, keeps
+112/SOS/Saath/I'm safe visible, and survives reload until “I'm safe”; transcript
+with sources and the no-model notice; `?guide=cpr` sheet with 8 steps and the
+review-pending note; Hindi interface copy; offline library answer with the
+offline notice; SOS button navigates to `/emergency`; Saath button to `/saath`;
+reduced motion stops every orb animation while keeping it drawn.
+
+**Unverified:** real microphone capture and transcription (no STT provider), any
+spoken output (no voices in headless Chrome), a live model answer (no key), real
+calls/SMS, and iOS/Android keyboard/toolbar behaviour on hardware.
+
+## 19. Status classification
 
 **Fully working in this workspace (no external credentials needed):**
 
@@ -438,7 +488,7 @@ rate limiting and a minimum duration. See section 5.
   provider/safety filters (unit-tested);
 - recorded-audio path when unconfigured: it refuses honestly instead of faking a
   transcript;
-- `tsc --noEmit`, 267 tests and `npm run build`.
+- `tsc --noEmit`, 284 tests and `npm run build`.
 
 **Implemented but credential-dependent (not exercised here):**
 

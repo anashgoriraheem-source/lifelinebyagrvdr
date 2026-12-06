@@ -1,6 +1,6 @@
 # Lifeline — final release status
 
-Last updated: 2026-12-04
+Last updated: 2026-12-06
 Branch: `feature/dual-mode-android-sos`
 Baseline commit: `808f922` ("chore: baseline import before dual-mode work")
 Release commit: `e6e1d00` ("feat: dual-mode Lifeline with real SOS workflow and Android source")
@@ -59,7 +59,7 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 | Area                                                                      | What was actually run                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Type check                                                                | `npx tsc --noEmit` — clean                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Unit/integration tests                                                    | `npx vitest run` — **27 files / 267 tests pass**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Unit/integration tests                                                    | `npx vitest run` — **29 files / 284 tests pass**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Production build                                                          | `npm run build` — succeeds, Nitro Cloudflare output                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Lint (changed files)                                                      | `npx eslint` on every file touched in this pass — clean (the repo has older unformatted files; only new/changed files were formatted)                                                                                                                                                                                                                                                                                                                                                                                               |
 | Mode routing                                                              | `/`, `/learn`, `/guide`, `/assistant`, `/account`, `/emergency`, `/settings`, `/contacts`, `/monitor`, `/schedule` — correct `data-mode`, no document overflow, no console errors at 390 px and 1265 px                                                                                                                                                                                                                                                                                                                             |
@@ -71,6 +71,7 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 | Saath verified directory (2026-12-06)                                     | 20 source-backed entries; 18 shown All India and 20 in the Haryana view; every requested number seeded; 108 vs 102 distinct; 112 first; hospital/blood-bank/private-ambulance omissions stated; favourites, recents, source disclosure and `tel:` links exercised at 390 px and 1265 px with no overflow or console errors. No number was called. |
 | Directory-backed assistant suggestions                                    | level-3 "not breathing" answer rendered 112 and 108 from the directory at both widths; mapping is unit-tested; the model never chooses a number. |
 | Recorded-audio fallback without an STT provider                           | with `SpeechRecognition` removed, the mic button selected the recorder path and showed "server transcription is not configured"; no audio was sent and no transcript invented. |
+| Full-screen voice assistant (2026-12-06)                                  | `/assistant` renders one full-screen orb screen with no site chrome. Scripted Chrome at 390/768/1265/1440 px: orb `idle`/`error`/`emergency` from real events, zero horizontal overflow, no console errors; real denied-microphone path shows the typed fallback (headless Chrome denies the prompt); removed live recognition refuses honestly; typed emergency turns the screen red with 112/SOS/Saath/"I'm safe" visible and survives reload until "I'm safe"; transcript with sources and the no-model notice; `?guide=cpr` opens 8 steps; Hindi interface; offline library answer; SOS navigates to `/emergency`, Saath to `/saath`; reduced motion stops animations. No real microphone, STT provider, voice or model answer exists here. |
 
 ### 3.2 Implemented, awaiting external configuration
 
@@ -194,6 +195,35 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 - `docs/saath-directory.md` (new), `docs/ai-assistant.md` and
   `docs/emergency-intelligence-report.md` (now 18 points) updated.
 
+### Full-screen voice assistant (2026-12-06)
+
+- `src/components/assistant/AssistantVoiceScreen.tsx` (new) — the whole screen:
+  reducer wiring, real voice/typed turns, answer card, transcript sheet, guide
+  sheet, emergency row, composer, language selector and headers.
+- `src/components/assistant/AssistantOrb.tsx` (new) — memoised layered-CSS orb;
+  six states selected by `data-state`, audio level and one-shot event flashes.
+- `src/lib/assistantUiState.ts` + `assistantUiState.test.ts` (new) — the only
+  phase machine: real-event transitions, monotonic request ids, stale-answer and
+  stale-failure rejection, sticky emergency and explicit reset (12 tests).
+- `src/lib/assistantVoiceCopy.ts` + `assistantVoiceCopy.test.ts` (new) — error
+  mapping and sentence-safe excerpts (5 tests).
+- `src/styles/assistant-voice.css` (new) — scoped `.av-*` design: navy/teal orb,
+  medical red emergency state, amber error state, sheets, phone/short-screen
+  layout and reduced motion.
+- `src/routes/assistant.tsx` — renders the screen instead of the stacked page;
+  validates `?guide=` and clears it on close.
+- `src/components/Nav.tsx` — hides site chrome on `/assistant` only.
+- `src/hooks/useSpeech.ts` — real microphone `level` (Web Audio analyser), speech
+  `beat` (`onboundary`) and interim `activity`; one speech completion path so a
+  cancelled utterance cannot leave the orb claiming to speak.
+- `src/routes/__root.tsx` — viewport `interactive-widget=resizes-content` so the
+  on-screen keyboard resizes this screen instead of covering the composer.
+- `src/i18n/messages/en.ts`, `packs.ts` — ~40 `av.*` keys in English and Hindi.
+- `scripts/check-assistant-voice.mjs` (new) — the Playwright check described in
+  row 3.1 and `docs/voice-assistant.md`.
+- `docs/voice-assistant.md` (new), `docs/ai-assistant.md`,
+  `docs/emergency-intelligence-report.md` — design, verification and limits.
+
 ### Documentation
 
 - `docs/authentication.md` — exact Google OAuth and SMTP setup, troubleshooting,
@@ -249,7 +279,15 @@ landed in `e6e1d00`; see `LIFELINE_DEVELOPMENT_STATUS.md` for that list.
   walk, contact failure, connection loss/restoration, out-of-order events,
   truthful status lines and persistence.
 
-Suite total after this pass: **25 files / 247 tests, all passing.**
+- `src/lib/assistantUiState.test.ts` — idle → listening → processing → answer;
+  starting to listen during a request is ignored; an older answer or failure is
+  dropped; emergency is sticky; speech only starts after an answer and cannot
+  return an emergency to idle; error dismissal and reset.
+- `src/lib/assistantVoiceCopy.test.ts` — every `VoiceError` maps to one kind and
+  one message key; excerpts strip markdown, never cut a word, prefer a sentence
+  boundary and only add an ellipsis when one is needed.
+
+Suite total after this pass: **29 files / 284 tests, all passing.**
 
 ---
 

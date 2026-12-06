@@ -1,0 +1,1056 @@
+/*
+ * The Lifeline voice screen.
+ *
+ * One orb, one conversation, always-visible emergency controls. This file owns
+ * only the voice experience; the rest of the app keeps its own shell. Every
+ * animation here is attached to a real state in `assistantUiState.ts` (or to the
+ * real microphone meter / speech boundaries), so nothing moves decoratively.
+ */
+
+.av-screen {
+  --av-cyan: #7ff1ff;
+  --av-teal: #2dd4bf;
+  --av-deep: #04121f;
+  --av-ink: #e9f8ff;
+  --av-muted: #9fc4d6;
+  --av-danger: var(--critical, #ff6b6b);
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: hidden;
+  /* The mobile shell pads every <main> for the bottom nav; this screen has its
+     own controls and hides that nav, so the padding must not shrink it. */
+  padding: 0;
+  color: var(--av-ink);
+  background:
+    radial-gradient(120% 90% at 50% 8%, #0b2b40 0%, #061a2b 38%, #030d18 68%, #01060d 100%), #01060d;
+  font-synthesis: none;
+}
+
+.av-screen::before {
+  content: "";
+  position: absolute;
+  inset: -30% -10% auto;
+  height: 70%;
+  background: radial-gradient(60% 60% at 50% 40%, rgba(45, 212, 191, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.av-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.5rem;
+}
+
+.av-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid rgba(159, 196, 214, 0.22);
+  color: var(--av-muted);
+  background: rgba(4, 18, 31, 0.6);
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.av-close:hover,
+.av-close:focus-visible {
+  color: var(--av-ink);
+  border-color: rgba(127, 241, 255, 0.5);
+}
+
+/* The exit control is named on wider screens; on a phone the icon plus its
+   accessible label is enough and saves width. */
+.av-close-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .av-header .av-close {
+    display: inline-flex;
+    width: auto;
+    padding: 0 0.95rem;
+    gap: 0.35rem;
+  }
+  .av-header .av-close-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+}
+
+.av-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.av-brand img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(127, 241, 255, 0.25));
+}
+
+.av-brand-text {
+  min-width: 0;
+}
+
+.av-eyebrow {
+  margin: 0;
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--av-teal);
+}
+
+.av-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.av-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-inline-start: auto;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(159, 196, 214, 0.18);
+  background: rgba(4, 18, 31, 0.55);
+  font-size: 0.7rem;
+  color: var(--av-muted);
+  white-space: nowrap;
+}
+
+.av-conn-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--av-teal);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+}
+
+.av-conn[data-online="false"] .av-conn-dot {
+  background: #f2b544;
+  box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.18);
+}
+
+.av-brand-text .av-conn {
+  margin-inline-start: 0;
+  margin-top: 0.3rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.62rem;
+}
+
+.av-lang {
+  margin-inline-start: auto;
+  flex: none;
+}
+
+.av-lang-select {
+  min-height: 2.5rem;
+  max-width: 8.5rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(159, 196, 214, 0.22);
+  background: rgba(4, 18, 31, 0.7);
+  color: var(--av-ink);
+  font-size: 0.75rem;
+}
+
+.av-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.5rem 1.25rem 0.25rem;
+  text-align: center;
+}
+
+/* While the person is typing, the orb yields space so the emergency row and
+   the composer never push each other off a phone screen. */
+.av-screen[data-typing="true"] .av-orb-wrap {
+  width: min(36vw, 8rem);
+}
+
+.av-screen[data-typing="true"] .av-transcript,
+.av-screen[data-typing="true"] .av-controls .av-hint {
+  display: none;
+}
+
+.av-screen[data-typing="true"] .av-stage {
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+}
+
+.av-screen[data-typing="true"] .av-line {
+  -webkit-line-clamp: 2;
+  font-size: 0.92rem;
+}
+
+/* ---------- the orb ---------- */
+
+.av-orb-wrap {
+  position: relative;
+  width: min(64vw, 19rem);
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  transition: width 220ms ease;
+}
+
+.av-orb-halo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.22), transparent 62%);
+  filter: blur(18px);
+  animation: av-breathe 7s ease-in-out infinite;
+}
+
+.av-orb {
+  --av-level: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 33% 27%,
+      rgba(226, 255, 255, 0.95),
+      rgba(127, 241, 255, 0.5) 16%,
+      transparent 38%
+    ),
+    radial-gradient(circle at 62% 68%, rgba(13, 148, 136, 0.65), transparent 55%),
+    radial-gradient(circle at 50% 50%, #0c5f74 0%, #083f57 45%, #052638 72%, #02111d 100%);
+  box-shadow:
+    0 0 40px rgba(45, 212, 191, 0.28),
+    0 0 110px rgba(20, 184, 166, 0.16),
+    inset 0 0 48px rgba(8, 145, 178, 0.4),
+    inset -18px -26px 54px rgba(2, 12, 22, 0.8);
+  transform: scale(calc(1 + var(--av-level) * 0.05));
+  transition:
+    transform 90ms linear,
+    box-shadow 400ms ease,
+    background 500ms ease;
+}
+
+.av-orb-core {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 44% 40%,
+    rgba(206, 255, 255, 0.6),
+    rgba(45, 212, 191, 0.22) 55%,
+    transparent 74%
+  );
+  filter: blur(6px);
+  animation: av-core 9s ease-in-out infinite;
+}
+
+.av-orb-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 58%,
+    rgba(190, 255, 250, 0.3) 72%,
+    transparent 86%
+  );
+  mix-blend-mode: screen;
+  filter: blur(5px);
+  animation: av-spin 22s linear infinite;
+}
+
+.av-orb-meridian {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 1px solid rgba(182, 255, 250, 0.14);
+  transform: rotate(-18deg) scaleY(0.72);
+}
+
+.av-orb-meridian--b {
+  inset: 20%;
+  border-color: rgba(182, 255, 250, 0.1);
+  transform: rotate(36deg) scaleY(0.8);
+}
+
+.av-orb-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgba(206, 255, 255, 0.55),
+    0 0 32px rgba(127, 241, 255, 0.4);
+  opacity: 0;
+  animation: av-flash 480ms ease-out;
+  pointer-events: none;
+}
+
+.av-orb-ring {
+  position: absolute;
+  inset: -11%;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 241, 255, 0.16);
+  pointer-events: none;
+}
+
+.av-orb-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px dashed rgba(127, 241, 255, 0.22);
+  animation: av-spin 40s linear infinite;
+}
+
+/* Idle: the orb breathes slowly. */
+.av-orb-wrap[data-state="idle"] .av-orb-halo {
+  animation-duration: 8s;
+}
+
+/* Listening: faster halo, live level, ticking ring. */
+.av-orb-wrap[data-state="listening"] .av-orb-halo {
+  animation-duration: 3.4s;
+  background: radial-gradient(circle at 50% 50%, rgba(127, 241, 255, 0.28), transparent 64%);
+}
+
+.av-orb-wrap[data-state="listening"] .av-orb-ring::before {
+  animation-duration: 9s;
+  border-color: rgba(127, 241, 255, 0.42);
+}
+
+.av-orb-wrap[data-state="listening"] .av-orb-sheen {
+  animation-duration: 7s;
+}
+
+/* Processing: internal light turns while the request is genuinely in flight. */
+.av-orb-wrap[data-state="processing"] .av-orb-sheen {
+  animation-duration: 3.2s;
+}
+
+.av-orb-wrap[data-state="processing"] .av-orb-core {
+  animation: av-scan 2.6s ease-in-out infinite;
+}
+
+.av-orb-wrap[data-state="processing"] .av-orb-halo {
+  animation-duration: 4.5s;
+}
+
+/* Speaking: organic pulse while audio is actually playing. */
+.av-orb-wrap[data-state="speaking"] .av-orb {
+  animation: av-speak 2.6s ease-in-out infinite;
+}
+
+.av-orb-wrap[data-state="speaking"] .av-orb-halo {
+  background: radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.34), transparent 66%);
+  animation-duration: 2.6s;
+}
+
+/* Emergency: controlled medical red, still calm. */
+.av-screen[data-state="emergency"] {
+  background:
+    radial-gradient(120% 90% at 50% 8%, #2a0d12 0%, #1a0a11 38%, #0b0409 70%, #050103 100%), #050103;
+}
+
+.av-orb-wrap[data-state="emergency"] .av-orb {
+  background:
+    radial-gradient(
+      circle at 33% 27%,
+      rgba(255, 235, 235, 0.92),
+      rgba(255, 150, 150, 0.42) 16%,
+      transparent 38%
+    ),
+    radial-gradient(circle at 62% 68%, rgba(190, 40, 50, 0.6), transparent 55%),
+    radial-gradient(circle at 50% 50%, #7e1f2a 0%, #5a1520 45%, #340a12 72%, #170307 100%);
+  box-shadow:
+    0 0 46px rgba(255, 90, 90, 0.3),
+    0 0 120px rgba(190, 30, 45, 0.2),
+    inset 0 0 48px rgba(200, 50, 60, 0.35),
+    inset -18px -26px 54px rgba(10, 2, 4, 0.85);
+}
+
+.av-orb-wrap[data-state="emergency"] .av-orb-halo {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 90, 90, 0.26), transparent 64%);
+  animation: av-alert 3.2s ease-in-out infinite;
+}
+
+.av-orb-wrap[data-state="emergency"] .av-orb-ring {
+  border-color: rgba(255, 120, 120, 0.3);
+}
+
+.av-orb-wrap[data-state="error"] .av-orb {
+  background:
+    radial-gradient(
+      circle at 33% 27%,
+      rgba(255, 246, 220, 0.8),
+      rgba(242, 181, 68, 0.3) 16%,
+      transparent 38%
+    ),
+    radial-gradient(circle at 50% 50%, #4a3a14 0%, #2f2610 48%, #17130a 74%, #080603 100%);
+  box-shadow:
+    0 0 34px rgba(242, 181, 68, 0.2),
+    inset 0 0 44px rgba(120, 90, 20, 0.3),
+    inset -18px -26px 54px rgba(8, 6, 2, 0.85);
+}
+
+.av-orb-wrap[data-state="error"] .av-orb-halo {
+  background: radial-gradient(circle at 50% 50%, rgba(242, 181, 68, 0.16), transparent 62%);
+}
+
+/* ---------- status -------- */
+
+.av-phase {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--av-teal);
+}
+
+.av-screen[data-state="emergency"] .av-phase {
+  color: #ff9a9a;
+}
+
+.av-screen[data-state="error"] .av-phase {
+  color: #f2c76d;
+}
+
+.av-line {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--av-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.av-line--muted {
+  color: var(--av-muted);
+}
+
+/* The answer card below the orb already carries the answer. Repeating it as a
+   line used to squeeze the text to a few pixels on a laptop screen and pushed
+   the card and the emergency row down on a phone. One copy, in the card. */
+.av-screen[data-answer="true"] .av-line {
+  display: none;
+}
+
+.av-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 34rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(242, 181, 68, 0.35);
+  background: rgba(48, 33, 6, 0.55);
+  font-size: 0.85rem;
+  color: #ffe7b0;
+}
+
+.av-retry,
+.av-text-toggle {
+  min-height: 2.5rem;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 181, 68, 0.4);
+  color: #ffe7b0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ---------- transcript -------- */
+
+.av-transcript {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 40rem);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.av-last {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(127, 241, 255, 0.12);
+  background: rgba(6, 24, 39, 0.55);
+  text-align: start;
+}
+
+.av-last-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--av-muted);
+}
+
+.av-last-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.av-last-question {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--av-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.av-last-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.av-link-button {
+  min-height: 2rem;
+  padding: 0 0.15rem;
+  font-size: 0.75rem;
+  color: var(--av-cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.av-log {
+  padding: 0.25rem 0.15rem 0.5rem;
+  display: grid;
+  gap: 0.7rem;
+  text-align: start;
+  list-style: none;
+  margin: 0;
+}
+
+.av-turn {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.av-turn[data-role="user"] .av-turn-text {
+  color: var(--av-muted);
+}
+
+.av-turn-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.av-turn-meta {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--av-teal);
+}
+
+.av-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.7rem;
+  font-size: 0.7rem;
+}
+
+.av-sources a {
+  color: var(--av-cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.av-saath {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--av-muted);
+}
+
+.av-saath a {
+  color: var(--av-cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- controls -------- */
+
+.av-controls {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem max(0.9rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(1, 6, 13, 0.96), rgba(1, 6, 13, 0.55) 70%, transparent);
+}
+
+.av-danger {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.av-danger-link,
+.av-danger-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.6rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 120, 120, 0.4);
+  background: rgba(90, 12, 20, 0.45);
+  color: #ffdada;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.av-danger-link[data-primary="true"],
+.av-danger-button[data-primary="true"] {
+  background: var(--av-danger);
+  border-color: var(--av-danger);
+  color: #2a0407;
+}
+
+.av-danger-safe {
+  border-color: rgba(45, 212, 191, 0.5);
+  background: rgba(4, 60, 55, 0.55);
+  color: #cbfff6;
+}
+
+.av-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.av-mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 241, 255, 0.45);
+  background: radial-gradient(circle at 40% 32%, #0f4d5e, #062331 70%);
+  color: var(--av-ink);
+  box-shadow:
+    0 0 0 6px rgba(127, 241, 255, 0.06),
+    0 10px 30px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 140ms ease,
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+.av-mic:hover,
+.av-mic:focus-visible {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 8px rgba(127, 241, 255, 0.1),
+    0 12px 34px rgba(0, 0, 0, 0.5);
+}
+
+.av-mic[data-active="true"] {
+  background: radial-gradient(circle at 40% 32%, #12849a, #06414f 70%);
+  box-shadow:
+    0 0 0 8px rgba(127, 241, 255, 0.14),
+    0 0 32px rgba(127, 241, 255, 0.35);
+}
+
+.av-mic[data-state="emergency"] {
+  border-color: rgba(255, 130, 130, 0.6);
+}
+
+.av-mic[disabled] {
+  opacity: 0.5;
+}
+
+.av-side {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(159, 196, 214, 0.22);
+  background: rgba(4, 18, 31, 0.6);
+  color: var(--av-muted);
+}
+
+.av-side[aria-pressed="true"] {
+  color: var(--av-cyan);
+  border-color: rgba(127, 241, 255, 0.45);
+}
+
+.av-side:disabled {
+  opacity: 0.4;
+}
+
+.av-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--av-muted);
+}
+
+.av-composer {
+  display: grid;
+  gap: 0.5rem;
+  width: min(100%, 40rem);
+  margin: 0 auto;
+}
+
+.av-input {
+  min-height: 3rem;
+  max-height: 8rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(127, 241, 255, 0.22);
+  background: rgba(6, 24, 39, 0.85);
+  color: var(--av-ink);
+  font-size: 0.95rem;
+  resize: none;
+}
+
+.av-input:focus-visible {
+  outline: 2px solid rgba(127, 241, 255, 0.6);
+  outline-offset: 2px;
+}
+
+.av-composer-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.av-send {
+  min-height: 2.6rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--av-cyan);
+  color: #04121f;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.av-send:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- sheets (transcript + first-aid guide) -------- */
+
+.av-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: max(0.9rem, env(safe-area-inset-top)) 1.1rem max(1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #030f1a, #020910);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.av-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.av-sheet-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.av-sheet-close {
+  margin-inline-start: auto;
+}
+
+.av-guide {
+  max-width: 40rem;
+  margin: 0 auto;
+  width: 100%;
+  text-align: start;
+}
+
+.av-guide h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.av-guide-intro {
+  margin: 0.6rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--av-ink);
+}
+
+.av-guide-steps {
+  margin: 0.9rem 0 0;
+  padding-inline-start: 1.15rem;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.av-guide-avoid {
+  margin: 0.7rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  background: rgba(90, 12, 20, 0.35);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.av-guide-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--av-muted);
+}
+
+.av-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes av-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.09);
+    opacity: 1;
+  }
+}
+
+@keyframes av-core {
+  0%,
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(2%, 2%, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes av-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes av-scan {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(-6%) scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(6%) scale(1.06);
+  }
+}
+
+@keyframes av-speak {
+  0%,
+  100% {
+    transform: scale(calc(1 + var(--av-level) * 0.05));
+  }
+  50% {
+    transform: scale(calc(1.035 + var(--av-level) * 0.05));
+  }
+}
+
+@keyframes av-flash {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes av-alert {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 640px) {
+  .av-orb-wrap {
+    width: min(46vw, 21rem);
+  }
+  .av-controls {
+    padding-bottom: 1.4rem;
+  }
+  .av-header {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .av-orb-wrap {
+    width: min(48vw, 12rem);
+  }
+  .av-line {
+    -webkit-line-clamp: 2;
+  }
+  .av-transcript {
+    display: none;
+  }
+}
+
+/* Phones: the answer card is secondary, so it takes two lines, and the orb
+   steps back a little to leave room for the answer and the emergency row. */
+@media (max-width: 380px) {
+  .av-title {
+    font-size: 0.86rem;
+  }
+  .av-eyebrow {
+    font-size: 0.54rem;
+    letter-spacing: 0.16em;
+  }
+}
+
+@media (max-width: 639px) {
+  .av-last-text {
+    -webkit-line-clamp: 2;
+  }
+  .av-line {
+    -webkit-line-clamp: 2;
+  }
+  /* In an emergency the card is the instruction; two lines hid the rest of the
+     first sentence. The orb steps back to make room. */
+  .av-screen[data-state="emergency"] .av-last-text {
+    -webkit-line-clamp: 4;
+  }
+  .av-screen[data-state="emergency"] .av-orb-wrap {
+    width: min(46vw, 11rem);
+  }
+}
+
+@media (max-width: 639px) and (max-height: 880px) {
+  .av-screen[data-answer="true"] .av-orb-wrap {
+    width: min(52vw, 13rem);
+  }
+}
+
+/* Short phones: give the answer and the emergency row priority over the orb's
+   breathing room. Nothing is hidden that the person needs to act. */
+@media (max-width: 639px) and (max-height: 800px) {
+  .av-screen[data-answer="true"] .av-orb-wrap {
+    width: min(42vw, 10rem);
+  }
+  .av-screen[data-answer="true"] .av-controls .av-hint {
+    display: none;
+  }
+  .av-screen[data-answer="true"] .av-stage {
+    gap: 0.4rem;
+  }
+}
+
+@media (max-width: 639px) and (max-height: 700px) {
+  .av-screen[data-answer="true"] .av-orb-wrap {
+    width: min(36vw, 8rem);
+  }
+  /* The answer card below already carries the text on this size. */
+  .av-screen[data-answer="true"] .av-line,
+  .av-screen[data-answer="true"] .av-last-question {
+    display: none;
+  }
+}
+
+/* A person who asks for less motion still gets every state, without movement. */
+@media (prefers-reduced-motion: reduce) {
+  .av-orb-halo,
+  .av-orb-core,
+  .av-orb-sheen,
+  .av-orb-ring::before,
+  .av-orb,
+  .av-orb-flash {
+    animation: none !important;
+  }
+  .av-orb {
+    transform: none;
+  }
+}

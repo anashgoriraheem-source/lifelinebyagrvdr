@@ -4,7 +4,7 @@ The assistant is a **server-mediated** feature. The browser never holds a model
 key and never calls a model endpoint directly.
 
 ```
-AssistantChat.tsx
+AssistantVoiceScreen.tsx (and AssistantChat.tsx on /saath)
   → classifyEmergency()          src/lib/triage.ts        (deterministic, offline)
   → askAssistant()               src/lib/assistant.functions.ts
       → loadContext()            profile/contacts/incidents (only with consent)
@@ -156,7 +156,10 @@ IDLE → MONITORING → POTENTIAL_EMERGENCY → EMERGENCY_CONFIRMED_BY_USER
 ## Voice
 
 `src/hooks/useSpeech.ts` wraps the browser Web Speech APIs and adds a
-server-side transcription fallback.
+server-side transcription fallback. `src/components/assistant/AssistantVoiceScreen.tsx`
+is the full-screen voice experience that uses it; `AssistantChat.tsx` keeps the
+inline panel used on `/saath`. The voice screen's states, controls and
+verification are described in `docs/voice-assistant.md`.
 
 - **Input, live.** `SpeechRecognition`/`webkitSpeechRecognition` with interim
   results, `continuous` where supported, and final chunks appended to the
@@ -171,8 +174,11 @@ server-side transcription fallback.
   duration, and requires `LIFELINE_STT_ENABLED=1` plus either its own
   OpenAI-compatible endpoint or a Gemini assistant key. Gemini audio input is
   preferred; any `/audio/transcriptions` endpoint works for Whisper-style
-  providers. The transcript lands in the editable composer — nothing is sent as
-  a question automatically.
+  providers. The inline panel puts the transcript in the editable composer and
+  sends nothing automatically; the voice screen treats a completed spoken turn
+  as the question and auto-sends it, leaving "Edit what was heard" beside the
+  playback controls. A live recognition final delivered twice is de-duplicated
+  so one spoken turn cannot become two messages.
 - **Honest failures.** Not configured, too short, insecure page, rejected key,
   provider busy, no speech and network failure are separate messages. The app
   never fabricates a transcript; recording without a configured provider says so
@@ -180,7 +186,9 @@ server-side transcription fallback.
 - **Output.** `speechSynthesis` with language selection, play/pause/resume/stop,
   a visible "no voice on this device" fallback, and cancellation when a new
   answer is spoken. Emergency answers are short and can be interrupted at any
-  time.
+  time. The voice screen starts speech only on the utterance's real `onstart`
+  and clears it on end, error or cancel, so a silent browser cannot leave the orb
+  claiming to speak.
 - **Limits.** A headless browser reports no voices and cannot grant microphone
   access; that is a device limitation, not a claim that voice works. Recognition
   language coverage depends on the browser/OS or the configured STT model, not on
