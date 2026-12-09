@@ -10,6 +10,9 @@ import {
   type AssistantAnswer,
   type PersonalContext,
 } from "./knowledge";
+import { buildConsultation } from "./consultation";
+import { replyLanguageFor } from "./understanding";
+import { combineTriage, splitModelTriage } from "./triage";
 import { localeByCode, isLocaleCode } from "@/i18n/locales";
 
 const deviceSnapshot = z.object({
@@ -49,14 +52,19 @@ const askInput = z.object({
   locale: z.string().refine(isLocaleCode, "Unsupported locale"),
   /** Per-chat language override; must be a shipped locale. */
   answerLocale: z.string().refine(isLocaleCode, "Unsupported locale").optional(),
+  /** Follow the person's own language (Hindi/Hinglish) instead of a fixed choice. */
+  autoLanguage: z.boolean().default(false),
   useLibrary: z.boolean().default(true),
   imageName: z.string().max(200).optional(),
   /** Inline data URL, capped at ~2.5 MB. Sent only to the configured model. */
   imageDataUrl: z.string().startsWith("data:image/").max(3_000_000).optional(),
+  /** The visible conversation, including the assistant's own answers. */
   history: z
     .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(4000) }))
-    .max(8)
+    .max(12)
     .default([]),
+  /** Follow-up question ids already asked, so none is repeated. */
+  asked: z.array(z.string().max(40)).max(20).default([]),
   device: deviceSnapshot.optional(),
 });
 
@@ -158,6 +166,25 @@ export const askAssistant = createServerFn({ method: "POST" })
     const ip = request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
     const { optionalSupabaseUser } = await import("./serverAuth.server");
     const session = await optionalSupabaseUser();
+
+    const locale = localeByCode(data.answerLocale ?? data.locale);
+    const tag = locale.tag;
+    const replyLanguage = replyLanguageFor({
+      text: data.question,
+      auto: data.autoLanguage,
+      fallback: locale.code === "hi" ? "hi" : "en",
+    });
+
+    // Understand the whole conversation before any network work, so an
+    // emergency is never hidden by a rate limit, a provider failure or a
+    // missing configuration. This also means "he is also sweating" keeps the
+    // chest pressure reported two turns earlier.
+    const consultation = buildConsultation(data.history, data.question, {
+      asked: data.asked,
+      replyLanguage,
+    });
+    const triage = consultation.triage;
+
     if (!checkRateLimit(rateKey("assistant", session?.userId ?? null, ip), 20, 60_000)) {
       return {
         modelConfigured: false,
@@ -165,28 +192,41 @@ export const askAssistant = createServerFn({ method: "POST" })
         answer: {
           status: "unavailable",
           provider: "library",
-          escalate: false,
-          text: "Too many questions in a short time. Wait a minute and try again. If this is an emergency, call your local emergency number now.",
+          escalate: triage.level >= 2,
+          text:
+            (triage.level >= 3
+              ? "Call your local emergency number now. Do not wait for this assistant.\n\n"
+              : "") +
+            "Too many questions in a short time. Wait a minute and try again. If this is an emergency, call your local emergency number now.",
           sources: [],
           groundedIn: [],
           languageFallback: false,
+          textLanguage: "en",
+          followUp: null,
+          limitation:
+            triage.level >= 2
+              ? "The urgency level came from Lifeline's rule-based safety check, not a diagnosis."
+              : undefined,
+          triage,
         },
       };
     }
 
-    const locale = localeByCode(data.answerLocale ?? data.locale);
-    const tag = locale.tag;
     const context = await loadContext(session?.userId ?? null, data.device, tag);
     const formatTime = (t: number) => formatter(tag).format(new Date(t));
-    const emergency = detectEmergency(data.question);
-    const retrieved = retrieveKnowledge(data.question);
+    const emergency = detectEmergency(consultation.searchText);
+    const retrieved = retrieveKnowledge(consultation.searchText, triage);
 
     const { aiProviderConfig, callChatModel } = await import("./aiProvider.server");
     const config = aiProviderConfig();
     const library = answerFromLibrary(data.question, context, {
       formatTime,
-      language: locale.code,
-      languageName: locale.englishName,
+      // The stored library text is English. Passing the language actually
+      // requested keeps `languageFallback` honest when the person wrote Hindi.
+      language: replyLanguage,
+      languageName: replyLanguage === "hi" ? "Hindi" : locale.englishName,
+      triage,
+      consultation,
     });
 
     if (!config) {
@@ -205,24 +245,26 @@ export const askAssistant = createServerFn({ method: "POST" })
       };
     }
 
+    // The visible conversation, including what the assistant already said, so
+    // "he" and "it" resolve and a question is never asked twice.
+    const conversation = data.history
+      .map((entry) => `${entry.role === "user" ? "Person" : "Lifeline"}: ${entry.text}`)
+      .join("\n");
     const modelContext = buildModelContext(
-      [
-        data.history
-          .filter((h) => h.role === "user")
-          .slice(-3)
-          .map((h) => h.text)
-          .join("\n"),
-        data.question,
-      ]
-        .filter(Boolean)
-        .join("\n"),
+      conversation,
       // Personal records are included only when the owner explicitly enabled
       // that transmission; otherwise the model sees no health data at all.
       config.allowPersonalContext
         ? context
         : { signedIn: false, age: null, contacts: [], incidents: [] },
       retrieved,
-      { today: formatter("en-CA").format(new Date()), languageName: locale.englishName },
+      {
+        today: formatter("en-CA").format(new Date()),
+        languageName: replyLanguage === "hi" ? "Hindi" : locale.englishName,
+        triage,
+        consultation,
+        detectedLanguage: consultation.language,
+      },
     );
     if (data.imageDataUrl && !config.allowImages) {
       return {
@@ -256,14 +298,22 @@ export const askAssistant = createServerFn({ method: "POST" })
       config,
     );
 
-    if (!result.ok || !result.text || unacceptableModelAnswer(result.text)) {
+    const parsed =
+      result.ok && result.text ? splitModelTriage(result.text) : { level: null, text: "" };
+    const finalTriage = combineTriage(triage, parsed.level);
+    const modelText = parsed.text.trim();
+
+    if (!result.ok || !modelText || unacceptableModelAnswer(modelText, finalTriage)) {
       return {
         answer: {
           ...library,
+          // Keep a model-raised level even when its wording is rejected.
+          escalate: finalTriage.level >= 2,
+          triage: finalTriage,
           limitation: [
             library.limitation,
             result.error ??
-              "The model answer was rejected by Lifeline's safety filter (diagnosis, dosing or placeholder text).",
+              "The model answer was rejected by Lifeline's safety filter (diagnosis, dosing, reassurance in a possible emergency, or a claim that a call or message was sent).",
             "Showing Lifeline’s curated library answer instead.",
           ]
             .filter(Boolean)
@@ -274,28 +324,48 @@ export const askAssistant = createServerFn({ method: "POST" })
       };
     }
 
-    const escalationLine = emergency.emergent
-      ? `CALL YOUR LOCAL EMERGENCY NUMBER NOW. This sounds like ${emergency.label ?? "a time-critical emergency"}. Do not wait for this assistant.\n\n`
-      : "";
+    const escalationLine =
+      finalTriage.level >= 3
+        ? `CALL YOUR LOCAL EMERGENCY NUMBER NOW. This description contains warning signs that can be life-threatening. Do not wait for this assistant.\n\n`
+        : finalTriage.level === 2
+          ? `This may need urgent medical attention. Contact emergency services or a clinician now rather than waiting.\n\n`
+          : emergency.emergent
+            ? `CALL YOUR LOCAL EMERGENCY NUMBER NOW. This sounds like ${emergency.label ?? "a time-critical emergency"}. Do not wait for this assistant.\n\n`
+            : "";
     const groundedIn = new Set<AssistantAnswer["groundedIn"][number]>();
     if (config.allowPersonalContext && context.signedIn) {
       if (context.name) groundedIn.add("profile");
       if (context.contacts.length) groundedIn.add("contacts");
       if (context.incidents.length) groundedIn.add("incidents");
     }
+    // The model may answer in the wrong script. Report the language the text is
+    // actually in, so speech synthesis never picks a voice that cannot read it.
+    const textLanguage: "en" | "hi" = /[\u0900-\u097F]/.test(modelText) ? "hi" : "en";
+    const askedBack = /\?/.test(modelText);
     return {
       answer: {
         status: "answered",
         provider: "model",
-        escalate: Boolean(emergency.emergent),
-        text: escalationLine + result.text.trim(),
+        escalate: finalTriage.level >= 2,
+        text: escalationLine + modelText,
         sources: retrieved.sources.length ? retrieved.sources : library.sources,
         groundedIn: [...groundedIn],
-        languageFallback: false,
+        languageFallback: replyLanguage !== "en" && textLanguage === "en",
+        textLanguage,
+        understanding: {
+          summary: consultation.summary,
+          confidence: consultation.confidence,
+          missing: consultation.missing,
+          corrections: consultation.corrections,
+        },
+        // Only record a follow-up id when the model actually asked a question,
+        // so a statement is not treated as an answered question next turn.
+        followUp: askedBack ? consultation.followUp : null,
+        triage: finalTriage,
         limitation:
           locale.code !== "en"
-            ? "Machine-generated text in the selected language. Not reviewed by a clinician or a human translator."
-            : "Machine-generated text. Not reviewed by a clinician.",
+            ? "Machine-generated text in the selected language. Not reviewed by a clinician or a human translator. Urgency comes from a rule-based check, not a diagnosis."
+            : "Machine-generated text. Not reviewed by a clinician. Urgency comes from a rule-based check, not a diagnosis.",
         guideId: library.guideId,
       },
       modelConfigured: true,

@@ -6,6 +6,7 @@ const ENV_KEYS = [
   "LIFELINE_AI_API_URL",
   "LIFELINE_AI_API_KEY",
   "LIFELINE_AI_MODEL",
+  "LIFELINE_AI_PROVIDER",
   "LIFELINE_AI_PROVIDER_NAME",
   "LIFELINE_AI_ALLOW_PERSONAL_CONTEXT",
   "LIFELINE_AI_ALLOW_IMAGES",
@@ -61,10 +62,36 @@ describe("aiProviderConfig", () => {
   it("keeps personal context and images off by default", () => {
     configure();
     const config = aiProviderConfig();
+    expect(config?.kind).toBe("openai-compatible");
     expect(config?.allowPersonalContext).toBe(false);
     expect(config?.allowImages).toBe(false);
     expect(config?.apiKey).toBe("test-key-not-real");
     expect(config?.name).toBe("OpenAI-compatible provider");
+  });
+
+  it("builds a Gemini generateContent endpoint from the provider name", () => {
+    configure({
+      LIFELINE_AI_PROVIDER: "gemini",
+      LIFELINE_AI_API_URL: "https://generativelanguage.googleapis.com/v1beta",
+      LIFELINE_AI_MODEL: "gemini-2.5-flash",
+    });
+    const config = aiProviderConfig();
+    expect(config?.kind).toBe("gemini");
+    expect(config?.name).toBe("Google Gemini");
+    expect(config?.endpoint).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    );
+  });
+
+  it("accepts a full Gemini model URL without duplicating the model", () => {
+    configure({
+      LIFELINE_AI_PROVIDER: "gemini",
+      LIFELINE_AI_API_URL: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro",
+      LIFELINE_AI_MODEL: "gemini-2.5-pro",
+    });
+    expect(aiProviderConfig()?.endpoint).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent",
+    );
   });
 });
 
@@ -77,11 +104,40 @@ describe("callChatModel", () => {
     vi.stubGlobal("fetch", fetchMock);
     const config = aiProviderConfig()!;
     const result = await callChatModel([{ role: "user", content: "help" }], config);
-    expect(result).toEqual({ ok: true, text: "Keep the person still." });
+    expect(result).toMatchObject({ ok: true, text: "Keep the person still.", attempts: 1 });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://models.example.test/v1/chat/completions");
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer test-key-not-real");
     expect(JSON.parse(String(init.body))).toMatchObject({ model: "test-model", stream: false });
+  });
+
+  it("sends Gemini its key header and system instruction, then reads candidates", async () => {
+    configure({
+      LIFELINE_AI_PROVIDER: "gemini",
+      LIFELINE_AI_API_URL: "https://generativelanguage.googleapis.com/v1beta",
+      LIFELINE_AI_MODEL: "gemini-2.5-flash",
+    });
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        candidates: [{ content: { parts: [{ text: "Call emergency services first." }] } }],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const config = aiProviderConfig()!;
+    const result = await callChatModel(
+      [
+        { role: "system", content: "system rules" },
+        { role: "user", content: "chest pain" },
+      ],
+      config,
+    );
+    expect(result).toMatchObject({ ok: true, text: "Call emergency services first." });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain("models/gemini-2.5-flash:generateContent");
+    expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key-not-real");
+    const body = JSON.parse(String(init.body));
+    expect(body.systemInstruction.parts[0].text).toContain("system rules");
+    expect(body.contents[0]).toMatchObject({ role: "user" });
   });
 
   it("maps provider failures to a stated reason without leaking the key", async () => {
@@ -110,7 +166,28 @@ describe("callChatModel", () => {
       vi.fn(async () => Response.json({ choices: [{ message: {} }] })),
     );
     const result = await callChatModel([], aiProviderConfig()!);
-    expect(result).toEqual({ ok: false, error: "The model service returned an empty answer." });
+    expect(result).toMatchObject({
+      ok: false,
+      error: "The model service returned an empty answer.",
+      attempts: 1,
+    });
+  });
+
+  it("treats a blocked Gemini answer as a safety refusal, not a retry", async () => {
+    configure({
+      LIFELINE_AI_PROVIDER: "gemini",
+      LIFELINE_AI_MODEL: "gemini-2.5-flash",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ promptFeedback: { blockReason: "SAFETY" } })),
+    );
+    const result = await callChatModel([], aiProviderConfig()!);
+    expect(result).toMatchObject({
+      ok: false,
+      error: "The model service blocked this answer for safety reasons.",
+      attempts: 1,
+    });
   });
 
   it("reports a timeout and a network failure distinctly", async () => {
@@ -123,9 +200,10 @@ describe("callChatModel", () => {
         throw error;
       }),
     );
-    expect(await callChatModel([], aiProviderConfig()!)).toEqual({
+    expect(await callChatModel([], aiProviderConfig()!)).toMatchObject({
       ok: false,
       error: "The model service did not answer in time.",
+      attempts: 1,
     });
     vi.stubGlobal(
       "fetch",
@@ -133,9 +211,10 @@ describe("callChatModel", () => {
         throw new TypeError("fetch failed");
       }),
     );
-    expect(await callChatModel([], aiProviderConfig()!)).toEqual({
+    expect(await callChatModel([], aiProviderConfig()!)).toMatchObject({
       ok: false,
       error: "The model service could not be reached.",
+      attempts: 2,
     });
   });
 

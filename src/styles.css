@@ -1,5 +1,6 @@
 @import "tailwindcss" source("../");
 @import "./styles/lifeline.css";
+@import "./styles/assistant-voice.css";
 
 :root {
   color-scheme: dark;

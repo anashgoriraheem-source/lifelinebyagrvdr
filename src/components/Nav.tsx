@@ -22,6 +22,17 @@ export function Nav() {
 
   if (mode === "choose") return null;
 
+  // The assistant is a full-screen voice experience. It carries its own header
+  // (logo, title, connection state) and its own exit control, so the site chrome
+  // would only repeat it and take vertical space from the orb.
+  if (pathname === "/assistant") {
+    return (
+      <a href="#main-content" className="skip-link">
+        {t("common.skip")}
+      </a>
+    );
+  }
+
   return (
     <>
       <a href="#main-content" className="skip-link">
