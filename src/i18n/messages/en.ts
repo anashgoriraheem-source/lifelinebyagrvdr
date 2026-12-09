@@ -169,6 +169,11 @@ export const en = {
   "av.guideTitle": "First aid",
   "av.backToVoice": "Back to the assistant",
   "av.closeGuide": "Close the guide",
+  "av.autoLanguage": "Auto — match my language",
+  "av.understood": "What I understood",
+  "av.correct": "That's not right",
+  "av.correctionStart": "Correction:",
+  "av.heardAs": "Recognised as:",
 
   "translate.title": "Translate",
   "translate.subtitle":

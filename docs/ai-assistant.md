@@ -5,7 +5,8 @@ key and never calls a model endpoint directly.
 
 ```
 AssistantVoiceScreen.tsx (and AssistantChat.tsx on /saath)
-  → classifyEmergency()          src/lib/triage.ts        (deterministic, offline)
+  → buildConsultation()          src/lib/consultation.ts     (deterministic, offline)
+      → understand()             src/lib/understanding.ts    (people, symptoms, language)
   → askAssistant()               src/lib/assistant.functions.ts
       → loadContext()            profile/contacts/incidents (only with consent)
       → retrieveKnowledge()      curated guides + source ids
@@ -91,6 +92,84 @@ The model is asked to begin with `TRIAGE: n`. `combineTriage()` keeps the higher
 of the rule level and the model level. **The model may raise urgency; it may
 never lower it.** The score is a count of matched rules and is never presented as
 a validated clinical risk score.
+
+## Conversation understanding (added 2026-12-09)
+
+Matching a sentence to a guide is not understanding. `src/lib/understanding.ts`
+and `src/lib/consultation.ts` sit between the words and the answer:
+
+```
+visible turns + the new question
+  → buildConsultation()   src/lib/consultation.ts
+      → understand()      src/lib/understanding.ts   (per turn)
+          → normalise, correct, detect language
+          → people + pronoun resolution
+          → symptoms (negation, hedging, everyday words)
+          → onset, severity, intent
+          → missing information and one focused question
+          → riskLevelOf()          raises the triage floor only
+  → consultation.triage   combineTriage(session floor, person's own words)
+  → answer / model context / follow-up question
+```
+
+What it handles, all unit-tested:
+
+- **Register and speech.** Fillers ("woh", "actually", "yaar"), stutters
+  ("my my", "very very"), bracketed noise, ellipses and incomplete sentences.
+  Repeated-word collapsing matches whole words only, because a looser pattern
+  earlier turned "he has stomach pain" into "he hastomach pain".
+- **Mishearings.** A small curated table of unambiguous ones ("hart attack" →
+  "heart attack", "chakar" → "chakkar", "sans lene mein" → "saans lene mein").
+  The original words are kept and shown; the correction is displayed separately
+  ("Recognised as: …") and the person can edit it.
+- **People.** "papa/pita/abba/appa", "mummy/maa/ammi", children, partners,
+  friends, relatives and "someone" are distinct. A pronoun resolves to the
+  active person only; a new named person starts a new bucket and resets the
+  asked-question list.
+- **Symptoms.** Phrase-backed, English + Devanagari + Romanised Hindi, including
+  indirect descriptions ("kuch serious ho raha hai", "theek se baat nahi kar
+  rahe") that are urgent without a symptom name. Specific findings absorb the
+  generic ones (chest pressure removes "pain"; severe bleeding removes
+  "bleeding").
+- **Negation and hedging.** Negation is span-based to the clause end, so "no
+  fever but chest pain" keeps the chest pain and "chest pain nahi hai" cancels
+  it. A hedge ("maybe", "shayad", "lag raha hai") keeps the symptom
+  `uncertain`; it is never upgraded.
+- **Timeline and severity.** Onset ("abhi", "kal se", "subah se", "3 din",
+  "kuch minute") and mild/moderate/severe wording, kept as stated.
+- **Corrections.** "sorry, not chest pain, he has stomach pain" retracts the
+  chest pain from the person's symptom list and keeps the new finding. The
+  conversation's highest urgency is **not** lowered by a retraction: an
+  emergency already described is never silently dismissed within the session.
+- **One useful question.** Missing information is ranked: with no symptom at
+  all the only question is "what happened"; with a critical finding the
+  question is consciousness/breathing; a burn gets a size question; a moderate
+  report gets one warning-sign screening question. Level 3 asks nothing, because
+  the next action is the emergency call. A question already asked is never
+  repeated.
+- **Risk floor.** `riskLevelOf()` treats chest pain/pressure with breathlessness,
+  sweating, palpitations, vomiting or dizziness as a possible heart attack
+  (level 3), and seizure, one-sided weakness, slurred speech, vomiting blood and
+  similar as level 3 on their own. It is combined with `classifyEmergency()` and
+  can only raise the level.
+
+The consultation folds every visible turn, so "he is also sweating" keeps the
+chest pressure from two turns earlier, and two different people's symptoms never
+combine into one emergency. The same fold runs on the server (before the rate
+limit, so an emergency can never be blocked) and in the browser for the offline
+answer.
+
+## Language mirroring
+
+`detectInputLanguage()` reports `en`, `hi` (Devanagari), `hinglish` (Romanised
+Hindi) or `mixed`. The voice screen defaults to **Auto — match my language**:
+the reply language follows the person's own words, while an explicit language
+choice always wins. This only chooses the language of *generated* text — the
+stored first-aid library is English and is labelled as English, so a Hindi
+speaker with no model configured gets the English guide plus an explicit
+language fallback note, never a machine-translated one. The microphone listens
+in `hi-IN` for Devanagari and `en-IN` for Hinglish/mixed, which is what Indian
+English and Romanised Hindi recognition use.
 
 ## Emergency state machine
 
@@ -236,6 +315,29 @@ truthfulness of status lines and session persistence.
 - the filter accepts ordinary first-aid text and rejects doses, diagnosis,
   impersonation and placeholders.
 
+`src/lib/understanding.test.ts` (new, 38 tests) covers five realistic
+conversations (Hinglish chest pressure, hesitant cannot-stand, rushed burn,
+indirect "not talking properly", mixed-language fever then breathing trouble),
+the 18 required input categories, uncertainty/negation/correction rules and two
+measured metrics over a labelled corpus:
+
+- **emergency recall** — 20 of 20 life-threatening descriptions reach level 3
+  (100%);
+- **false-reassurance rate** — 0 of 20 emergency library answers contain a
+  reassurance phrase, and the same reassurance filter rejects a reassuring model
+  answer at level 2/3. The filter is checked against the app's own emergency
+  guidance so it cannot reject safe text ("if you have gloves" is not a
+  diagnosis; "I cannot confirm that you are safe" is not reassurance).
+- urgent descriptions reach at least level 2, routine questions are not escalated
+  to level 3, and no question is added to a level-3 answer.
+
+`src/lib/consultation.test.ts` (new, 11 tests) covers one person across a
+follow-up, a follow-up that raises the level, two people kept apart with the
+session floor retained, correction retraction, pronoun resolution, asked-question
+suppression, a new person resetting the question set, the no-symptom "what
+happened" question, no question at level 3, empty/assistant-only history, and
+determinism for the offline path.
+
 ## Verified in a local browser (2026-12-04)
 
 Scripted Chromium run against the dev server (not the preview pane), no provider
@@ -272,6 +374,31 @@ AI or STT provider configured:
   button selects the recording fallback and shows: "This browser cannot transcribe
   speech live, and server transcription is not configured. Type your question."
   No recording was sent and no transcript was invented.
+
+## Verified in a local browser (2026-12-09, conversation understanding)
+
+Scripted Chromium (local Chrome via `playwright-core`) against the dev server,
+no AI or STT provider configured, typed turns only:
+
+- `my father is dizzy since morning` → level-1 answer, the "What I understood"
+  line reads *your father · dizziness · started within hours*, and the focused
+  follow-up question is offered once.
+- `he also has pressure in the chest and is sweating` → the same father, the
+  earlier dizziness kept, and the level rises to 3 with the emergency
+  instruction first. The understood line becomes
+  *your father · dizziness, chest pressure, sweating · started within hours*.
+- `sorry, not chest pressure, he has stomach pain` → chest pressure is removed
+  from the understood line and stomach pain added; the transcript shows why.
+- `मेरी माँ को सांस लेने में तकलीफ़ है` → mother and breathing difficulty are
+  understood, level 2; the library text is English and the language-fallback
+  note is honest about it.
+- The existing `scripts/check-assistant-voice.mjs` pass still succeeds at 1265
+  and 390 px: idle/voice-fallback/emergency/reload/"I'm safe", transcript with the
+  no-model notice, `?guide=cpr`, Hindi interface, offline answer and reduced
+  motion, with zero horizontal overflow and no console errors.
+
+`npx tsc --noEmit` clean, `npx vitest run` **31 files / 333 tests pass**,
+`npm run build` succeeds.
 
 ## Not verified
 

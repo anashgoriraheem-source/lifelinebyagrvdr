@@ -556,7 +556,7 @@ and the publishable/service keys; all of them are supplied by compose.
   redraw, recolour or generate a replacement. `learn-hero/assistant/guide.png`
   are also PDF crops; no generated artwork is used.
 - `src/lib/emergencySession.ts` is the pure SOS logic (deadline countdown,
-  clamped 5–60 s with a 15 s default, call candidates, escalation, readiness,
+  clamped 5-60 s with a 15 s default, call candidates, escalation, readiness,
   honest descriptions). It must stay browser-free and unit tested
   (`emergencySession.test.ts`). The screen (`SosSessionScreen.tsx`) owns the
   clock, siren, location and native bridge; `PressHoldSos.tsx` requires a 1.6 s
@@ -665,3 +665,38 @@ and the publishable/service keys; all of them are supplied by compose.
   `docs/voice-assistant.md` records the verified/unverified rows. No microphone,
   STT provider, device voice or model key exists here, so never claim live voice
   or live AI was exercised.
+
+## Conversation understanding and language mirroring
+
+- `src/lib/understanding.ts` is the only place raw words become structured
+  meaning: normalisation, a small curated mishearing table, `en|hi|hinglish|mixed`
+  detection, people + pronoun resolution, phrase-backed symptoms with
+  clause-level negation and hedging, onset/severity, intent, missing information
+  and one focused follow-up. `src/lib/consultation.ts` folds every visible turn
+  into per-person state, resolves pronouns, retracts corrected symptoms, resets
+  the asked-question list when the person changes and keeps a session floor.
+- `classifyEmergency()` in `src/lib/triage.ts` is still the safety floor.
+  `riskLevelOf()` and the model may raise the level, never lower it. A correction
+  retracts the symptom from the understood state but must not lower the highest
+  urgency already described in the same session.
+- Ask at most one question, only when the answer changes the next step, and never
+  repeat an asked one. A level-3 description asks nothing: the next action is the
+  emergency call. Do not present the extracted state as a medical form or a
+  diagnosis; it is shown as a plain "What I understood" line with a correction
+  affordance.
+- Never upgrade a hedged report ("maybe", "shayad", "lag raha hai"); keep the
+  symptom `uncertain`. Never invent a symptom, person, onset or severity that was
+  not said.
+- Auto language is the default: reply in the person's own language/script and let
+  an explicit selection win. The stored first-aid library is English and is
+  labelled as English - never claim Hindi library guidance or machine-translate a
+  clinical answer. Speech synthesis picks its voice from the language of the text
+  actually produced, not from the interface locale.
+- `src/hooks/useSpeech.ts` chunks long answers and invalidates older chunks with a
+  speech sequence; `cancel()` then `speak()` in the same tick is dropped on
+  mobile Chrome, so the next chunk is deferred. Keep both behaviours.
+- `src/lib/understanding.test.ts` (38) and `src/lib/consultation.test.ts` (11)
+  pin the 18 input categories, negation/hedging/correction, the no-repeat rule and
+  the measured metrics (emergency recall 20/20, false-reassurance 0/20). Run them
+  after changing a phrase table, the prompt or the safety filter. No live model,
+  microphone or device voice exists here; do not report those as verified.

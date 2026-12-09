@@ -182,6 +182,11 @@ const hi: Pack = {
   "av.guideTitle": "प्राथमिक चिकित्सा",
   "av.backToVoice": "सहायक पर वापस",
   "av.closeGuide": "गाइड बंद करें",
+  "av.autoLanguage": "स्वतः — मेरी भाषा में",
+  "av.understood": "मैंने यह समझा",
+  "av.correct": "यह सही नहीं है",
+  "av.correctionStart": "सुधार:",
+  "av.heardAs": "यह सुना गया:",
 
   "translate.title": "अनुवाद",
   "translate.subtitle":

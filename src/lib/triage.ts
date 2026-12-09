@@ -623,6 +623,9 @@ const NEGATED: RegExp[] = [
   /\b(no|not|without|never|denies|denied)\s+(any\s+)?(chest pain|pain|bleeding|blood|trouble breathing|difficulty breathing|shortness of breath|fever|vomiting|swelling|injury|burn|seizure|dizziness|numbness|weakness)\b/g,
   /\b(chest pain|bleeding|pain|fever|swelling|injury|burn)\s*(is\s*)?(gone|stopped|better|okay|fine)\b/g,
   /(dard|khoon|bukhar|sujan|chot|daura)\s+(nahi|nahin)\b/g,
+  // Hindi/Hinglish puts the negation after the noun. "chest pain nahi hai"
+  // must not be read as a reported chest pain.
+  /\b(chest pain|chest pressure|pain|bleeding|blood|fever|vomiting|swelling|injury|burn|seizure|dizziness|numbness|weakness|breathlessness)\s+(nahi|nahin|nah)\b/g,
   /\bsaans\s+(theek|normal|ok)\b/g,
   /दर्द\s+नहीं|खून\s+नहीं|बुखार\s+नहीं|सूजन\s+नहीं|सांस\s+ठीक|साँस\s+ठीक/g,
 ];

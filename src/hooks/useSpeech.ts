@@ -79,6 +79,41 @@ function blobToDataUrl(blob: Blob) {
   });
 }
 
+/**
+ * Split long text into utterance-sized pieces.
+ *
+ * Several browsers (notably Chrome on Android) stop an utterance after a short
+ * while or truncate very long ones. Queuing sentence-sized chunks keeps the
+ * whole answer audible and makes "stop" responsive between chunks.
+ */
+function speechChunks(text: string, max = 180): string[] {
+  const sentences = text.split(/(?<=[.!?।])\s+/).filter(Boolean);
+  const chunks: string[] = [];
+  let current = "";
+  const push = () => {
+    if (current.trim()) chunks.push(current.trim());
+    current = "";
+  };
+  for (const sentence of sentences) {
+    if (sentence.length > max) {
+      push();
+      let rest = sentence;
+      while (rest.length > max) {
+        let cut = rest.lastIndexOf(" ", max);
+        if (cut < Math.floor(max / 3)) cut = max;
+        chunks.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
+      }
+      current = rest;
+      continue;
+    }
+    if (`${current} ${sentence}`.trim().length > max) push();
+    current = `${current} ${sentence}`.trim();
+  }
+  push();
+  return chunks.length ? chunks : [text];
+}
+
 export function useSpeech(lang = "en-IN") {
   const [supported, setSupported] = useState({ tts: false, stt: false });
   const [listening, setListening] = useState(false);
@@ -112,6 +147,9 @@ export function useSpeech(lang = "en-IN") {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const levelRafRef = useRef<number | null>(null);
+  // Increments whenever speech is replaced or stopped, so a queued chunk from an
+  // older answer can never speak over a newer one.
+  const speechSeq = useRef(0);
   const capabilities = useServerFn(voiceCapabilities);
   const transcribe = useServerFn(transcribeVoice);
 
@@ -202,6 +240,7 @@ export function useSpeech(lang = "en-IN") {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       stopMeter();
       window.speechSynthesis?.removeEventListener?.("voiceschanged", load);
+      speechSeq.current += 1;
       window.speechSynthesis?.cancel();
     };
   }, [capabilities, stopMeter]);
@@ -213,50 +252,78 @@ export function useSpeech(lang = "en-IN") {
       opts?: { lang?: string; voiceURI?: string; onStart?: () => void },
     ) => {
       if (!("speechSynthesis" in window)) return onEnd?.();
+      const seq = ++speechSeq.current;
+      // `cancel()` is asynchronous on mobile Chrome: calling `speak()` in the
+      // same tick can be dropped. The short deferral is what makes a new answer
+      // reliably audible after the previous one is stopped.
       window.speechSynthesis.cancel();
       setPaused(false);
       const spoken = text
         .replace(/https?:\/\/\S+/g, "map link")
         .replace(/[*_#>`]/g, "")
         .replace(/\n{2,}/g, ". ");
-      const u = new SpeechSynthesisUtterance(spoken);
+      const chunks = speechChunks(spoken);
       const spokenLanguage =
         opts?.lang ??
         (/[\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Gurmukhi}]/u.test(text)
           ? lang
           : "en-IN");
-      u.lang = spokenLanguage;
-      u.rate = 0.95;
       const all = window.speechSynthesis.getVoices();
-      const voice =
+      const pickVoice = () =>
         (opts?.voiceURI && all.find((v) => v.voiceURI === opts.voiceURI)) ||
         all.find((v) => v.lang === spokenLanguage) ||
         all.find((v) => v.lang.startsWith(spokenLanguage.split("-")[0])) ||
         all.find((v) => v.lang.startsWith("en"));
-      if (voice) u.voice = voice;
+      const voice = pickVoice();
+
       // One completion path: a cancelled or failed utterance must also clear the
       // speaking state, or the screen would show "Speaking" with no audio.
       let finished = false;
       const finish = () => {
         if (finished) return;
         finished = true;
+        // A replaced or stopped answer must not clear the newer answer's state.
+        if (seq !== speechSeq.current) return;
         setSpeaking(false);
         setPaused(false);
         onEnd?.();
       };
-      u.onstart = () => {
-        setSpeaking(true);
-        opts?.onStart?.();
+      let index = 0;
+      const next = () => {
+        if (seq !== speechSeq.current || !mountedRef.current) return;
+        if (index >= chunks.length) {
+          finish();
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(chunks[index]);
+        u.lang = spokenLanguage;
+        u.rate = 0.95;
+        if (voice) u.voice = voice;
+        const first = index === 0;
+        u.onstart = () => {
+          if (seq !== speechSeq.current) return;
+          setSpeaking(true);
+          if (first) opts?.onStart?.();
+        };
+        u.onboundary = () => {
+          if (seq === speechSeq.current) setBeat((value) => value + 1);
+        };
+        u.onend = () => {
+          if (seq !== speechSeq.current) return;
+          index += 1;
+          next();
+        };
+        u.onerror = finish;
+        window.speechSynthesis.speak(u);
       };
-      u.onboundary = () => setBeat((value) => value + 1);
-      u.onend = finish;
-      u.onerror = finish;
-      window.speechSynthesis.speak(u);
+      // Deferring also lets the browser release the previous utterance.
+      window.setTimeout(next, 60);
     },
     [lang],
   );
 
   const stopSpeaking = useCallback(() => {
+    speechSeq.current += 1;
     window.speechSynthesis?.cancel();
     setSpeaking(false);
     setPaused(false);
@@ -404,6 +471,8 @@ export function useSpeech(lang = "en-IN") {
         void startRecorder(onFinal, opts);
         return;
       }
+      // Listening replaces any queued speech chunk.
+      speechSeq.current += 1;
       window.speechSynthesis?.cancel();
       cancelledRef.current = false;
       finalRef.current = "";

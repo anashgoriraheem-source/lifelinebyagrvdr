@@ -1,6 +1,6 @@
 # Lifeline emergency-intelligence upgrade — 18-point technical report
 
-Date: 2026-12-06
+Date: 2026-12-06, extended 2026-12-09
 Scope: the assistant, emergency detection, SOS orchestration, voice, first-aid
 library, sources, offline behaviour, the Saath verified directory, security and
 tests.
@@ -289,10 +289,11 @@ distributed rate limiter; a penetration test.
 
 ## 12. Testing and honest limits
 
-**Verified in this workspace (2026-12-06):**
+**Verified in this workspace (2026-12-06, re-run 2026-12-09):**
 
 - `npx tsc --noEmit` — clean.
-- `npx vitest run` — **27 files / 267 tests pass**.
+- `npx vitest run` — **31 files / 333 tests pass** (27 files / 267 tests before
+  the understanding pass).
 - `npm run build` — succeeds (exit 0).
 - Scripted Chromium (local Chrome) against the dev server: `/assistant` and
   `/saath` at 1265 px and 390 px with no overflow and no console errors; a Hindi
@@ -314,7 +315,15 @@ distributed rate limiter; a penetration test.
   - `src/lib/emergencyDirectory.test.ts` — 14 tests over the verified directory,
     search, regions, triage mapping and stored-id parsing;
   - `src/lib/transcribe.test.ts` — 6 tests over STT configuration and audio
-    validation.
+    validation;
+  - `src/lib/understanding.test.ts` — 38 tests: five realistic conversations, the
+    18 required input categories, uncertainty/negation/correction rules, language
+    detection and the measured emergency-recall (20/20) and false-reassurance
+    (0/20) metrics;
+  - `src/lib/consultation.test.ts` — 11 tests: follow-up folding, a follow-up
+    raising the level, two people kept apart with the session floor, correction
+    retraction, pronoun resolution, no repeated questions, a new-person reset,
+    the no-symptom question, no question at level 3 and determinism.
 
 **The 20 scenarios requested, mapped to tests:**
 
@@ -478,6 +487,9 @@ calls/SMS, and iOS/Android keyboard/toolbar behaviour on hardware.
 **Fully working in this workspace (no external credentials needed):**
 
 - deterministic triage, including Hindi/Hinglish, negation and resolved cases;
+- conversation understanding and folding: people, symptoms, negation/hedging,
+  onset/severity, corrections, an asked-question list, language mirroring and a
+  focused follow-up that never delays a level-3 emergency;
 - curated first-aid answers, offline fallback and the offline notice;
 - emergency state machine, duplicate protection, explicit closure and
   `sessionStorage` recovery;
@@ -488,7 +500,7 @@ calls/SMS, and iOS/Android keyboard/toolbar behaviour on hardware.
   provider/safety filters (unit-tested);
 - recorded-audio path when unconfigured: it refuses honestly instead of faking a
   transcript;
-- `tsc --noEmit`, 284 tests and `npm run build`.
+- `tsc --noEmit`, 333 tests and `npm run build`.
 
 **Implemented but credential-dependent (not exercised here):**
 
@@ -520,3 +532,168 @@ offline behaviour, record-keeping and the software test suite work in this
 workspace; live model answers, live speech, cloud alerts and native Android
 calling depend on credentials or a device and were not exercised, so this is a
 review build, not a production release.
+
+---
+
+## 20. Conversation-understanding upgrade (2026-12-09)
+
+### What was broken
+
+- The assistant matched keywords. A follow-up such as "he is also sweating"
+  lost the chest pressure from the turn before, so the second half of a real
+  conversation could not reach level 3.
+- Two people were merged into one. "My father has chest pain" followed by "my
+  mother is dizzy" could describe one imaginary patient.
+- A correction ("sorry, not chest pain, stomach pain") could not retract the
+  first symptom; the wrong symptom kept driving the answer.
+- Hedged speech ("maybe", "shayad", "lag raha hai") was treated as definite.
+- Romanised Hindi ("chest mein pressure", "saans mein dikkat") was weaker than
+  English, and "he theek se baat nahi kar rahe" — an indirect stroke warning —
+  was not recognised at all.
+- Clinical phrases were corrupted by normalisation: the repeated-word pattern
+  turned "he has stomach pain" into "he hastomach pain".
+- A Hindi speaker could be answered in English with no honest note; the speech
+  voice was chosen from the interface locale, not from the language of the text.
+- Long text-to-speech answers could stop early on mobile Chrome, and a new answer
+  could be silently dropped right after `cancel()`.
+- The safety filter could have rejected the app's own safe guidance ("if you have
+  gloves") as a diagnosis, or the emergency instruction as reassurance.
+
+### What was fixed
+
+- `src/lib/understanding.ts` (new) — normalisation, a curated mishearing table,
+  `en|hi|hinglish|mixed` detection, people + pronoun resolution, 50+ phrase-backed
+  symptoms with clause-level negation and hedging, onset/duration, severity,
+  intent, missing information, one focused follow-up, and `riskLevelOf()` that can
+  only raise the deterministic level.
+- `src/lib/consultation.ts` (new) — folds every visible turn into one state:
+  per-person buckets, pronoun resolution, correction retraction, new-person
+  detection that resets the asked questions, a session-level floor, and a
+  deterministic summary for the "What I understood" line.
+- `src/lib/knowledge.ts` — consultation-aware answers, a model prompt rewritten
+  for language mirroring, one question, context resolution and correction
+  handling, a consultation brief in the model context, and a tightened safety
+  filter.
+- `src/lib/assistant.functions.ts` — consultation before the rate limit, 12 turns
+  of full visible history, `autoLanguage`, `asked` ids, and honest
+  `understanding` / `followUp` / `textLanguage` in the response.
+- `src/components/assistant/AssistantVoiceScreen.tsx` — real history from a ref,
+  auto language by default, the understood line with "That's not right", transcript
+  corrections, the offline path using the same consultation, and voice language
+  taken from the answer text.
+- `src/hooks/useSpeech.ts` — sentence chunking, a speech sequence that invalidates
+  older chunks, and a deferred cancel-then-speak.
+- `src/i18n/messages/en.ts`, `packs.ts`, `src/styles/assistant-voice.css` — five
+  new strings in English and Hindi and the understood/heard styles.
+
+### Provider and model
+
+The upgrade does **not** add or require a model. It works with the curated library
+alone. When the owner configures one, the existing server-side transport is used
+unchanged: Google Gemini `generateContent` (preferred) or any OpenAI-compatible
+`/chat/completions`, enabled only by `LIFELINE_AI_ENABLED=1` plus
+`LIFELINE_AI_API_URL`, `LIFELINE_AI_API_KEY` and `LIFELINE_AI_MODEL`. The key is
+server-only. In auto mode the model is told to reply in Hindi or natural
+Hinglish; the server reports the script it actually produced.
+
+**No provider is configured in this workspace, so no live model answer — English,
+Hindi or Hinglish — has run here.**
+
+### STT and TTS
+
+- STT is unchanged in capability: live browser `SpeechRecognition` with the
+  existing `MediaRecorder` + server-transcription fallback (`LIFELINE_STT_ENABLED=1`
+  plus a Gemini or OpenAI-compatible key). The new work chooses the recognition
+  language from the person's own script (Devanagari → `hi-IN`, Hinglish/mixed →
+  `en-IN`) and shows a recognised correction separately from the person's words.
+- TTS is the browser's `speechSynthesis`, now chunked, sequence-guarded and with
+  the cancel-then-speak race fixed. The voice is chosen from the language of the
+  text actually produced, so Devanagari is never handed to an English voice.
+- **Not verified:** no microphone, no STT credentials and no device voices exist
+  here. No audio was captured, transcribed or heard; only the denial,
+  not-configured and text/wiring paths were exercised.
+
+### Languages and limits
+
+- Understood input: English (including informal Indian English), Devanagari Hindi,
+  Romanised Hindi/Hinglish and a mix of script and English.
+- Auto reply language mirrors the person; an explicit choice wins. Generated
+  Hindi/Hinglish needs a model. The stored library is English and is labelled as
+  English, so with no model a Hindi speaker receives English guidance plus an
+  honest note — never a fabricated or machine-translated clinical claim.
+- Understanding is phrase-backed, not a medical model. A phrase it does not know
+  is left unrecognised; nothing is invented. Hedged wording stays uncertain.
+- Correction retracts a symptom from the understood state, but the highest
+  urgency already described in the session is not lowered — an emergency is never
+  silently dismissed in the same conversation.
+- No diagnosis, dose, brand, prescription, substitution, unsafe remedy or false
+  reassurance is ever produced by the library; the model filter rejects those and
+  falls back to the library.
+- The assistant never claims a call, ambulance, message or contact happened.
+
+### What genuinely works here
+
+- Understanding and folding of a multi-turn typed conversation, including a
+  follow-up raising the level, two people kept apart, correction retraction,
+  negation, hedging, indirect warnings and everyday descriptions.
+- Emergency recall **20/20** on the labelled corpus (every life-threatening
+  description reaches level 3) and false-reassurance rate **0/20** on the
+  emergency library answers.
+- A level-3 answer asks no question; a moderate answer asks one focused question,
+  in the person's language, and never repeats one already asked.
+- Offline answers use the same consultation state.
+- The orb, SOS, countdown, contacts, Saath directory, accounts, guides, navigation
+  and emergency mode are unchanged.
+
+### Test results
+
+- `npx tsc --noEmit` — clean.
+- `npx vitest run` — **31 files / 333 tests pass** (27 / 267 at the previous
+  report; 49 of the current tests are in the two new files,
+  `understanding.test.ts` 38 and `consultation.test.ts` 11).
+- `npm run build` — succeeds.
+- Scripted Chrome (`scripts/check-assistant-voice.mjs`) — the whole voice screen
+  passes at 1265 and 390 px, and a typed follow-up/correction/Devanagari pass
+  behaved as described in `docs/voice-assistant.md`.
+
+### Remaining limitations
+
+- No live model, STT, device voice, microphone or physical phone in this
+  workspace; those rows stay unverified.
+- The phrase tables cover common English/Hindi/Hinglish wording, not every
+  dialect, spelling or regional word. Unrecognised phrasing falls back to the
+  deterministic triage rules and the library.
+- Free-text understanding is not clinically reviewed, and no Hindi wording is
+  clinically approved.
+- The in-process rate limiter is not distributed; production needs an edge limit.
+- No clinical reviewer, DPA, penetration test or device pass has been completed.
+
+### Credentials required
+
+| Capability                  | Variables (server only)                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| Generative answers          | `LIFELINE_AI_ENABLED=1`, `LIFELINE_AI_API_URL`, `LIFELINE_AI_API_KEY`, `LIFELINE_AI_MODEL` |
+| Optional provider name      | `LIFELINE_AI_PROVIDER_NAME`                                                              |
+| Personal context (opt-in)   | `LIFELINE_AI_ALLOW_PERSONAL_CONTEXT=1`                                                    |
+| Images (opt-in)             | `LIFELINE_AI_ALLOW_IMAGES=1`                                                              |
+| Server transcription        | `LIFELINE_STT_ENABLED=1` plus `LIFELINE_STT_API_URL`/`_API_KEY`, or a Gemini key          |
+
+No value belongs in a `VITE_*` variable, in this repository or in the browser.
+
+### Deployment steps
+
+1. Set the server variables above in the deployment's secret store; leave
+   `LIFELINE_AI_ENABLED` unset to ship the curated-library build.
+2. Run `npm ci`, `npx tsc --noEmit`, `npx vitest run` and `npm run build`.
+3. Deploy the build output (Cloudflare Worker by default; `NETLIFY=true` switches
+   to the Netlify handler, see `AGENTS.md`).
+4. Verify `/assistant` on the deployed origin: one typed turn, one follow-up, one
+   correction, a Devanagari turn, and an offline turn; check the understood line,
+   the language note and the emergency strip.
+5. With a provider configured, check a Hindi and a Hinglish answer, that the
+   emergency instruction still comes first, and that a reassuring or dosing
+   answer is rejected back to the library.
+6. On a physical phone, check microphone permission (grant and deny), that the
+   recognised language matches the spoken script, and that a spoken emergency
+   answer is audible and interruptible.
+

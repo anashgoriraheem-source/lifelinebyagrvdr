@@ -59,7 +59,7 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 | Area                                                                      | What was actually run                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Type check                                                                | `npx tsc --noEmit` — clean                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Unit/integration tests                                                    | `npx vitest run` — **29 files / 284 tests pass**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Unit/integration tests                                                    | `npx vitest run` — **31 files / 333 tests pass**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Production build                                                          | `npm run build` — succeeds, Nitro Cloudflare output                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Lint (changed files)                                                      | `npx eslint` on every file touched in this pass — clean (the repo has older unformatted files; only new/changed files were formatted)                                                                                                                                                                                                                                                                                                                                                                                               |
 | Mode routing                                                              | `/`, `/learn`, `/guide`, `/assistant`, `/account`, `/emergency`, `/settings`, `/contacts`, `/monitor`, `/schedule` — correct `data-mode`, no document overflow, no console errors at 390 px and 1265 px                                                                                                                                                                                                                                                                                                                             |
@@ -72,6 +72,7 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 | Directory-backed assistant suggestions                                    | level-3 "not breathing" answer rendered 112 and 108 from the directory at both widths; mapping is unit-tested; the model never chooses a number. |
 | Recorded-audio fallback without an STT provider                           | with `SpeechRecognition` removed, the mic button selected the recorder path and showed "server transcription is not configured"; no audio was sent and no transcript invented. |
 | Full-screen voice assistant (2026-12-06)                                  | `/assistant` renders one full-screen orb screen with no site chrome. Scripted Chrome at 390/768/1265/1440 px: orb `idle`/`error`/`emergency` from real events, zero horizontal overflow, no console errors; real denied-microphone path shows the typed fallback (headless Chrome denies the prompt); removed live recognition refuses honestly; typed emergency turns the screen red with 112/SOS/Saath/"I'm safe" visible and survives reload until "I'm safe"; transcript with sources and the no-model notice; `?guide=cpr` opens 8 steps; Hindi interface; offline library answer; SOS navigates to `/emergency`, Saath to `/saath`; reduced motion stops animations. No real microphone, STT provider, voice or model answer exists here. |
+| Conversation understanding (2026-12-09)                                   | Typed multi-turn run at 1265 px: `my father is dizzy since morning` understood (person, symptom, onset) with one focused follow-up; `he also has pressure in the chest and is sweating` kept the earlier symptom and raised the same person to level 3; `sorry, not chest pressure, he has stomach pain` retracted the corrected symptom in the "What I understood" line; `मेरी माँ को सांस लेने में तकलीफ़ है` understood as mother + breathing difficulty at level 2 with honest English-library copy. Unit metrics: emergency recall 20/20, false-reassurance 0/20. No model, microphone or device voice exists here. |
 
 ### 3.2 Implemented, awaiting external configuration
 
@@ -224,6 +225,40 @@ unmodified — it is the PDF crop, not a redrawn or generated asset.
 - `docs/voice-assistant.md` (new), `docs/ai-assistant.md`,
   `docs/emergency-intelligence-report.md` — design, verification and limits.
 
+### Conversation understanding and language mirroring (2026-12-09)
+
+- `src/lib/understanding.ts` + `understanding.test.ts` (new) — per-turn
+  normalisation, curated mishearing fixes, `en|hi|hinglish|mixed` detection,
+  people/pronoun resolution, phrase-backed symptoms with clause-level negation and
+  hedging, onset/severity, intent, missing information, one focused follow-up,
+  summary and a risk level that can only raise triage. 38 tests, including the 18
+  required input categories and the measured recall/false-reassurance metrics.
+- `src/lib/consultation.ts` + `consultation.test.ts` (new) — folds the visible
+  conversation into per-person state, resolves pronouns, retracts corrected
+  symptoms, resets questions when the person changes, keeps a session floor and
+  is deterministic for the offline path. 11 tests.
+- `src/lib/knowledge.ts` — consultation-aware library answers and the "So far"
+  line; model prompt rewritten for language mirroring, one question at the end,
+  context resolution and correction handling; consultation brief in the model
+  context; stricter, more precise reassurance/diagnosis filter.
+- `src/lib/assistant.functions.ts` — consultation before the rate limit; 12 turns
+  of visible history; `autoLanguage`; `asked` ids; honest `understanding`,
+  `followUp` and `textLanguage`; library `languageFallback` follows the reply
+  language.
+- `src/components/assistant/AssistantVoiceScreen.tsx` — history from a ref, auto
+  language option and default, "What I understood" line with "That's not right",
+  transcript "Recognised as", offline consultation, speech language from the
+  answer text.
+- `src/hooks/useSpeech.ts` — sentence chunking, speech-sequence invalidation and
+  the deferred cancel-then-speak fix.
+- `src/components/AssistantChat.tsx` — TTS language from the answer text.
+- `src/lib/triage.ts` — Hindi postfix negation ("chest pain nahi hai").
+- `src/i18n/messages/en.ts`, `packs.ts`, `src/styles/assistant-voice.css` — five
+  new strings in English and Hindi and the understood/heard styles.
+- `docs/ai-assistant.md`, `docs/voice-assistant.md`,
+  `docs/emergency-intelligence-report.md` (new §20) — design, verification and
+  limits.
+
 ### Documentation
 
 - `docs/authentication.md` — exact Google OAuth and SMTP setup, troubleshooting,
@@ -286,8 +321,14 @@ landed in `e6e1d00`; see `LIFELINE_DEVELOPMENT_STATUS.md` for that list.
 - `src/lib/assistantVoiceCopy.test.ts` — every `VoiceError` maps to one kind and
   one message key; excerpts strip markdown, never cut a word, prefer a sentence
   boundary and only add an ellipsis when one is needed.
+- `src/lib/understanding.test.ts` — five realistic conversations, the 18 required
+  input categories, negation/hedging/correction, language detection, and measured
+  emergency recall (20/20) and false-reassurance (0/20).
+- `src/lib/consultation.test.ts` — follow-up context, two people kept apart, a
+  correction retraction, pronoun resolution, no repeated questions, a new-person
+  reset and offline determinism.
 
-Suite total after this pass: **29 files / 284 tests, all passing.**
+Suite total after this pass: **31 files / 333 tests, all passing.**
 
 ---
 

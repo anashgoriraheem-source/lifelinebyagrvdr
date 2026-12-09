@@ -552,6 +552,29 @@
   overflow-wrap: anywhere;
 }
 
+.av-understood {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--av-muted);
+  overflow-wrap: anywhere;
+}
+
+.av-understood-label {
+  color: var(--av-teal);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.6rem;
+}
+
+.av-heard {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--av-muted);
+  overflow-wrap: anywhere;
+}
+
 .av-last-actions {
   display: flex;
   flex-wrap: wrap;

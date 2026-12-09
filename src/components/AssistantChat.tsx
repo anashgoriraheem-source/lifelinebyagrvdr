@@ -176,7 +176,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
   const speak = useCallback(
     (answer: AssistantAnswer) => {
       speech.speak(answer.text, undefined, {
-        lang: answer.languageFallback ? "en-IN" : tag,
+        lang: answer.textLanguage === "hi" ? "hi-IN" : "en-IN",
         voiceURI: voiceURI || undefined,
       });
     },

@@ -22,6 +22,12 @@ import { useEmergencySession } from "@/hooks/useEmergencySession";
 import { useI18n } from "@/i18n";
 import { askAssistant, assistantStatus, type AssistantReply } from "@/lib/assistant.functions";
 import { answerFromLibrary, type AssistantAnswer, type PersonalContext } from "@/lib/knowledge";
+import { buildConsultation } from "@/lib/consultation";
+import {
+  detectInputLanguage,
+  replyLanguageFor,
+  type SpeechCorrection,
+} from "@/lib/understanding";
 import { classifyEmergency } from "@/lib/triage";
 import {
   INITIAL_VOICE_UI,
@@ -45,6 +51,12 @@ interface Turn {
   provider?: "library" | "model";
   sources?: HealthSource[];
   question?: string;
+  /** Language the answer text is in, for speech synthesis. */
+  lang?: "en" | "hi";
+  /** Plain-English statement of what was understood, for correction. */
+  understood?: string;
+  /** Speech-recognition fixes applied to the person's words. */
+  corrections?: SpeechCorrection[];
 }
 
 const EMPTY_HISTORY: PersonalContext = {
@@ -81,6 +93,8 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
   const [draft, setDraft] = useState("");
   const [textOpen, setTextOpen] = useState(false);
   const [speechOn, setSpeechOn] = useState(true);
+  // Follow the person's own language by default; an explicit choice wins.
+  const [autoLanguage, setAutoLanguage] = useState(true);
   const [showLog, setShowLog] = useState(false);
   const [online, setOnline] = useState(() =>
     typeof navigator === "undefined" ? true : navigator.onLine !== false,
@@ -95,6 +109,19 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
   const seenVoiceError = useRef<string | null>(null);
   const logEnd = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // The conversation is read from a ref inside async callbacks, so a reply to
+  // an earlier turn can never send a stale history snapshot.
+  const turnsRef = useRef<Turn[]>([]);
+  // Follow-up ids already asked; returned by the server so movement between
+  // people resets them.
+  const askedRef = useRef<string[]>([]);
+  // Language the microphone should listen in. A Hinglish speaker is heard as
+  // Indian English (Latin script), a Devanagari speaker as Hindi.
+  const micLang = useRef<string>(tag);
+
+  useEffect(() => {
+    turnsRef.current = turns;
+  }, [turns]);
 
   /* ---------- real connection + provider status ---------- */
 
@@ -160,11 +187,13 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
     (answer: AssistantAnswer) => {
       if (!speech.supported.tts) return;
       speech.speak(answer.text, () => dispatch({ type: "speak-end" }), {
-        lang: answer.languageFallback ? "en-IN" : tag,
+        // The text decides the voice: stored guidance is English, a model answer
+        // may be Hindi. Never read Devanagari with an English voice.
+        lang: answer.textLanguage === "hi" ? "hi-IN" : "en-IN",
         onStart: () => dispatch({ type: "speak-start" }),
       });
     },
-    [speech, tag],
+    [speech],
   );
 
   const acceptAnswer = useCallback(
@@ -172,18 +201,38 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
       if (activeRequest.current !== requestId) return;
       activeRequest.current = 0;
       turnSeq.current += 1;
-      setTurns((list) => [
-        ...list,
-        {
-          id: turnSeq.current,
-          role: "assistant",
-          text: answer.text,
-          level: answer.triage.level,
-          provider: answer.provider,
-          sources: answer.sources,
-          question,
-        },
-      ]);
+      const corrections = answer.understanding?.corrections?.length
+        ? answer.understanding.corrections
+        : undefined;
+      setTurns((list) => {
+        // Attach speech-recognition fixes to the question they changed, so the
+        // transcript can show both what was heard and how it was read.
+        const updated = corrections
+          ? list.map((turn) =>
+              turn.role === "user" && turn.text === question ? { ...turn, corrections } : turn,
+            )
+          : list;
+        return [
+          ...updated,
+          {
+            id: turnSeq.current,
+            role: "assistant" as const,
+            text: answer.text,
+            level: answer.triage.level,
+            provider: answer.provider,
+            sources: answer.sources,
+            question,
+            lang: answer.textLanguage ?? "en",
+            understood: answer.understanding?.summary || undefined,
+            corrections,
+          },
+        ];
+      });
+      // Remember the question that was actually asked, so the next turn does
+      // not repeat it. A new person clears this server-side.
+      if (answer.followUp?.id && !askedRef.current.includes(answer.followUp.id)) {
+        askedRef.current.push(answer.followUp.id);
+      }
       emergencySession.signal(answer.triage.level);
       dispatch({ type: "answer", requestId, level: answer.triage.level });
       if (answer.triage.level >= 2) setSpeechOn(true);
@@ -194,19 +243,33 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
 
   const offlineAnswer = useCallback(
     (question: string): AssistantAnswer => {
-      const triage = classifyEmergency(question);
+      const replyLanguage = replyLanguageFor({
+        text: question,
+        auto: autoLanguage,
+        fallback: locale === "hi" ? "hi" : "en",
+      });
+      // The same conversation folding the server does, so a follow-up answered
+      // without a connection still keeps the earlier symptoms.
+      const consultation = buildConsultation(
+        turnsRef.current
+          .slice(-12)
+          .map((turn) => ({ role: turn.role, text: turn.text })),
+        question,
+        { asked: askedRef.current, replyLanguage },
+      );
       const local = answerFromLibrary(question, EMPTY_HISTORY, {
         formatTime: (value) => formatDateTime(value),
-        language: locale,
-        languageName: locale,
-        triage,
+        language: replyLanguage,
+        languageName: replyLanguage === "hi" ? "Hindi" : locale,
+        triage: consultation.triage,
+        consultation,
       });
       return {
         ...local,
         limitation: [local.limitation, t("chat.offlineAnswer")].filter(Boolean).join(" "),
       };
     },
-    [formatDateTime, locale, t],
+    [autoLanguage, formatDateTime, locale, t],
   );
 
   const send = useCallback(
@@ -229,24 +292,39 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
       activeRequest.current = requestId;
       dispatch({ type: "request", requestId });
 
+      // Follow the person's own script so the next voice turn is not forced
+      // into the wrong recogniser.
+      const spoken = detectInputLanguage(question);
+      micLang.current = autoLanguage
+        ? spoken === "hi"
+          ? "hi-IN"
+          : "en-IN"
+        : tag;
+
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         acceptAnswer(requestId, offlineAnswer(question), question);
         setNotice(t("chat.offlineAnswer"));
         return;
       }
 
-      const history = turns.slice(-6).map((turn) => ({
-        role: turn.role,
-        text: turn.role === "user" ? turn.text : (turn.question ?? turn.text),
-      }));
+      // The visible conversation, including the assistant's own answers. The
+      // current question is not in the ref yet, so it is sent once, as the
+      // question, never twice.
+      const history = turnsRef.current
+        .slice(-12)
+        .map((turn) => ({ role: turn.role, text: turn.text }));
       try {
         const reply: AssistantReply = await ask({
           data: {
             question,
             locale,
-            answerLocale: locale,
+            // With auto mode the server reads the person's own words; an
+            // explicit choice still wins.
+            answerLocale: autoLanguage ? undefined : locale,
+            autoLanguage,
             useLibrary: true,
             history,
+            asked: askedRef.current,
             device: undefined,
           },
         });
@@ -261,7 +339,7 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
         setNotice(t("chat.offlineAnswer"));
       }
     },
-    [acceptAnswer, ask, busy, locale, offlineAnswer, speech, t, turns],
+    [acceptAnswer, ask, autoLanguage, busy, locale, offlineAnswer, speech, t, tag],
   );
 
   const startListening = useCallback(() => {
@@ -285,9 +363,9 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
         setDraft(text);
         void send(text);
       },
-      { lang: tag },
+      { lang: micLang.current },
     );
-  }, [busy, dispatch, send, speech, tag]);
+  }, [busy, dispatch, send, speech]);
 
   const onMic = () => {
     if (speech.transcribing) return;
@@ -327,6 +405,15 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
     if (!lastUser) return;
     setDraft(lastUser.text);
     setTextOpen(true);
+    window.setTimeout(() => inputRef.current?.focus(), 40);
+  };
+
+  // A one-line statement of what was understood is only useful if it can be
+  // corrected before anyone acts on it.
+  const correctUnderstood = () => {
+    setShowLog(false);
+    setTextOpen(true);
+    setDraft(`${t("av.correctionStart")} `);
     window.setTimeout(() => inputRef.current?.focus(), 40);
   };
 
@@ -372,10 +459,19 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
 
   // Situation-specific verified numbers come from the deterministic directory
   // mapping, never from model text. 112 is already the fixed first control.
+  // The recent user turns are joined so a follow-up like "he is also sweating"
+  // keeps the chest pressure from two turns earlier.
   const helplines = (() => {
-    if (!lastAssistant?.question) return [];
-    const triage = classifyEmergency(lastAssistant.question);
-    return recommendedHelplines(triage, lastAssistant.question)
+    if (!lastAssistant) return [];
+    const recent = turns
+      .filter((turn) => turn.role === "user")
+      .slice(-4)
+      .map((turn) => turn.text)
+      .join(" ")
+      .trim();
+    if (!recent) return [];
+    const triage = classifyEmergency(recent);
+    return recommendedHelplines(triage, recent)
       .filter((entry) => entry.id !== "erss-112")
       .slice(0, 2);
   })();
@@ -415,10 +511,19 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
         <label className="av-lang">
           <span className="sr-only">{t("chat.languageOverride")}</span>
           <select
-            value={locale}
-            onChange={(event) => setLanguage(event.target.value as typeof locale)}
+            value={autoLanguage ? "auto" : locale}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "auto") {
+                setAutoLanguage(true);
+                return;
+              }
+              setAutoLanguage(false);
+              setLanguage(value as typeof locale);
+            }}
             className="av-lang-select"
           >
+            <option value="auto">{t("av.autoLanguage")}</option>
             {locales.map((entry) => (
               <option key={entry.code} value={entry.code}>
                 {entry.nativeName}
@@ -485,6 +590,15 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
               <p className="av-last-question">“{answerExcerpt(lastAssistant.question, 120)}”</p>
             )}
             <p className="av-last-text">{answerExcerpt(lastAssistant.text, 320)}</p>
+            {lastAssistant.understood && (
+              <p className="av-understood" lang="en-IN">
+                <span className="av-understood-label">{t("av.understood")}</span>{" "}
+                <span>{lastAssistant.understood}</span>{" "}
+                <button type="button" className="av-text-toggle" onClick={correctUnderstood}>
+                  {t("av.correct")}
+                </button>
+              </p>
+            )}
             <div className="av-last-actions">
               <button type="button" className="av-link-button" onClick={() => setShowLog(true)}>
                 {t("av.openTranscript")}
@@ -500,7 +614,7 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
                       return;
                     }
                     speech.speak(lastAssistant.text, () => dispatch({ type: "speak-end" }), {
-                      lang: lastAssistant.text.match(/[\u0900-\u097F]/) ? tag : "en-IN",
+                      lang: lastAssistant.lang === "hi" ? "hi-IN" : "en-IN",
                       onStart: () => dispatch({ type: "speak-start" }),
                     });
                   }}
@@ -708,9 +822,19 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
                       ? ` · ${t(TRIAGE_KEYS[turn.level])}`
                       : ""}
                   </span>
-                  <p className="av-turn-text" lang={turn.role === "user" ? undefined : "en-IN"}>
+                  <p className="av-turn-text" lang={turn.role === "user" ? undefined : turn.lang === "hi" ? "hi-IN" : "en-IN"}>
                     {turn.text}
                   </p>
+                  {turn.role === "user" && turn.corrections?.length ? (
+                    <p className="av-heard" lang="en-IN">
+                      {t("av.heardAs")} {turn.corrections.map((entry) => entry.to).join(", ")}
+                    </p>
+                  ) : null}
+                  {turn.role === "assistant" && turn.understood ? (
+                    <p className="av-heard" lang="en-IN">
+                      {t("av.understood")}: {turn.understood}
+                    </p>
+                  ) : null}
                   {turn.role === "assistant" && turn.sources?.length ? (
                     <p className="av-sources" lang="en-IN">
                       {turn.sources.slice(0, 3).map((source) => (

@@ -17,6 +17,8 @@ reducer, and the voice paths are the existing `useSpeech` hook.
 | `src/components/assistant/AssistantVoiceScreen.tsx`     | Whole screen: state wiring, conversation, controls, sheets            |
 | `src/components/assistant/AssistantOrb.tsx`             | The orb (memoised; static layers + a state attribute)                |
 | `src/lib/assistantUiState.ts`                           | Pure UI state machine: idempotent transitions, stale-answer rejection |
+| `src/lib/understanding.ts`                              | Per-turn understanding: language, people, symptoms, onset, intent, follow-up |
+| `src/lib/consultation.ts`                               | Folds the visible conversation into one consultable state            |
 | `src/lib/assistantVoiceCopy.ts`                         | Error → message mapping and safe answer excerpts                     |
 | `src/styles/assistant-voice.css`                        | Scoped `.av-*` styling, states and reduced motion                    |
 | `src/hooks/useSpeech.ts`                                | Live recognition, recorded fallback, real level/beat, speech output  |
@@ -71,15 +73,39 @@ switched off but the orb stays drawn (verified: computed `animation-name: none`)
   and up to three source links. The separate line under the orb is used only
   before an answer exists (welcome, listening, processing, error), so the same
   text is not printed twice and the card keeps its room on a laptop screen.
-- Follow-ups keep context: the last six turns are sent with the request, exactly
-  as the previous panel did.
+- Follow-ups keep context: the visible conversation (up to 12 turns, including
+  the assistant's own answers) is sent with each request, and the server folds it
+  into one consultation state. "he is also sweating" keeps the chest pressure
+  from two turns earlier; a new named person starts a new state.
 - The language selector in the header changes the interface and recognition
-  language together (English, Hindi, plus any locale pack in the app).
+  language together (English, Hindi, plus any locale pack in the app). The
+  default is **Auto — match my language**: the reply follows the person's own
+  words (Devanagari → Hindi, Romanised Hindi/Hinglish → natural Hindi/English),
+  and an explicit choice always wins. The microphone listens in `hi-IN` for
+  Devanagari and `en-IN` for Hinglish/mixed.
+- The last answer card carries a short **"What I understood"** line — for
+  example *your father · dizziness, chest pressure · started within hours*. It
+  is not a form and never presented as a diagnosis; **"That's not right"** opens
+  the composer with a correction prefix so a misunderstanding can be retracted
+  before anyone acts on it. A speech-recognition fix is shown separately in the
+  transcript ("Recognised as: heart attack") and never replaces the person's own
+  words.
+- The stored first-aid library is English. With no model configured, a Hindi
+  speaker gets the English guide and a stated language-fallback note; nothing is
+  machine-translated and no Hindi guidance is claimed.
 
 ## Speech output
 
 - Answers are spoken when the speaker control is on. Emergency answers turn it on
   so the instructions are heard even if the person had muted earlier.
+- Long answers are split into sentence-sized utterances (≈180 characters). Some
+  mobile browsers stop a single long utterance early; queuing chunks keeps the
+  whole answer audible and makes stop responsive between chunks.
+- Starting a new answer increments a speech sequence, so a queued chunk from the
+  previous answer can never speak over the new one. `cancel()` followed
+  immediately by `speak()` is dropped by mobile Chrome, so the next utterance is
+  deferred by a short timer; that is what makes a replacement answer reliably
+  audible.
 - Play/pause, stop, and "Read aloud" on the last answer are real controls, not
   decoration. Starting to listen interrupts playback (barge-in).
 - Pause/resume only act while the browser reports speech is actually playing.
@@ -130,9 +156,10 @@ clears the search parameter. An unknown id is dropped, exactly as before.
 - The mobile app padding (`main { padding-bottom: 160px }` for the bottom bar) is
   reset on this screen only, because the screen owns its own footer.
 
-## Verification record (2026-12-06)
+## Verification record (2026-12-09)
 
-Scripted Chrome against the dev server (`scripts/check-assistant-voice.mjs`):
+Scripted Chrome against the dev server (`scripts/check-assistant-voice.mjs`),
+re-run after the conversation-understanding pass:
 
 - idle at 1265 and 390 px: orb `idle`, title "Emergency Assistant", no site
   header, `tel:112`, Start SOS and Saath buttons present, zero overflow, no
@@ -141,9 +168,6 @@ Scripted Chrome against the dev server (`scripts/check-assistant-voice.mjs`):
   "server transcription is not configured" plus the typed fallback (and no retry
   button, because a retry cannot make an unconfigured provider exist), and no
   transcript is invented;
-- with the real live-recognition path and a denied microphone permission:
-  "Microphone access was denied. You can still type your question." with retry
-  and the typed fallback, no console errors, orb `error`;
 - typed "my father is not breathing and he is unconscious": state and orb become
   `emergency`, "I'm safe" appears, Call 112 and Start SOS stay visible, and the
   answer names the warning signs;
@@ -160,7 +184,15 @@ Scripted Chrome against the dev server (`scripts/check-assistant-voice.mjs`):
   112 is a `tel:` link (no call can be placed from a headless browser);
 - reduced motion: computed `animation-name: none`, orb still drawn.
 
-`npx tsc --noEmit` clean, `npx vitest run` **29 files / 284 tests pass**,
+A second scripted pass (2026-12-09) drove a typed conversation end to end:
+follow-up context (`he also has pressure in the chest and is sweating` raised the
+same father to level 3 while keeping the earlier dizziness), a correction
+(`sorry, not chest pressure, he has stomach pain` retracted it in the understood
+line), and a Devanagari message (understood as mother + breathing difficulty at
+level 2, English library text with the language note). Every state change came
+from a real browser event, and no console errors occurred.
+
+`npx tsc --noEmit` clean, `npx vitest run` **31 files / 333 tests pass**,
 `npm run build` succeeds.
 
 ## Not verified here
