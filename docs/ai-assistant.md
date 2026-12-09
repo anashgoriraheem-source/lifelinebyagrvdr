@@ -133,8 +133,10 @@ What it handles, all unit-tested:
   "bleeding").
 - **Negation and hedging.** Negation is span-based to the clause end, so "no
   fever but chest pain" keeps the chest pain and "chest pain nahi hai" cancels
-  it. A hedge ("maybe", "shayad", "lag raha hai") keeps the symptom
-  `uncertain`; it is never upgraded.
+  it. A symptomatic phrase that contains its own negation ("not breathing",
+  "not responding", "cannot breathe", "no pulse") is not cancelled by it. A
+  hedge ("maybe", "shayad", "lag raha hai") keeps the symptom `uncertain`; it is
+  never upgraded.
 - **Timeline and severity.** Onset ("abhi", "kal se", "subah se", "3 din",
   "kuch minute") and mild/moderate/severe wording, kept as stated.
 - **Corrections.** "sorry, not chest pain, he has stomach pain" retracts the
@@ -315,15 +317,15 @@ truthfulness of status lines and session persistence.
 - the filter accepts ordinary first-aid text and rejects doses, diagnosis,
   impersonation and placeholders.
 
-`src/lib/understanding.test.ts` (new, 38 tests) covers five realistic
+`src/lib/understanding.test.ts` (new, 45 tests) covers five realistic
 conversations (Hinglish chest pressure, hesitant cannot-stand, rushed burn,
 indirect "not talking properly", mixed-language fever then breathing trouble),
 the 18 required input categories, uncertainty/negation/correction rules and two
 measured metrics over a labelled corpus:
 
-- **emergency recall** — 20 of 20 life-threatening descriptions reach level 3
+- **emergency recall** — 21 of 21 life-threatening descriptions reach level 3
   (100%);
-- **false-reassurance rate** — 0 of 20 emergency library answers contain a
+- **false-reassurance rate** — 0 of 21 emergency library answers contain a
   reassurance phrase, and the same reassurance filter rejects a reassuring model
   answer at level 2/3. The filter is checked against the app's own emergency
   guidance so it cannot reject safe text ("if you have gloves" is not a
@@ -396,8 +398,23 @@ no AI or STT provider configured, typed turns only:
   and 390 px: idle/voice-fallback/emergency/reload/"I'm safe", transcript with the
   no-model notice, `?guide=cpr`, Hindi interface, offline answer and reduced
   motion, with zero horizontal overflow and no console errors.
+- Each of the six required direct statements, typed into a fresh browser context
+  at 390 px so no sticky emergency carried over, with no console errors and no
+  horizontal overflow:
 
-`npx tsc --noEmit` clean, `npx vitest run` **31 files / 333 tests pass**,
+  | Statement | Understood line | Screen |
+  | --- | --- | --- |
+  | `Mere papa ko saans lene mein dikkat ho rahi hai.` | your father · breathing difficulty | possible emergency |
+  | `Actually I have been feeling dizzy since morning.` | you · dizziness · started within hours | not an emergency; library answer |
+  | `Jaldi batao, mere dost ka haath jal gaya.` | your friend · a burn | possible emergency |
+  | `Mummy ko fever tha, but abhi suddenly breathing problem ho rahi hai.` | your mother · breathing difficulty, fever · started suddenly | possible emergency |
+  | `He is not responding properly.` | unconscious or unresponsive | possible emergency, "Call your local emergency number now" |
+  | `Mujhe samajh nahi aa raha kya karun.` | you | not an emergency; asks what happened |
+
+  The fifth row is the regression that this pass fixed: before the negation fix it
+  scored level 0 and would have answered a non-emergency.
+
+`npx tsc --noEmit` clean, `npx vitest run` **31 files / 340 tests pass**,
 `npm run build` succeeds.
 
 ## Not verified

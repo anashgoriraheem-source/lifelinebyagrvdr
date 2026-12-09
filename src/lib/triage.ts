@@ -101,6 +101,7 @@ const L3: Rule[] = [
       /\bunresponsive\b/,
       /\bwon'?t wake\b/,
       /\bdoes not respond\b/,
+      /\b(isn'?t|is not|not) responding\b/,
       /\bpassed out and\b/,
       /\bcollapsed\b/,
       /\bbehosh\b/,

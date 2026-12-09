@@ -192,7 +192,7 @@ line), and a Devanagari message (understood as mother + breathing difficulty at
 level 2, English library text with the language note). Every state change came
 from a real browser event, and no console errors occurred.
 
-`npx tsc --noEmit` clean, `npx vitest run` **31 files / 333 tests pass**,
+`npx tsc --noEmit` clean, `npx vitest run` **31 files / 340 tests pass**,
 `npm run build` succeeds.
 
 ## Not verified here

@@ -695,8 +695,8 @@ and the publishable/service keys; all of them are supplied by compose.
 - `src/hooks/useSpeech.ts` chunks long answers and invalidates older chunks with a
   speech sequence; `cancel()` then `speak()` in the same tick is dropped on
   mobile Chrome, so the next chunk is deferred. Keep both behaviours.
-- `src/lib/understanding.test.ts` (38) and `src/lib/consultation.test.ts` (11)
+- `src/lib/understanding.test.ts` (45) and `src/lib/consultation.test.ts` (11)
   pin the 18 input categories, negation/hedging/correction, the no-repeat rule and
-  the measured metrics (emergency recall 20/20, false-reassurance 0/20). Run them
+  the measured metrics (emergency recall 21/21, false-reassurance 0/21). Run them
   after changing a phrase table, the prompt or the safety filter. No live model,
   microphone or device voice exists here; do not report those as verified.

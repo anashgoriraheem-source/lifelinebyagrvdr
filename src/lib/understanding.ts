@@ -920,6 +920,17 @@ function isNegated(
   return /\b(nahi|nahin|not|no|never)\b|नहीं/.test(after);
 }
 
+/**
+ * A symptom phrase can contain the negation itself: "not breathing",
+ * "not responding", "cannot breathe", "no pulse". The word "not" there is the
+ * finding, not a cancellation of it, so it must not be read as negated.
+ */
+function phraseCarriesNegation(phrase: string) {
+  return /\b(not|no|never|cannot|can'?t|unable|without|nahi|nahin|bina|mat)\b|नहीं|बिना|मत/.test(
+    phrase,
+  );
+}
+
 const HEDGES =
   /\b(maybe|probably|possibly|perhaps|i think|i guess|not sure|don'?t know|do not know|shayad|pata nahi|kya pata|lag raha|lagta hai|ho sakta hai|mujhe samajh nahi)\b|लग रहा|लगता है|शायद|पता नहीं/;
 
@@ -969,7 +980,9 @@ export function extractSymptoms(text: string): SymptomFinding[] {
       category: rule.category,
       phrase: best.phrase.trim(),
       certainty: isHedged(text, best.index) ? "uncertain" : "reported",
-      negated: isNegated(text, best.index, best.index + best.phrase.length, spans),
+      negated:
+        !phraseCarriesNegation(best.phrase) &&
+        isNegated(text, best.index, best.index + best.phrase.length, spans),
       urgent: rule.urgent,
     });
   }

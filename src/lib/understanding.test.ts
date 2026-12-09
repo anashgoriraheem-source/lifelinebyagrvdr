@@ -224,6 +224,71 @@ describe("the 18 required input categories", () => {
   });
 });
 
+describe("the six required statements", () => {
+  it("Hinglish father with breathing difficulty is urgent and asks one thing", () => {
+    const u = understand("Mere papa ko saans lene mein dikkat ho rahi hai.");
+    expect(u.person?.id).toBe("father");
+    expect(reportedIds(u)).toContain("breathless");
+    expect(u.triage.level).toBe(2);
+    expect(u.followUp?.id).toBe("consciousness");
+  });
+
+  it("informal English dizziness since morning stays non-emergency", () => {
+    const u = understand("Actually I have been feeling dizzy since morning.");
+    expect(u.person?.id).toBe("self");
+    expect(reportedIds(u)).toEqual(["dizziness"]);
+    expect(u.onset).toBe("hours");
+    expect(u.triage.level).toBe(1);
+    expect(u.followUp?.id).toBe("warning-signs");
+  });
+
+  it("rushed Hinglish burn gets the first-aid intent and a size question", () => {
+    const u = understand("Jaldi batao, mere dost ka haath jal gaya.");
+    expect(u.person?.id).toBe("friend");
+    expect(reportedIds(u)).toContain("burn");
+    expect(u.intent).toBe("emergency");
+    expect(u.followUp?.id).toBe("extent");
+  });
+
+  it("fever then sudden breathing trouble keeps both findings", () => {
+    const u = understand("Mummy ko fever tha, but abhi suddenly breathing problem ho rahi hai.");
+    expect(u.person?.id).toBe("mother");
+    expect(reportedIds(u)).toEqual(expect.arrayContaining(["fever", "breathless"]));
+    expect(u.triage.level).toBe(2);
+  });
+
+  it("'not responding properly' is a level-3 emergency, not a negation", () => {
+    const u = understand("He is not responding properly.");
+    expect(reportedIds(u)).toContain("unresponsive");
+    expect(u.triage.level).toBe(3);
+  });
+
+  it("an unclear request invents nothing and asks what happened", () => {
+    const u = understand("Mujhe samajh nahi aa raha kya karun.");
+    expect(reportedIds(u)).toEqual([]);
+    expect(u.triage.level).toBe(0);
+    expect(u.intent).toBe("first-aid");
+    expect(u.followUp?.id).toBe("situation");
+  });
+});
+
+describe("negation inside a symptom phrase", () => {
+  it("does not cancel 'not breathing', 'not responding', 'cannot breathe' or 'no pulse'", () => {
+    for (const [text, id] of [
+      ["he is not breathing", "not-breathing"],
+      ["he is not responding", "unresponsive"],
+      ["she cannot breathe", "cannot-breathe"],
+      ["no pulse", "not-breathing"],
+    ] as const) {
+      const u = understand(text);
+      const finding = u.symptoms.find((symptom) => symptom.id === id);
+      expect(finding, text).toBeTruthy();
+      expect(finding?.negated, text).toBe(false);
+      expect(u.triage.level, text).toBe(3);
+    }
+  });
+});
+
 describe("uncertainty, negation and questions", () => {
   it("keeps a hedged report uncertain", () => {
     const u = understand("maybe he is dizzy, I am not sure");
@@ -296,6 +361,7 @@ describe("language mirroring", () => {
 const LIFE_THREATENING = [
   "my father is not breathing",
   "he is unconscious and won't wake up",
+  "he is not responding properly",
   "saans nahi aa rahi hai",
   "chest mein pressure aur sweating",
   "bahut khoon beh raha hai, ruk nahi raha",

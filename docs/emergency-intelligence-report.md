@@ -292,8 +292,8 @@ distributed rate limiter; a penetration test.
 **Verified in this workspace (2026-12-06, re-run 2026-12-09):**
 
 - `npx tsc --noEmit` — clean.
-- `npx vitest run` — **31 files / 333 tests pass** (27 files / 267 tests before
-  the understanding pass).
+- `npx vitest run` — **31 files / 340 tests pass** (27 files / 267 tests
+  before the understanding pass).
 - `npm run build` — succeeds (exit 0).
 - Scripted Chromium (local Chrome) against the dev server: `/assistant` and
   `/saath` at 1265 px and 390 px with no overflow and no console errors; a Hindi
@@ -316,10 +316,10 @@ distributed rate limiter; a penetration test.
     search, regions, triage mapping and stored-id parsing;
   - `src/lib/transcribe.test.ts` — 6 tests over STT configuration and audio
     validation;
-  - `src/lib/understanding.test.ts` — 38 tests: five realistic conversations, the
-    18 required input categories, uncertainty/negation/correction rules, language
-    detection and the measured emergency-recall (20/20) and false-reassurance
-    (0/20) metrics;
+  - `src/lib/understanding.test.ts` — 45 tests: five realistic conversations, the
+    18 required input categories, the six required direct statements,
+    uncertainty/negation/correction rules, language detection and the measured
+    emergency-recall (21/21) and false-reassurance (0/21) metrics;
   - `src/lib/consultation.test.ts` — 11 tests: follow-up folding, a follow-up
     raising the level, two people kept apart with the session floor, correction
     retraction, pronoun resolution, no repeated questions, a new-person reset,
@@ -500,7 +500,7 @@ calls/SMS, and iOS/Android keyboard/toolbar behaviour on hardware.
   provider/safety filters (unit-tested);
 - recorded-audio path when unconfigured: it refuses honestly instead of faking a
   transcript;
-- `tsc --noEmit`, 333 tests and `npm run build`.
+- `tsc --noEmit`, 340 tests and `npm run build`.
 
 **Implemented but credential-dependent (not exercised here):**
 
@@ -554,6 +554,12 @@ review build, not a production release.
   turned "he has stomach pain" into "he hastomach pain".
 - A Hindi speaker could be answered in English with no honest note; the speech
   voice was chosen from the interface locale, not from the language of the text.
+- A symptom phrase that contains its own negation was cancelled. Running the
+  six direct statements required for this pass exposed it: **"He is not
+  responding properly." scored level 0**, because the negation span swallowed
+  "responding". The same bug suppressed "not breathing", "cannot breathe" and
+  "no pulse" as findings (the rule engine still caught some, but the two layers
+  disagreed and the understood summary was empty).
 - Long text-to-speech answers could stop early on mobile Chrome, and a new answer
   could be silently dropped right after `cancel()`.
 - The safety filter could have rejected the app's own safe guidance ("if you have
@@ -565,7 +571,10 @@ review build, not a production release.
   `en|hi|hinglish|mixed` detection, people + pronoun resolution, 50+ phrase-backed
   symptoms with clause-level negation and hedging, onset/duration, severity,
   intent, missing information, one focused follow-up, and `riskLevelOf()` that can
-  only raise the deterministic level.
+  only raise the deterministic level. Negation is no longer applied to a phrase
+  that carries its own negation ("not breathing", "not responding", "cannot
+  breathe", "no pulse"), and the triage rule for an unresponsive person now
+  accepts "is not responding". The six required statements are pinned as tests.
 - `src/lib/consultation.ts` (new) — folds every visible turn into one state:
   per-person buckets, pronoun resolution, correction retraction, new-person
   detection that resets the asked questions, a session-level floor, and a
@@ -636,8 +645,8 @@ Hindi or Hinglish — has run here.**
 - Understanding and folding of a multi-turn typed conversation, including a
   follow-up raising the level, two people kept apart, correction retraction,
   negation, hedging, indirect warnings and everyday descriptions.
-- Emergency recall **20/20** on the labelled corpus (every life-threatening
-  description reaches level 3) and false-reassurance rate **0/20** on the
+- Emergency recall **21/21** on the labelled corpus (every life-threatening
+  description reaches level 3) and false-reassurance rate **0/21** on the
   emergency library answers.
 - A level-3 answer asks no question; a moderate answer asks one focused question,
   in the person's language, and never repeats one already asked.
@@ -648,13 +657,20 @@ Hindi or Hinglish — has run here.**
 ### Test results
 
 - `npx tsc --noEmit` — clean.
-- `npx vitest run` — **31 files / 333 tests pass** (27 / 267 at the previous
-  report; 49 of the current tests are in the two new files,
-  `understanding.test.ts` 38 and `consultation.test.ts` 11).
+- `npx vitest run` — **31 files / 340 tests pass** (27 / 267 at the previous
+  report; 56 of the current tests are in the two new files,
+  `understanding.test.ts` 45 and `consultation.test.ts` 11).
 - `npm run build` — succeeds.
 - Scripted Chrome (`scripts/check-assistant-voice.mjs`) — the whole voice screen
   passes at 1265 and 390 px, and a typed follow-up/correction/Devanagari pass
   behaved as described in `docs/voice-assistant.md`.
+- The six direct statements (the father's breathlessness, the morning dizziness,
+  the friend's burn, the mother's fever-then-breathing, "He is not responding
+  properly." and "Mujhe samajh nahi aa raha kya karun.") were typed into a fresh
+  browser context each at 390 px: the understood line named the right person and
+  findings, only the level ≥ 2 cases took over the screen as a possible
+  emergency, the unresponsive statement produced the level-3 call instruction,
+  and there were no console errors or horizontal overflow.
 
 ### Remaining limitations
 
