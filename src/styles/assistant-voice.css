@@ -654,6 +654,175 @@
   text-underline-offset: 2px;
 }
 
+/* ---------- verified Saath contacts -------- */
+
+.av-contacts {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.55rem 0 0.15rem;
+}
+
+.av-contact {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(125, 232, 255, 0.22);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(10, 30, 45, 0.82), rgba(4, 14, 24, 0.9));
+  color: var(--av-text, #eaf6fb);
+}
+
+.av-contact[data-verified="false"] {
+  border-color: rgba(255, 196, 92, 0.4);
+}
+
+.av-contact-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.6rem;
+}
+
+.av-contact-name {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* The number is the reason the card exists, so it is the largest element and
+   is never truncated. `dir="ltr"` keeps the digits readable beside Hindi. */
+.av-contact-number {
+  margin: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--av-cyan, #7de8ff);
+}
+
+.av-contact-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--av-muted, rgba(234, 246, 251, 0.72));
+}
+
+.av-contact-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 0.3rem 0.7rem;
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.av-contact-meta dt {
+  margin: 0;
+  color: var(--av-muted, rgba(234, 246, 251, 0.62));
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.6rem;
+}
+
+.av-contact-meta dd {
+  margin: 0;
+  color: var(--av-text, #eaf6fb);
+}
+
+.av-contact-scope {
+  display: inline-block;
+  margin-inline-start: 0.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 232, 255, 0.28);
+  font-size: 0.6rem;
+  letter-spacing: 0.03em;
+  color: var(--av-cyan, #7de8ff);
+}
+
+.av-contact-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--av-cyan, #7de8ff);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.av-contact-verified {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--av-cyan, #7de8ff);
+}
+
+.av-contact-verified[data-verified="false"] {
+  color: #ffc45c;
+}
+
+.av-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.av-contact-call,
+.av-contact-copy,
+.av-contact-saath {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 40px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.av-contact-call {
+  background: var(--av-cyan, #7de8ff);
+  border: 1px solid var(--av-cyan, #7de8ff);
+  color: #041018;
+}
+
+.av-contact-copy,
+.av-contact-saath {
+  background: transparent;
+  border: 1px solid rgba(125, 232, 255, 0.38);
+  color: var(--av-text, #eaf6fb);
+}
+
+.av-contact-copy:hover,
+.av-contact-saath:hover,
+.av-contact-source:hover {
+  border-color: var(--av-cyan, #7de8ff);
+}
+
+.av-contact-call:focus-visible,
+.av-contact-copy:focus-visible,
+.av-contact-saath:focus-visible,
+.av-contact-source:focus-visible {
+  outline: 2px solid var(--av-cyan, #7de8ff);
+  outline-offset: 2px;
+}
+
+.av-contact-note {
+  margin: 0;
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: var(--av-muted, rgba(234, 246, 251, 0.62));
+}
+
 /* ---------- controls -------- */
 
 .av-controls {

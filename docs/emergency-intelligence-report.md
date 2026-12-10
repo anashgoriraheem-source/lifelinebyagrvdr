@@ -713,3 +713,120 @@ No value belongs in a `VITE_*` variable, in this repository or in the browser.
    recognised language matches the spoken script, and that a spoken emergency
    answer is audible and interruptible.
 
+
+## 21. Saath contacts inside the assistant (2026-12-10)
+
+### What this adds
+
+The assistant can now answer "I need an ambulance", "mahila helpline ka number"
+or "theft on the train" with a **record read from Saath**, not with prose that
+mentions a number. `src/lib/saathContacts.ts` is a bridge, not a second
+directory: it imports `EMERGENCY_DIRECTORY` and `DIRECTORY_CATEGORIES` from
+`src/data/emergencyDirectory.ts`, and it contains no phone number of its own.
+Editing a Saath entry changes the assistant immediately; the unit test
+`reflects an edited directory without a code change` pins that.
+
+### How a turn becomes a contact
+
+1. `detectSaathIntent(text)` normalises the words and matches them against
+   service rules (ambulance, patient transport, police, fire, accident, highway,
+   poison, women, child, disaster, mental crisis/support, gas, cyber, railway,
+   health information). Hindi and Hinglish wording is in the same table. When
+   several rules match, 112 leads and the rest are unioned in rule order; the
+   first rule names the sentence.
+2. `detectState(text)` reads only whole state names (Latin or Devanagari), so
+   "goalkeeper" is not Goa.
+3. `resolveSaathContacts()` looks the ids up in the real directory, skips a
+   state-scoped row when the state does not match, dedupes by id **and** by
+   dialled digits, sorts 112 first, then a state-matched row, then verified
+   rows, then an unverified row, and caps the offer (2 by default, 3 maximum).
+4. With no intent but a triage level of 2 or 3, it offers 112 and 108 from the
+   same directory. With no match it returns no contact at all rather than a
+   nearby-looking guess.
+
+`answerFromLibrary()` adds the resolution to every library answer. The
+server function (`src/lib/assistant.functions.ts`) attaches the same records to
+model answers and to the rate-limited answer, so a call control never depends
+on the model. `AssistantAnswer` gained `contacts`, `contactIntent` and
+`contactQuestion`.
+
+### Never an invented number
+
+- `unacceptableModelAnswer()` now rejects any digit run that is not a published
+  Saath number (`inventsPhoneNumber`, with the directory's digits as the allow
+  list). A 6+ digit run is rejected unless it matches; a 3-5 digit run is
+  rejected when it appears near call/dial/number wording. Years such as 2026 and
+  clinical counts are not treated as numbers. A rejected answer falls back to the
+  library answer, which carries the real record.
+- The prompt tells the model that the supplied records are the only numbers it
+  may mention and that it must copy the digits exactly.
+- A `tel:` link is built from `entry.dial` (`dialHref`), never from text.
+
+### The contact card
+
+`src/components/assistant/ContactCard.tsx` renders, per record: the service name,
+the number as published, the description, coverage, hours, source name and link,
+the check date, the scope (a state chip only when the record is state-scoped),
+the category and a Verified / Not independently verified label. Actions are
+`Call now` (the record's `tel:` link), `Copy number` (digits only, with a
+"Number copied" status) and `Open Saath` (`/saath`). The note under the buttons
+says the call control opens the phone app and that Lifeline cannot confirm a
+call connected; for an owner-supplied row it says the number is not independently
+verified and should be confirmed. Copy is English + Hindi inline, like the
+location card, so the i18n catalogue denominator is unchanged. The orb, the
+emergency strip and the layout are untouched; the card lives inside the existing
+answer panel and changes the transcript not at all.
+
+### Saying the number
+
+`numbersForSpeech(text)` replaces a published number with `speakableNumber()`,
+which reads it digit by digit in its published groups ("1800-116-117" becomes
+"1 8 0 0, 1 1 6, 1 1 7"). Only published numbers are transformed; the rest of the
+sentence, and the visible text, are unchanged. A number recognised from uncertain
+speech is never silently rewritten: the "Edit what was heard" path and the
+correction affordance are unchanged.
+
+### The 24 required scenarios
+
+`src/lib/saathContacts.test.ts` (38 tests) covers ambulance (English and Hindi),
+Hinglish police, fire, road accident, poisoning, gas leak, cyber fraud and theft,
+the Hindi women's helpline, a missing child, flood, suicide risk, mental-health
+counselling, railway, highway, a blood-bank request with no verified record,
+"give me a number" (one short clarifying question), an emergency with no
+question, Haryana-scoped 1091 included, 1091 excluded outside Haryana, a missing
+108 record (no invented number), duplicate ids/dials, an owner-supplied record
+never first and never labelled verified, an empty directory (says so, keeps 112),
+`tel:` shape, directory edits reflected, invented/shortened/recombined numbers
+rejected, digit speech, date formatting, false-routing guards (heart/asthma
+attack is not police, a bleeding woman is not a women's helpline, a child with
+fever is not child protection, an oxygen cylinder is not an LPG leak) and 112
+first for every time-critical intent.
+
+### Verified in the browser (2026-12-10)
+
+`scripts/check-saath-contacts.mjs` drives the dev server at 1265 px and 390 px
+with the real directory: ambulance (112, 108), Hindi ambulance, fire (112, 101),
+poison (112, 1800-116-117), women's helpline in Haryana (112, 1091 with the
+"State only: Haryana" chip), theft on the train (112, 139, the last card amber
+and labelled "Not independently verified"), "give me a number" (112 only, with
+the clarification sentence), and "which hospital is near me" (no card, 112 and
+the Saath link still pinned). `tel:112`, `tel:108`, `tel:139`, the official
+source link, the check date and the coverage/hours rows were read from the DOM;
+Copy number read "139" back from the clipboard with the "Number copied" status;
+the captured speech read "1 1 2", "1 0 8" and "1 3 9" digit by digit; every page
+had zero horizontal overflow and no console errors. `scripts/check-assistant-voice.mjs`
+still passes unchanged (emergency state, SOS, no error, no overflow).
+`npx tsc --noEmit`, `npm run build` and the full suite (379 tests) pass; the
+rate limiter's 20 requests/minute is why the check uses eight prompts per width.
+
+### Remaining limitations
+
+- The intent tables are curated common wording, not every dialect, spelling or
+  regional service name. Unmatched wording falls back to the deterministic
+  triage contacts (112/108) and the library, never to a guessed number.
+- Saath has no district-level hospital, blood-bank or ambulance-operator records,
+  so those requests get an honest "not published" answer and 112.
+- No model provider, device voice or microphone exists here, so the model path,
+  real audible digit reading and any phone call are unverified. A `tel:` link
+  opens the dialler; nothing in this app can confirm that a call connected.
+- The rate limiter is in-process, not distributed.

@@ -285,6 +285,21 @@ a woman or a child adds the matching service. Each suggestion is a `tel:` link
 and the block says Lifeline cannot confirm the call connected. See
 `docs/saath-directory.md`.
 
+### Contact records in the answer (2026-12-10)
+
+`src/lib/saathContacts.ts` turns a natural request ("I need an ambulance",
+"mahila helpline ka number", "theft on the train") into records read from the
+same directory, and `answerFromLibrary()` attaches them to `AssistantAnswer.contacts`.
+The screen renders each record as a card (name, published number, description,
+coverage, hours, source link, check date, scope, verified label, Call now, Copy
+number, Open Saath). 112 leads, a state-matched record outranks the national one,
+an owner-supplied row is shown last and labelled "Not independently verified",
+and a missing record produces no number at all. The model may explain the record
+but cannot introduce a number: `inventsPhoneNumber()` rejects any digit run that
+is not published in Saath. Speech reads published numbers digit by digit with
+`numbersForSpeech()`; the visible text is unchanged. See section 21 of
+`docs/emergency-intelligence-report.md` and `scripts/check-saath-contacts.mjs`.
+
 ## Tests
 
 `src/lib/triage.test.ts` covers the 20-scenario matrix and adversarial cases:

@@ -298,6 +298,13 @@ describe("uncertainty, negation and questions", () => {
     expect(summaryOf(u)).toMatch(/uncertain/i);
   });
 
+  it("says nothing rather than 'So far: you' when nothing was described", () => {
+    expect(summaryOf(understand("which hospital is near me"))).toBe("");
+    expect(summaryOf(understand("give me a number"))).toBe("");
+    // A person is still named once there is something to attach to them.
+    expect(summaryOf(understand("he has chest pain"))).toContain("chest pain");
+  });
+
   it("does not turn a negated symptom into a finding", () => {
     const u = understand("no fever but chest pain");
     const fever = u.symptoms.find((symptom) => symptom.id === "fever");

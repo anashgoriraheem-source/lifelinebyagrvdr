@@ -700,3 +700,45 @@ and the publishable/service keys; all of them are supplied by compose.
   the measured metrics (emergency recall 21/21, false-reassurance 0/21). Run them
   after changing a phrase table, the prompt or the safety filter. No live model,
   microphone or device voice exists here; do not report those as verified.
+
+## Saath contacts in the assistant (2026-12-10)
+
+- `src/lib/saathContacts.ts` is a bridge over the existing directory, never a
+  second one: it imports `EMERGENCY_DIRECTORY` and `DIRECTORY_CATEGORIES` from
+  `src/data/emergencyDirectory.ts` and contains no phone number of its own. A
+  directory edit (number, source, date, scope, new entry) changes the assistant
+  immediately; `saathContacts.test.ts` pins that with an edited 108.
+- `detectSaathIntent()` maps English, Hindi and Hinglish wording to service ids;
+  when several rules match, 112 leads and the first rule names the sentence.
+  `detectState()` matches whole state names only. Do not broaden a rule to a bare
+  noun: "a woman is bleeding" is an ambulance, "a child has a fever" is not 1098,
+  a heart/asthma attack is not the police, and an oxygen cylinder is not an LPG
+  leak. Those four are pinned in the test file.
+- `resolveSaathContacts()` is the only retrieval path. It skips a state-scoped row
+  outside its state, dedupes by id and by dialled digits, orders 112, then a
+  state-matched row, then verified rows, then an owner-supplied row, and returns
+  no contact rather than a plausible local guess. With no intent but triage >= 2
+  it offers 112 and 108 read from the directory.
+- `answerFromLibrary()` attaches the records to `AssistantAnswer.contacts`
+  (`contactIntent`, `contactQuestion`); the server function attaches the same
+  records to model answers and to the rate-limited answer, so a call control never
+  depends on the model. `unacceptableModelAnswer()` rejects any digit run that is
+  not a published Saath number (`inventsPhoneNumber`), so a rejected answer falls
+  back to the library answer with the real record.
+- `src/components/assistant/ContactCard.tsx` renders name, published number,
+  description, coverage, hours, source link, check date, scope (state chip only
+  when state-scoped), category, a Verified / Not independently verified label,
+  `Call now` (the record's `tel:` href), `Copy number` (digits only) and
+  `Open Saath`. Copy is English + Hindi inline so the i18n denominator is
+  unchanged. Keep the note that a call control only opens the phone app and that
+  Lifeline cannot confirm a call connected. The orb, answer panel shape and the
+  emergency strip are unchanged; the duplicate "Related verified numbers" line
+  filters out ids already shown as cards.
+- Speech uses `numbersForSpeech()`/`speakableNumber()`: published numbers are read
+  digit by digit in their printed groups, the visible text is untouched, and a
+  number heard from uncertain speech is never silently rewritten.
+- `scripts/check-saath-contacts.mjs` is the Playwright check. It sends eight
+  prompts per width because the assistant allows 20 requests per minute per
+  IP/user; more prompts in one run start hitting the rate limiter (which still
+  returns the real contacts). `scripts/check-assistant-voice.mjs` must keep
+  passing unchanged.

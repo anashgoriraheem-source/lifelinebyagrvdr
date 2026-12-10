@@ -1303,7 +1303,6 @@ export function summaryOf(input: {
   severity: Severity;
 }): string {
   const parts: string[] = [];
-  if (input.person) parts.push(input.person.label);
   const labels = [
     ...new Set(
       input.symptoms
@@ -1315,7 +1314,11 @@ export function summaryOf(input: {
   const onset = ONSET_LABEL[input.onset];
   if (onset) parts.push(onset);
   if (input.severity !== "unknown") parts.push(`${input.severity} as described`);
-  return parts.join(" · ");
+  // "So far: you · started suddenly." says nothing useful: onset and severity
+  // only mean something next to a named symptom, and a bare person is not a
+  // finding. The line is omitted instead of being filled with noise.
+  if (labels.length === 0) return "";
+  return [input.person?.label, ...parts].filter(Boolean).join(" · ");
 }
 
 /* ------------------------------------------------------------------ */

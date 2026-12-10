@@ -11,6 +11,7 @@ import {
   type PersonalContext,
 } from "./knowledge";
 import { buildConsultation } from "./consultation";
+import { resolveSaathContacts } from "./saathContacts";
 import { replyLanguageFor } from "./understanding";
 import { combineTriage, splitModelTriage } from "./triage";
 import { localeByCode, isLocaleCode } from "@/i18n/locales";
@@ -186,6 +187,12 @@ export const askAssistant = createServerFn({ method: "POST" })
     const triage = consultation.triage;
 
     if (!checkRateLimit(rateKey("assistant", session?.userId ?? null, ip), 20, 60_000)) {
+      // Even rate-limited, the real numbers stay available: they are read from
+      // Saath locally and never depend on the model.
+      const saath = resolveSaathContacts({
+        text: consultation.searchText,
+        triageLevel: triage.level,
+      });
       return {
         modelConfigured: false,
         providerName: null,
@@ -203,6 +210,9 @@ export const askAssistant = createServerFn({ method: "POST" })
           languageFallback: false,
           textLanguage: "en",
           followUp: null,
+          contacts: saath.contacts,
+          contactIntent: saath.intent.id,
+          contactQuestion: saath.clarification,
           limitation:
             triage.level >= 2
               ? "The urgency level came from Lifeline's rule-based safety check, not a diagnosis."
@@ -264,6 +274,7 @@ export const askAssistant = createServerFn({ method: "POST" })
         triage,
         consultation,
         detectedLanguage: consultation.language,
+        contacts: library.contacts,
       },
     );
     if (data.imageDataUrl && !config.allowImages) {
@@ -361,6 +372,11 @@ export const askAssistant = createServerFn({ method: "POST" })
         // Only record a follow-up id when the model actually asked a question,
         // so a statement is not treated as an answered question next turn.
         followUp: askedBack ? consultation.followUp : null,
+        // The model explains; the records still come from Saath, so the call
+        // and copy controls never depend on model text.
+        contacts: library.contacts,
+        contactIntent: library.contactIntent,
+        contactQuestion: library.contactQuestion,
         triage: finalTriage,
         limitation:
           locale.code !== "en"

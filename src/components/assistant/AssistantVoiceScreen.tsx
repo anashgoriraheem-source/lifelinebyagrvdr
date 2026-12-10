@@ -23,6 +23,8 @@ import { useI18n } from "@/i18n";
 import { askAssistant, assistantStatus, type AssistantReply } from "@/lib/assistant.functions";
 import { answerFromLibrary, type AssistantAnswer, type PersonalContext } from "@/lib/knowledge";
 import { buildConsultation } from "@/lib/consultation";
+import { numbersForSpeech, type SaathContact } from "@/lib/saathContacts";
+import { ContactList } from "@/components/assistant/ContactCard";
 import {
   detectInputLanguage,
   replyLanguageFor,
@@ -55,6 +57,8 @@ interface Turn {
   lang?: "en" | "hi";
   /** Plain-English statement of what was understood, for correction. */
   understood?: string;
+  /** Verified Saath records retrieved for this turn, shown as contact cards. */
+  contacts?: SaathContact[];
   /** Speech-recognition fixes applied to the person's words. */
   corrections?: SpeechCorrection[];
 }
@@ -186,7 +190,10 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
   const speak = useCallback(
     (answer: AssistantAnswer) => {
       if (!speech.supported.tts) return;
-      speech.speak(answer.text, () => dispatch({ type: "speak-end" }), {
+      // Saath numbers are read digit by digit from the published record, so a
+      // voice cannot run "108" together as "one hundred eight". The visible text
+      // keeps its published formatting.
+      speech.speak(numbersForSpeech(answer.text), () => dispatch({ type: "speak-end" }), {
         // The text decides the voice: stored guidance is English, a model answer
         // may be Hindi. Never read Devanagari with an English voice.
         lang: answer.textLanguage === "hi" ? "hi-IN" : "en-IN",
@@ -224,6 +231,7 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
             question,
             lang: answer.textLanguage ?? "en",
             understood: answer.understanding?.summary || undefined,
+            contacts: answer.contacts,
             corrections,
           },
         ];
@@ -471,8 +479,9 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
       .trim();
     if (!recent) return [];
     const triage = classifyEmergency(recent);
+    const shown = new Set((lastAssistant.contacts ?? []).map((contact) => contact.id));
     return recommendedHelplines(triage, recent)
-      .filter((entry) => entry.id !== "erss-112")
+      .filter((entry) => entry.id !== "erss-112" && !shown.has(entry.id))
       .slice(0, 2);
   })();
 
@@ -613,7 +622,7 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
                       dispatch({ type: "speak-end" });
                       return;
                     }
-                    speech.speak(lastAssistant.text, () => dispatch({ type: "speak-end" }), {
+                    speech.speak(numbersForSpeech(lastAssistant.text), () => dispatch({ type: "speak-end" }), {
                       lang: lastAssistant.lang === "hi" ? "hi-IN" : "en-IN",
                       onStart: () => dispatch({ type: "speak-start" }),
                     });
@@ -623,6 +632,11 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
                 </button>
               )}
             </div>
+            <ContactList
+              contacts={lastAssistant.contacts ?? []}
+              lang={lastAssistant.lang === "hi" ? "hi" : "en"}
+              onDial={() => emergencySession.dialPrompted()}
+            />
             {helplines.length > 0 && (
               <p className="av-saath">
                 <span>{t("av.alsoRelevant")}</span>

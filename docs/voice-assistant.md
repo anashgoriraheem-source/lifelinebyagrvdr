@@ -111,6 +111,23 @@ switched off but the orb stays drawn (verified: computed `animation-name: none`)
 - Pause/resume only act while the browser reports speech is actually playing.
 - A browser without `speechSynthesis` disables the speaker control and says
   nothing is being read; the transcript remains.
+- Saath contact answers speak the published number digit by digit in its printed
+  groups (`numbersForSpeech()` / `speakableNumber()` in `src/lib/saathContacts.ts`),
+  so "1800-116-117" is queued as "1 8 0 0, 1 1 6, 1 1 7". The visible text keeps
+  the published formatting, and only numbers that exist in the directory are
+  transformed. No device voice exists in this workspace, so the audible result of
+  that transform is not verified here.
+
+## Verified Saath contacts in the conversation
+
+When a turn asks for a service, the answer panel shows one card per record read
+from Saath: name, published number, description, coverage, hours, source link,
+check date, scope, a Verified / Not independently verified label, Call now
+(`tel:` from the record), Copy number and Open Saath. 112 leads, a state-matched
+record outranks the national fallback, and a record Saath does not carry produces
+no card at all. The card note says the call control opens the phone app and that
+Lifeline cannot confirm a call connected. The orb, this layout and the emergency
+row are unchanged.
 
 ## Emergency access
 
