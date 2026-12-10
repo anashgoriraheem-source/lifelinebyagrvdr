@@ -80,7 +80,7 @@ function LearnHome() {
                 Personalised study tools, plain-language guidance and expert sources for health
                 literacy and everyday safety.
               </p>
-              <Link to="/guide" className="ll-cta">
+              <Link to="/academy" className="ll-cta">
                 Start learning <ArrowRight aria-hidden="true" />
               </Link>
             </div>
@@ -91,6 +91,15 @@ function LearnHome() {
         </section>
 
         <nav className="ll-tiles" aria-label="Learning tools">
+          <Link to="/academy" className="ll-tile">
+            <span className="ll-tile-icon">
+              <GraduationCap aria-hidden="true" />
+            </span>
+            <span className="ll-tile-name">
+              Academy <ArrowRight aria-hidden="true" />
+            </span>
+            <span className="ll-tile-sub">6 levels · English + हिन्दी</span>
+          </Link>
           <Link to="/assistant" className="ll-tile">
             <span className="ll-tile-icon">
               <Sparkles aria-hidden="true" />

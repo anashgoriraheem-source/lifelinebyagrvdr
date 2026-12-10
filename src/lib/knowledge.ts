@@ -1,5 +1,6 @@
 import { GUIDES, guideById, matchGuide, type Guide } from "./firstAid";
 import { HEALTH_SOURCES, type HealthSource } from "@/data/health-sources";
+import { academyLessonsForQuery } from "./academy";
 import { normaliseAssistantRequest } from "./assistantLanguages";
 import type { Consultation } from "./consultation";
 import type { FollowUp, MissingId, SpeechCorrection } from "./understanding";
@@ -61,6 +62,11 @@ export interface AssistantAnswer {
    * text: the UI builds its call/copy controls from these fields.
    */
   contacts?: SaathContact[];
+  /**
+   * Academy lessons that explain this topic, offered after the answer. They are
+   * never shown instead of emergency guidance and never carry model text.
+   */
+  academyLessons?: { id: string; title: { en: string; hi: string } }[];
   /** Which service family the turn was about, for tests and labels. */
   contactIntent?: SaathIntentId;
   /** One short question when the requested service was ambiguous. */
@@ -146,6 +152,9 @@ export function answerFromLibrary(
   });
   const directoryAsk =
     saath.contacts.length > 0 && triage.level === 0 && saath.intent.id !== "none";
+  // Education is offered only when nothing suggests an emergency. The first-aid
+  // guide, the urgency line and the Saath records always come before it.
+  const academy = triage.level <= 1 ? academyLessonsForQuery(search, 2) : [];
   const urgency = triage.level >= 3 ? URGENT_NOW : triage.level === 2 ? URGENT_SOON : "";
   const warningSigns = triage.redFlags.length
     ? `Warning signs recognised: ${triage.redFlags.join(", ")}.`
@@ -179,6 +188,7 @@ export function answerFromLibrary(
     contacts: saath.contacts,
     contactIntent: saath.intent.id,
     contactQuestion: saath.clarification,
+    academyLessons: academy.map((lesson) => ({ id: lesson.id, title: lesson.title })),
     understanding: consultation
       ? {
           summary: consultation.summary,

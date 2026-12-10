@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BookOpen,
   ChevronDown,
+  GraduationCap,
   HeartPulse,
   House,
   Pencil,
@@ -70,6 +71,10 @@ export function LearnChrome() {
         <Link to="/assistant" className="ll-tab">
           <Sparkles aria-hidden="true" />
           Assistant
+        </Link>
+        <Link to="/academy" search={{ view: "home" }} className="ll-tab">
+          <GraduationCap aria-hidden="true" />
+          Academy
         </Link>
         <Link to="/guide" className="ll-tab">
           <BookOpen aria-hidden="true" />

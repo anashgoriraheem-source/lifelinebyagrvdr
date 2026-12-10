@@ -1,0 +1,222 @@
+import type { Bi } from "@/data/academy";
+
+/**
+ * Bilingual interface copy for the academy.
+ *
+ * It lives beside the content rather than in the i18n catalogue on purpose:
+ * the catalogue denominator is a promise about translated *application* copy,
+ * and the academy is a reading surface whose own strings travel with the
+ * lesson text. Every entry here has both languages, so nothing can render an
+ * English label in Hindi mode.
+ */
+export const UI = {
+  academy: { en: "Academy", hi: "अकादमी" },
+  academyName: { en: "Medical Literacy Academy", hi: "चिकित्सा साक्षरता अकादमी" },
+  academyShort: { en: "Medical literacy", hi: "चिकित्सा साक्षरता" },
+  heroTitle: { en: "Understand the body. Act with confidence.", hi: "शरीर को समझें। आत्मविश्वास से काम करें।" },
+  heroCopy: {
+    en: "Six levels, twenty-six modules and lessons you can read in either language. Every lesson explains the everyday idea first, then the medical one, with sources you can check.",
+    hi: "छह स्तर, छब्बीस मॉड्यूल और दोनों भाषाओं में पढ़ने योग्य पाठ। हर पाठ पहले रोज़मर्रा की बात, फिर चिकित्सकीय समझ, और जाँचने योग्य स्रोत देता है।",
+  },
+  language: { en: "Language", hi: "भाषा" },
+  english: { en: "English", hi: "English" },
+  hindi: { en: "हिन्दी", hi: "हिन्दी" },
+  searchLabel: { en: "Search the academy", hi: "अकादमी में खोजें" },
+  searchPlaceholder: {
+    en: "Condition, symptom or word — e.g. heart attack, dil ka daura, lakwa, sugar",
+    hi: "बीमारी, लक्षण या शब्द — जैसे heart attack, दिल का दौरा, लकवा, शुगर",
+  },
+  searchButton: { en: "Search", hi: "खोजें" },
+  searchHeading: { en: "Search results", hi: "खोज परिणाम" },
+  resultsFor: { en: "Results for", hi: "परिणाम" },
+  noResults: {
+    en: "No lesson matches that wording yet. Try a simpler phrase, or browse the curriculum.",
+    hi: "इस शब्द से कोई पाठ नहीं मिला। सरल शब्द आज़माएँ या पाठ्यक्रम देखें।",
+  },
+  quickSearches: { en: "Try", hi: "आज़माएँ" },
+  matchReason: { en: "matched in", hi: "यहाँ मिला" },
+  reasonTitle: { en: "title", hi: "शीर्षक" },
+  reasonTopic: { en: "topic tag", hi: "विषय" },
+  reasonTerm: { en: "glossary", hi: "शब्दावली" },
+  reasonSummary: { en: "summary", hi: "सारांश" },
+  reasonBody: { en: "lesson text", hi: "पाठ" },
+
+  emergencyTitle: { en: "Is this happening now?", hi: "क्या यह अभी हो रहा है?" },
+  emergencyCopy: {
+    en: "The academy teaches. It cannot examine anyone. For chest pain, trouble breathing, stroke signs, severe bleeding, a seizure that does not stop, or thoughts of self-harm, get emergency help now.",
+    hi: "अकादमी सिखाती है, जाँच नहीं कर सकती। सीने का दर्द, साँस की तकलीफ, स्ट्रोक संकेत, गंभीर रक्तस्राव, न रुकने वाला दौरा या खुद को नुकसान के विचार में अभी आपातकालीन मदद लें।",
+  },
+  emergencyMode: { en: "Open emergency mode", hi: "आपातकालीन मोड खोलें" },
+  saathNumbers: { en: "Verified numbers (Saath)", hi: "सत्यापित नंबर (साथ)" },
+  educationNotice: {
+    en: "Education, not a diagnosis. This is not a substitute for a clinician or an emergency call.",
+    hi: "यह शिक्षा है, निदान नहीं। यह डॉक्टर या आपातकालीन कॉल का विकल्प नहीं है।",
+  },
+
+  home: { en: "Home", hi: "होम" },
+  curriculum: { en: "Curriculum", hi: "पाठ्यक्रम" },
+  progress: { en: "Progress", hi: "प्रगति" },
+  backToAcademy: { en: "Academy home", hi: "अकादमी होम" },
+  browseCurriculum: { en: "Browse the curriculum", hi: "पाठ्यक्रम देखें" },
+  levels: { en: "levels", hi: "स्तर" },
+  modules: { en: "modules", hi: "मॉड्यूल" },
+  lessons: { en: "lessons", hi: "पाठ" },
+  published: { en: "Published", hi: "प्रकाशित" },
+  inPreparation: { en: "In preparation", hi: "तैयारी में" },
+  inPreparationNote: {
+    en: "This module is planned but its lessons are not written yet. It is shown so the syllabus is honest, never as an empty lesson.",
+    hi: "यह मॉड्यूल नियोजित है पर इसके पाठ अभी नहीं लिखे गए। इसे ईमानदारी के लिए दिखाया गया है, खाली पाठ के रूप में नहीं।",
+  },
+  syllabus: { en: "Planned topics", hi: "नियोजित विषय" },
+  lessonCount: { en: "lessons published", hi: "पाठ प्रकाशित" },
+  openLevel: { en: "Open level", hi: "स्तर खोलें" },
+
+  yourProgress: { en: "Your progress", hi: "आपकी प्रगति" },
+  completed: { en: "Completed", hi: "पूर्ण" },
+  inProgress: { en: "Started", hi: "शुरू किया" },
+  bookmarked: { en: "Bookmarked", hi: "बुकमार्क" },
+  bestScore: { en: "Best score", hi: "सर्वोत्तम अंक" },
+  overall: { en: "Overall completion", hi: "कुल पूर्णता" },
+  viewProgress: { en: "View progress", hi: "प्रगति देखें" },
+  recommended: { en: "Recommended next", hi: "अगला सुझाव" },
+  continueLesson: { en: "Continue lesson", hi: "पाठ जारी रखें" },
+  startLesson: { en: "Start lesson", hi: "पाठ शुरू करें" },
+  reviewLesson: { en: "Read again", hi: "फिर पढ़ें" },
+  recentlyViewed: { en: "Recently viewed", hi: "हाल में देखे" },
+  noHistory: {
+    en: "Nothing yet. Open a lesson and it will appear here.",
+    hi: "अभी कुछ नहीं। कोई पाठ खोलें, वह यहाँ दिखेगा।",
+  },
+  currentLevel: { en: "Current level", hi: "वर्तमान स्तर" },
+  savedToAccount: { en: "Progress is saved to your account.", hi: "प्रगति आपके खाते में सहेजी जाती है।" },
+  savedOnDevice: {
+    en: "Progress is saved in this browser only. Sign in on Account to keep it across devices.",
+    hi: "प्रगति केवल इस ब्राउज़र में सहेजी जाती है। उपकरण बदलने पर रखने के लिए खाते में साइन इन करें।",
+  },
+  saveFailed: {
+    en: "That change is saved on this device only — the account save failed. Try again.",
+    hi: "यह बदलाव केवल इस उपकरण पर सहेजा गया — खाते में सहेजना विफल रहा। फिर कोशिश करें।",
+  },
+  progressLoadFailed: {
+    en: "Your saved progress could not be loaded. This page still works; changes stay on this device.",
+    hi: "आपकी सहेजी प्रगति लोड नहीं हो सकी। पेज काम करता है; बदलाव इस उपकरण पर रहेंगे।",
+  },
+  resetProgress: { en: "Reset my academy progress", hi: "मेरी अकादमी प्रगति रीसेट करें" },
+  resetHeading: { en: "Reset progress", hi: "प्रगति रीसेट करें" },
+  resetConfirm: {
+    en: "Reset every completed lesson, quiz score and bookmark? This cannot be undone.",
+    hi: "सभी पूर्ण पाठ, क्विज़ अंक और बुकमार्क रीसेट करें? इसे वापस नहीं लाया जा सकता।",
+  },
+  resetDone: { en: "Academy progress reset.", hi: "अकादमी प्रगति रीसेट हो गई।" },
+  resetFailed: {
+    en: "Your progress could not be reset. Nothing was deleted from your account; try again.",
+    hi: "आपकी प्रगति रीसेट नहीं हो सकी। खाते से कुछ नहीं हटाया गया; फिर कोशिश करें।",
+  },
+  bookmarks: { en: "Bookmarks", hi: "बुकमार्क" },
+  noBookmarks: {
+    en: "No bookmarks yet. Use the bookmark button on a lesson.",
+    hi: "अभी कोई बुकमार्क नहीं। पाठ पर बुकमार्क बटन दबाएँ।",
+  },
+  history: { en: "Reading history", hi: "पढ़ने का इतिहास" },
+  quizResults: { en: "Quiz results", hi: "क्विज़ परिणाम" },
+  notAttempted: { en: "Not attempted", hi: "अभी नहीं आज़माया" },
+  notPassed: { en: "Not passed yet", hi: "अभी उत्तीर्ण नहीं" },
+  noQuizResults: {
+    en: "No quiz has been finished yet. A lesson is marked complete at 75% or more of the automatically graded questions.",
+    hi: "अभी कोई क्विज़ पूरा नहीं हुआ। स्वतः जाँचे गए प्रश्नों में 75% या अधिक पर पाठ पूर्ण माना जाता है।",
+  },
+  cancel: { en: "Cancel", hi: "रद्द करें" },
+  questionsGraded: { en: "automatically graded questions", hi: "स्वतः जाँचे गए प्रश्न" },
+
+  inventory: { en: "Content inventory", hi: "सामग्री सूची" },
+  inventoryCopy: {
+    en: "The syllabus is fixed; lessons are published in batches as they are written. Nothing below is counted as finished until its lesson exists.",
+    hi: "पाठ्यक्रम तय है; पाठ लिखे जाने पर बैच में प्रकाशित होते हैं। जब तक पाठ मौजूद न हो, कुछ भी पूर्ण नहीं गिना जाता।",
+  },
+  modulesPlanned: { en: "modules planned", hi: "मॉड्यूल नियोजित" },
+  modulesPublished: { en: "modules with lessons", hi: "पाठ वाले मॉड्यूल" },
+  quizzes: { en: "quiz questions", hi: "क्विज़ प्रश्न" },
+  awaitingReview: { en: "Awaiting clinical review", hi: "चिकित्सकीय समीक्षा प्रतीक्षित" },
+  awaitingReviewLong: {
+    en: "No clinician has reviewed this lesson. It is written from public guidance and is not certified training.",
+    hi: "इस पाठ की किसी चिकित्सक ने समीक्षा नहीं की। यह सार्वजनिक मार्गदर्शन से लिखा और प्रमाणित प्रशिक्षण नहीं है।",
+  },
+  guidanceVersion: { en: "Guidance version", hi: "मार्गदर्शन संस्करण" },
+  reviewedOn: { en: "Clinically reviewed on", hi: "चिकित्सकीय समीक्षा तिथि" },
+  notReviewed: { en: "Not yet reviewed", hi: "अभी समीक्षा नहीं" },
+
+  readingTime: { en: "min read", hi: "मिनट पढ़ें" },
+  askAssistant: { en: "Ask the assistant about this topic", hi: "इस विषय पर सहायक से पूछें" },
+  askAssistantNote: {
+    en: "It opens the assistant with your question typed and answers from the first-aid library, linking back to lessons. It cannot examine anyone.",
+    hi: "यह आपका प्रश्न लिखकर सहायक खोलता है और प्राथमिक चिकित्सा पुस्तकालय से उत्तर देता है, साथ में पाठों के लिंक। यह किसी की जाँच नहीं कर सकता।",
+  },  bookmark: { en: "Bookmark", hi: "बुकमार्क करें" },
+  removeBookmark: { en: "Remove bookmark", hi: "बुकमार्क हटाएँ" },
+  previousLesson: { en: "Previous lesson", hi: "पिछला पाठ" },
+  nextLesson: { en: "Next lesson", hi: "अगला पाठ" },
+  inModule: { en: "in module", hi: "मॉड्यूल में" },
+
+  objectives: { en: "What you will learn", hi: "आप क्या सीखेंगे" },
+  whyItMatters: { en: "Why it matters", hi: "यह क्यों महत्वपूर्ण है" },
+  plainExplanation: { en: "In everyday words", hi: "आम भाषा में" },
+  medicalExplanation: { en: "The medical explanation", hi: "चिकित्सकीय समझ" },
+  definition: { en: "What it is", hi: "यह क्या है" },
+  anatomy: { en: "How the body works here", hi: "यहाँ शरीर कैसे काम करता है" },
+  causes: { en: "Causes and risk factors", hi: "कारण और जोखिम" },
+  types: { en: "Types", hi: "प्रकार" },
+  symptoms: { en: "Symptoms", hi: "लक्षण" },
+  commonSymptoms: { en: "Common", hi: "आम" },
+  lessCommonSymptoms: { en: "Less common", hi: "कम आम" },
+  seriousSymptoms: { en: "Serious — get medical advice", hi: "गंभीर — डॉक्टर से सलाह लें" },
+  emergencySymptoms: { en: "Emergency — call for help now", hi: "आपातकाल — अभी मदद बुलाएँ" },
+  diagnosis: { en: "How it is investigated", hi: "जाँच कैसे होती है" },
+  treatment: { en: "Treatment overview", hi: "इलाज का अवलोकन" },
+  prevention: { en: "Prevention", hi: "रोकथाम" },
+  doNow: { en: "What to do", hi: "क्या करें" },
+  avoid: { en: "What to avoid", hi: "क्या न करें" },
+  scenario: { en: "A real-life scenario", hi: "वास्तविक जीवन का उदाहरण" },
+  terms: { en: "Terms, plainly explained", hi: "शब्द, सरल अर्थ के साथ" },
+  takeaways: { en: "Key takeaways", hi: "मुख्य बातें" },
+  assessment: { en: "Check your understanding", hi: "अपनी समझ जाँचें" },
+  sources: { en: "Sources", hi: "स्रोत" },
+  sourceNote: { en: "Written in our own words; links open the source.", hi: "हमारे शब्दों में लिखा; लिंक स्रोत खोलते हैं।" },
+  sourceUnchecked: { en: "Not re-checked in this build", hi: "इस बिल्ड में दोबारा जाँचा नहीं" },
+
+  question: { en: "Question", hi: "प्रश्न" },
+  of: { en: "of", hi: "में से" },
+  checkAnswer: { en: "Check answer", hi: "उत्तर जाँचें" },
+  correct: { en: "Correct", hi: "सही" },
+  notQuite: { en: "Not quite", hi: "पूरी तरह सही नहीं" },
+  explanation: { en: "Why", hi: "कारण" },
+  nextQuestion: { en: "Next question", hi: "अगला प्रश्न" },
+  finishQuiz: { en: "Finish", hi: "समाप्त करें" },
+  retryQuiz: { en: "Try again", hi: "फिर आज़माएँ" },
+  yourScore: { en: "Your score", hi: "आपका अंक" },
+  shortAnswerNote: {
+    en: "This question is not graded automatically. Compare your answer with the model answer.",
+    hi: "यह प्रश्न स्वतः नहीं जाँचा जाता। अपने उत्तर की तुलना आदर्श उत्तर से करें।",
+  },
+  modelAnswer: { en: "Model answer", hi: "आदर्श उत्तर" },
+  markRead: { en: "I have read this answer", hi: "मैंने यह उत्तर पढ़ लिया" },
+  quizComplete: { en: "Assessment complete", hi: "मूल्यांकन पूर्ण" },
+  quizPassNote: {
+    en: "At least 75% of the automatically graded questions marks the lesson complete. You can retry any time; your best score is kept.",
+    hi: "स्वतः जाँचे गए प्रश्नों में कम से कम 75% सही होने पर पाठ पूर्ण माना जाता। आप कभी भी दोबारा आज़मा सकते हैं; सर्वोत्तम अंक रखा जाता है।",
+  },
+  quizFailNote: {
+    en: "Read the explanations, then try the assessment again. Nothing is lost.",
+    hi: "कारण पढ़ें, फिर मूल्यांकन दोबारा आज़माएँ। कुछ नहीं बिगड़ता।",
+  },
+  answerSelected: { en: "Selected", hi: "चुना गया" },
+  resumeNote: {
+    en: "You paused at this question. Your place is remembered.",
+    hi: "आप इस प्रश्न पर रुके थे। आपकी जगह याद रखी गई है।",
+  },
+
+  lessonNotFound: { en: "That lesson is not in this version of the app.", hi: "यह पाठ इस संस्करण में नहीं है।" },
+  backToCurriculum: { en: "Back to the curriculum", hi: "पाठ्यक्रम पर लौटें" },
+  signInForProgress: { en: "Sign in to keep progress", hi: "प्रगति रखने के लिए साइन इन करें" },
+  loading: { en: "Loading…", hi: "लोड हो रहा है…" },
+} satisfies Record<string, Bi>;
+
+export type UiKey = keyof typeof UI;

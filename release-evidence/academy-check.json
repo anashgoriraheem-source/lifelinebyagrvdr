@@ -1,0 +1,350 @@
+﻿{
+  "nav-1265": {
+    "tabs": [
+      "Home",
+      "Assistant",
+      "Academy",
+      "Field Guide",
+      "Practice",
+      "Account"
+    ],
+    "tabHeights": [
+      54,
+      54,
+      54,
+      54,
+      54,
+      54
+    ],
+    "barWidth": 560,
+    "overflow": 0
+  },
+  "home-1265": {
+    "h1": "Understand the body. Act with confidence.",
+    "levels": 6,
+    "recommended": "How the body is organised",
+    "searchPresent": 1,
+    "emergencyLanes": {
+      "mode": "/emergency",
+      "saath": 1
+    },
+    "overflow": 0,
+    "errors": []
+  },
+  "search-hinglish-1265": {
+    "url": "?view=search&q=dil+ka+daura",
+    "first": "Heart attack and angina",
+    "count": 1,
+    "reasons": [
+      "topic tag"
+    ],
+    "emergencyAlert": 1,
+    "overflow": 0
+  },
+  "search-emergency-1265": {
+    "alert": 1,
+    "alertText": "Is this happening now?",
+    "modeHref": "/emergency",
+    "saathHref": "/saath",
+    "results": 3,
+    "overflow": 0
+  },
+  "search-empty-1265": {
+    "text": "No lesson matches that wording yet. Try a simpler phrase, or browse the curriculum.",
+    "emergencyAlert": 0
+  },
+  "lesson-1265": {
+    "title": "Asthma and severe breathing difficulty",
+    "review": "Awaiting clinical review",
+    "reviewNote": "No clinician has reviewed this lesson. It is written from public guidance and is not certified training. Guidance versio",
+    "parts": 14,
+    "partTitles": [
+      "01 What you will learn",
+      "02 In everyday words",
+      "03 The medical explanation",
+      "04 Symptoms",
+      "05 How it is investigated",
+      "06 Treatment overview",
+      "07 Prevention",
+      "08 What to do",
+      "09 What to avoid",
+      "10 A real-life scenario",
+      "11 Terms, plainly explained",
+      "12 Key takeaways",
+      "13 Check your understanding",
+      "14 Sources"
+    ],
+    "symptoms": 4,
+    "emergencySymptoms": 1,
+    "sources": 3,
+    "sourceHrefs": [
+      "https://www.who.int/news-room/fact-sheets/detail/asthma",
+      "https://www.nhs.uk/conditions/",
+      "https://www.who.int/publications/i/item/9789241513029"
+    ],
+    "reviewBox": "Lessons are written in Lifeline's own words from the linked public sources. No source text is reproduced. No lesson has been signed off by a clinician. No clini",
+    "quizQuestions": 1,
+    "overflow": 0,
+    "errors": []
+  },
+  "quiz-1265": {
+    "score": "1 / 4 (25%)",
+    "passNote": "Read the explanations, then try the assessment again. Nothing is lost.",
+    "record": {
+      "lessonId": "asthma",
+      "viewedAt": "2026-12-10T18:13:23.138Z",
+      "completedAt": null,
+      "bestCorrect": 1,
+      "totalQuestions": 4,
+      "quizAttempts": 1,
+      "bookmarked": false,
+      "lastQuestionIndex": 4
+    }
+  },
+  "bookmark-1265": {
+    "pressed": "true",
+    "afterReload": "true",
+    "persisted": true
+  },
+  "hindi-1265": {
+    "lang": "hi-IN",
+    "stored": "hi",
+    "title": "αñªαñ«αñ╛ αñöαñ░ αñùαñéαñ¡αÑÇαñ░ αñ╕αñ╛αñüαñ╕ αñòαÑÇ αññαñòαñ▓αÑÇαñ½",
+    "partTitles": [
+      "01 αñåαñ¬ αñòαÑìαñ»αñ╛ αñ╕αÑÇαñûαÑçαñéαñùαÑç",
+      "02 αñåαñ« αñ¡αñ╛αñ╖αñ╛ αñ«αÑçαñé",
+      "03 αñÜαñ┐αñòαñ┐αññαÑìαñ╕αñòαÑÇαñ» αñ╕αñ«αñ¥"
+    ],
+    "bookmark": "αñ¼αÑüαñòαñ«αñ╛αñ░αÑìαñò αñ╣αñƒαñ╛αñÅαñü",
+    "overflow": 0
+  },
+  "curriculum-1265": {
+    "levels": 6,
+    "modules": 26,
+    "lessons": 18,
+    "inPreparation": 11,
+    "moduleState": [
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "2 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "1/1 αñ¬αÑéαñ░αÑìαñú",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "2 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "2 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá"
+    ],
+    "prepNote": "αñ»αñ╣ αñ«αÑëαñíαÑìαñ»αÑéαñ▓ αñ¿αñ┐αñ»αÑïαñ£αñ┐αññ αñ╣αÑê αñ¬αñ░ αñçαñ╕αñòαÑç αñ¬αñ╛αñá αñàαñ¡αÑÇ αñ¿αñ╣αÑÇαñé αñ▓αñ┐αñûαÑç αñùαñÅαÑñ αñçαñ╕αÑç αñêαñ«αñ╛αñ¿αñªαñ╛αñ░αÑÇ αñòαÑç αñ▓αñ┐αñÅ αñªαñ┐αñûαñ╛αñ»αñ╛ αñùαñ»αñ╛ αñ╣αÑê, αñûαñ╛αñ▓αÑÇ αñ¬αñ╛αñá αñòαÑç αñ░",
+    "overflow": 0,
+    "errors": []
+  },
+  "progress-1265": {
+    "stats": [
+      "αñ¬αÑéαñ░αÑìαñú1 / 18",
+      "αñ╢αÑüαñ░αÑé αñòαñ┐αñ»αñ╛0",
+      "αñ¼αÑüαñòαñ«αñ╛αñ░αÑìαñò1",
+      "αñ╕αñ░αÑìαñ╡αÑïαññαÑìαññαñ« αñàαñéαñò4 / 4"
+    ],
+    "rows": 1,
+    "rowText": "αñªαñ«αñ╛ αñöαñ░ αñùαñéαñ¡αÑÇαñ░ αñ╕αñ╛αñüαñ╕ αñòαÑÇ αññαñòαñ▓αÑÇαñ½αñ╢αÑìαñ╡αñ╕αñ¿ αñ╕αñéαñ¼αñéαñºαÑÇ αñ¼αÑÇαñ«αñ╛αñ░αñ┐αñ»αñ╛αñü4/410 αñªαñ┐αñ╕αÑ░ 2026",
+    "reset": 1,
+    "overflow": 0
+  },
+  "nav-390": {
+    "tabs": [
+      "Home",
+      "Assistant",
+      "Academy",
+      "Field Guide",
+      "Practice",
+      "Account"
+    ],
+    "tabHeights": [
+      54,
+      54,
+      54,
+      54,
+      54,
+      54
+    ],
+    "barWidth": 378,
+    "overflow": 0
+  },
+  "home-390": {
+    "h1": "Understand the body. Act with confidence.",
+    "levels": 6,
+    "recommended": "How the body is organised",
+    "searchPresent": 1,
+    "emergencyLanes": {
+      "mode": "/emergency",
+      "saath": 1
+    },
+    "overflow": 0,
+    "errors": []
+  },
+  "search-hinglish-390": {
+    "url": "?view=search&q=dil+ka+daura",
+    "first": "Heart attack and angina",
+    "count": 1,
+    "reasons": [
+      "topic tag"
+    ],
+    "emergencyAlert": 1,
+    "overflow": 0
+  },
+  "search-emergency-390": {
+    "alert": 1,
+    "alertText": "Is this happening now?",
+    "modeHref": "/emergency",
+    "saathHref": "/saath",
+    "results": 3,
+    "overflow": 0
+  },
+  "search-empty-390": {
+    "text": "No lesson matches that wording yet. Try a simpler phrase, or browse the curriculum.",
+    "emergencyAlert": 0
+  },
+  "lesson-390": {
+    "title": "Asthma and severe breathing difficulty",
+    "review": "Awaiting clinical review",
+    "reviewNote": "No clinician has reviewed this lesson. It is written from public guidance and is not certified training. Guidance versio",
+    "parts": 14,
+    "partTitles": [
+      "01 What you will learn",
+      "02 In everyday words",
+      "03 The medical explanation",
+      "04 Symptoms",
+      "05 How it is investigated",
+      "06 Treatment overview",
+      "07 Prevention",
+      "08 What to do",
+      "09 What to avoid",
+      "10 A real-life scenario",
+      "11 Terms, plainly explained",
+      "12 Key takeaways",
+      "13 Check your understanding",
+      "14 Sources"
+    ],
+    "symptoms": 4,
+    "emergencySymptoms": 1,
+    "sources": 3,
+    "sourceHrefs": [
+      "https://www.who.int/news-room/fact-sheets/detail/asthma",
+      "https://www.nhs.uk/conditions/",
+      "https://www.who.int/publications/i/item/9789241513029"
+    ],
+    "reviewBox": "Lessons are written in Lifeline's own words from the linked public sources. No source text is reproduced. No lesson has been signed off by a clinician. No clini",
+    "quizQuestions": 1,
+    "overflow": 0,
+    "errors": []
+  },
+  "quiz-390": {
+    "score": "1 / 4 (25%)",
+    "passNote": "Read the explanations, then try the assessment again. Nothing is lost.",
+    "record": {
+      "lessonId": "asthma",
+      "viewedAt": "2026-12-10T18:14:14.045Z",
+      "completedAt": null,
+      "bestCorrect": 1,
+      "totalQuestions": 4,
+      "quizAttempts": 1,
+      "bookmarked": false,
+      "lastQuestionIndex": 4
+    }
+  },
+  "bookmark-390": {
+    "pressed": "true",
+    "afterReload": "true",
+    "persisted": true
+  },
+  "hindi-390": {
+    "lang": "hi-IN",
+    "stored": "hi",
+    "title": "αñªαñ«αñ╛ αñöαñ░ αñùαñéαñ¡αÑÇαñ░ αñ╕αñ╛αñüαñ╕ αñòαÑÇ αññαñòαñ▓αÑÇαñ½",
+    "partTitles": [
+      "01 αñåαñ¬ αñòαÑìαñ»αñ╛ αñ╕αÑÇαñûαÑçαñéαñùαÑç",
+      "02 αñåαñ« αñ¡αñ╛αñ╖αñ╛ αñ«αÑçαñé",
+      "03 αñÜαñ┐αñòαñ┐αññαÑìαñ╕αñòαÑÇαñ» αñ╕αñ«αñ¥"
+    ],
+    "bookmark": "αñ¼αÑüαñòαñ«αñ╛αñ░αÑìαñò αñ╣αñƒαñ╛αñÅαñü",
+    "overflow": 0
+  },
+  "curriculum-390": {
+    "levels": 6,
+    "modules": 26,
+    "lessons": 18,
+    "inPreparation": 11,
+    "moduleState": [
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "2 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "1/1 αñ¬αÑéαñ░αÑìαñú",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "2 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "2 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "αññαÑêαñ»αñ╛αñ░αÑÇ αñ«αÑçαñé",
+      "1 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá",
+      "1 αñ¬αñ╛αñá"
+    ],
+    "prepNote": "αñ»αñ╣ αñ«αÑëαñíαÑìαñ»αÑéαñ▓ αñ¿αñ┐αñ»αÑïαñ£αñ┐αññ αñ╣αÑê αñ¬αñ░ αñçαñ╕αñòαÑç αñ¬αñ╛αñá αñàαñ¡αÑÇ αñ¿αñ╣αÑÇαñé αñ▓αñ┐αñûαÑç αñùαñÅαÑñ αñçαñ╕αÑç αñêαñ«αñ╛αñ¿αñªαñ╛αñ░αÑÇ αñòαÑç αñ▓αñ┐αñÅ αñªαñ┐αñûαñ╛αñ»αñ╛ αñùαñ»αñ╛ αñ╣αÑê, αñûαñ╛αñ▓αÑÇ αñ¬αñ╛αñá αñòαÑç αñ░",
+    "overflow": 0,
+    "errors": []
+  },
+  "progress-390": {
+    "stats": [
+      "αñ¬αÑéαñ░αÑìαñú1 / 18",
+      "αñ╢αÑüαñ░αÑé αñòαñ┐αñ»αñ╛0",
+      "αñ¼αÑüαñòαñ«αñ╛αñ░αÑìαñò1",
+      "αñ╕αñ░αÑìαñ╡αÑïαññαÑìαññαñ« αñàαñéαñò4 / 4"
+    ],
+    "rows": 1,
+    "rowText": "αñªαñ«αñ╛ αñöαñ░ αñùαñéαñ¡αÑÇαñ░ αñ╕αñ╛αñüαñ╕ αñòαÑÇ αññαñòαñ▓αÑÇαñ½αñ╢αÑìαñ╡αñ╕αñ¿ αñ╕αñéαñ¼αñéαñºαÑÇ αñ¼αÑÇαñ«αñ╛αñ░αñ┐αñ»αñ╛αñü4/410 αñªαñ┐αñ╕αÑ░ 2026",
+    "reset": 1,
+    "overflow": 0
+  },
+  "assistantEducation": {
+    "answer": "Breathing difficulty ┬╖ low oxygen Help the person sit upright and breathe slowly. 1. Sit upright, leaning slightly forwa",
+    "academyLinks": [
+      {
+        "text": "Asthma and severe breathing difficulty",
+        "href": "/academy?lesson=asthma"
+      }
+    ],
+    "emergencyLink": "tel:112",
+    "overflow": 0,
+    "errors": []
+  }
+}

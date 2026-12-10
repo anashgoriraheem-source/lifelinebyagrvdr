@@ -2,16 +2,27 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AssistantVoiceScreen } from "@/components/assistant/AssistantVoiceScreen";
 import { guideById } from "@/lib/firstAid";
 
+/** Longest question the Academy may carry into the composer. */
+const MAX_QUESTION = 200;
+
 export const Route = createFileRoute("/assistant")({
   ssr: false,
   // The guide shelf links straight to one topic (`/assistant?guide=cpr`); any
   // other value is dropped, so a hand-edited URL cannot select an unknown guide.
-  validateSearch: (search: Record<string, unknown>): { guide?: string } => ({
+  // `?q=` is the Academy's "ask about this topic" link: it only seeds the
+  // composer, so a crafted URL cannot send anything on the person's behalf.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { guide?: string; q?: string } => ({
     guide: typeof search.guide === "string" && guideById(search.guide) ? search.guide : undefined,
+    q:
+      typeof search.q === "string"
+        ? search.q.replace(/\s+/g, " ").trim().slice(0, MAX_QUESTION) || undefined
+        : undefined,
   }),
   head: () => ({
     meta: [
-      { title: "Emergency Assistant · Lifeline" },
+      { title: "Emergency Assistant — Lifeline" },
       {
         name: "description",
         content:
@@ -30,11 +41,12 @@ export const Route = createFileRoute("/assistant")({
  * orb without a page reload.
  */
 function AssistantPage() {
-  const { guide } = Route.useSearch();
+  const { guide, q } = Route.useSearch();
   const navigate = useNavigate();
   return (
     <AssistantVoiceScreen
       guideId={guide}
+      initialQuestion={q}
       onCloseGuide={() => {
         void navigate({ to: "/assistant", search: {} });
       }}

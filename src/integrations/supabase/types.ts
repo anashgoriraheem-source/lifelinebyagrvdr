@@ -315,6 +315,56 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_progress: {
+        Row: {
+          best_correct: number
+          bookmarked: boolean
+          completed_at: string | null
+          created_at: string
+          last_question_index: number
+          last_viewed_at: string
+          lesson_id: string
+          quiz_attempts: number
+          total_questions: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_correct?: number
+          bookmarked?: boolean
+          completed_at?: string | null
+          created_at?: string
+          last_question_index?: number
+          last_viewed_at?: string
+          lesson_id: string
+          quiz_attempts?: number
+          total_questions?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          best_correct?: number
+          bookmarked?: boolean
+          completed_at?: string | null
+          created_at?: string
+          last_question_index?: number
+          last_viewed_at?: string
+          lesson_id?: string
+          quiz_attempts?: number
+          total_questions?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       practice_progress: {
         Row: {
           attempts: number

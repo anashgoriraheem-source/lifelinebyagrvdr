@@ -742,3 +742,62 @@ and the publishable/service keys; all of them are supplied by compose.
   IP/user; more prompts in one run start hitting the rate limiter (which still
   returns the real contacts). `scripts/check-assistant-voice.mjs` must keep
   passing unchanged.
+
+## Medical Literacy Academy (`/academy`)
+
+- `src/data/academy/` is the curriculum. `levels.ts` is the fixed syllabus (6
+  levels, 26 modules); `lessons/*.ts` hold the published lessons; `index.ts`
+  assembles them and derives `ACADEMY_MODULE_COVERAGE` and `ACADEMY_INVENTORY`.
+  A module is "published" only when a lesson points at it, so the 11 modules
+  still unwritten render "In preparation" with their planned topics and are
+  never shown as empty lessons. Do not hand-write the counts.
+- 18 lessons are published. All are `awaiting-clinical-review` with
+  `reviewedOn: null` and `ACADEMY_REVIEW.version` `2026.12.1`, and every surface
+  repeats that. Do not change the status, remove the labels or add a reviewer
+  name without a named clinician or recognised first-aid educator.
+- Each lesson has the fourteen parts the route renders in order (objectives,
+  plain, medical, symptoms with common/less-common/serious/emergency,
+  investigation, treatment, prevention, do, avoid, scenario, terms, takeaways,
+  assessment, sources). Every learner-facing string is a `{ en, hi }` pair made
+  with `b()`, including quiz questions, explanations, the scenario and the
+  emergency lines. UI copy lives in `src/components/academy/copy.ts` the same
+  way, so the i18n catalogue denominator is unchanged.
+- The EN/हिन्दी switch is the app's existing `useI18n()` locale
+  (`lifeline:locale`), not a second setting: a choice made on `/academy` is
+  remembered everywhere and vice versa.
+- `src/lib/academy.ts` is the pure layer: `searchAcademy()` (Hinglish alias table,
+  stop-words, a relative score cutoff so one strong match is not buried),
+  progress with best-of completion at `Math.ceil(total * 0.75)` of the
+  automatically graded questions, recommendations, bookmarks, recents and the
+  overall summary. Short answers are self-checked against a model answer and are
+  excluded from the score in both client and server.
+- Search runs `classifyEmergency()` on the same words and, at level >= 2, puts
+  the red "Is this happening now?" panel with `/emergency` and `/saath` above the
+  results. `classifyEmergency()` is still the safety floor; education never
+  displaces emergency guidance. `answerFromLibrary()` attaches up to two lessons
+  only at triage level 0-1, and the server function copies that field onto model
+  answers, so an urgent screen never carries "learn more" instead of an action.
+- A lesson's "Ask the assistant about this topic" links to `/assistant?q=...`.
+  The route collapses whitespace and caps the question at 200 characters, and
+  the voice screen only pre-fills the composer: nothing is sent until the person
+  presses send.
+- Progress is device-local under `lifeline:academy:v1` when signed out
+  (validated on read; corrupt records dropped), and `public.academy_progress`
+  when signed in (owner-only RLS, server-side scoring) through
+  `src/lib/academy.functions.ts`. The migration
+  `20261210120000_academy_progress.sql` is idempotent, grants nothing to `anon`,
+  and `clear_my_safety_data()` deletes the rows, so "Delete my data" covers it.
+  `src/integrations/supabase/types.ts` is hand-maintained beside it.
+- `src/styles/academy.css` is scoped to `.ac-*` only. It must not restyle the
+  shell, the emergency screens or any global element.
+- `scripts/check-academy.mjs` is the Playwright check (dev server on 8080,
+  local Chrome). It asserts the inventory, the 14 parts, sources, the Hindi
+  switch, search focus and escalation, the quiz, bookmark reload persistence and
+  no horizontal overflow at 1265 px and 390 px.
+- Verified: `tsc --noEmit`, `npm test` (33 files / 412 tests, `academy.test.ts`
+  32), `npm run build`, and the Playwright pass above. `check-assistant-voice.mjs`
+  and `check-saath-contacts.mjs` still pass. NOT verified: any signed-in save
+  (no session was created, so the table, server scoring and the delete cascade
+  are only type-checked), screen-reader and keyboard-only quiz play, and the
+  lessons themselves have had no clinical or Hindi review. No AI provider exists
+  here, so every answer came from the curated library.

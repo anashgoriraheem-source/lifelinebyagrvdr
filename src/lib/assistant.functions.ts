@@ -377,6 +377,7 @@ export const askAssistant = createServerFn({ method: "POST" })
         contacts: library.contacts,
         contactIntent: library.contactIntent,
         contactQuestion: library.contactQuestion,
+        academyLessons: library.academyLessons,
         triage: finalTriage,
         limitation:
           locale.code !== "en"

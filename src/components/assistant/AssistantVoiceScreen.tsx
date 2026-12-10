@@ -59,6 +59,8 @@ interface Turn {
   understood?: string;
   /** Verified Saath records retrieved for this turn, shown as contact cards. */
   contacts?: SaathContact[];
+  /** Academy lessons that explain the same topic, offered after the answer. */
+  academy?: { id: string; title: { en: string; hi: string } }[];
   /** Speech-recognition fixes applied to the person's words. */
   corrections?: SpeechCorrection[];
 }
@@ -78,11 +80,17 @@ const ERSS = EMERGENCY_DIRECTORY.find((entry) => entry.id === "erss-112");
 interface Props {
   /** From `?guide=`, validated by the route. Renders the guide over the orb. */
   guideId?: string;
+  /**
+   * From `?q=`, validated by the route. A question carried over from the
+   * Academy: it opens the composer with the text already typed. Nothing is sent
+   * until the person presses send.
+   */
+  initialQuestion?: string;
   /** Hide the sheet; the route clears the search parameter. */
   onCloseGuide: () => void;
 }
 
-export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
+export function AssistantVoiceScreen({ guideId, initialQuestion, onCloseGuide }: Props) {
   const { t, locale, tag, formatDateTime, setLanguage, locales } = useI18n();
   const navigate = useNavigate();
   const ask = useServerFn(askAssistant);
@@ -94,8 +102,8 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
     startingEmergency.current ? { ...base, emergency: true } : base,
   );
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [draft, setDraft] = useState("");
-  const [textOpen, setTextOpen] = useState(false);
+  const [draft, setDraft] = useState(initialQuestion ?? "");
+  const [textOpen, setTextOpen] = useState(Boolean(initialQuestion));
   const [speechOn, setSpeechOn] = useState(true);
   // Follow the person's own language by default; an explicit choice wins.
   const [autoLanguage, setAutoLanguage] = useState(true);
@@ -232,6 +240,7 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
             lang: answer.textLanguage ?? "en",
             understood: answer.understanding?.summary || undefined,
             contacts: answer.contacts,
+            academy: answer.academyLessons,
             corrections,
           },
         ];
@@ -652,6 +661,16 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
                 ))}
               </p>
             )}
+            {lastAssistant.academy?.length ? (
+              <p className="av-saath">
+                <span>{locale === "hi" ? "अकादमी में और पढ़ें" : "Learn more in the Academy"}</span>
+                {lastAssistant.academy.map((lesson) => (
+                  <Link key={lesson.id} to="/academy" search={{ lesson: lesson.id }}>
+                    {lesson.title[locale === "hi" ? "hi" : "en"]}
+                  </Link>
+                ))}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -855,6 +874,16 @@ export function AssistantVoiceScreen({ guideId, onCloseGuide }: Props) {
                         <a key={source.id} href={source.url} target="_blank" rel="noreferrer">
                           {source.title}
                         </a>
+                      ))}
+                    </p>
+                  ) : null}
+                  {turn.role === "assistant" && turn.academy?.length ? (
+                    <p className="av-sources">
+                      <span>{locale === "hi" ? "अकादमी में और पढ़ें:" : "Learn more in the Academy:"}</span>{" "}
+                      {turn.academy.map((lesson) => (
+                        <Link key={lesson.id} to="/academy" search={{ lesson: lesson.id }}>
+                          {lesson.title[locale === "hi" ? "hi" : "en"]}
+                        </Link>
                       ))}
                     </p>
                   ) : null}
