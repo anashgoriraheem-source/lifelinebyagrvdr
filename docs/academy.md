@@ -242,6 +242,8 @@ The v1 module catalogue, lessons, search, assistant attachment and
 
 - `src/lib/academyGlossary.ts` holds 117 bilingual terms drawn from the
   curriculum; `GlossaryView` searches both languages and filters by body system.
+  `searchGlossary()` ranks exact and leading term matches above words that only
+  appear inside a definition, so "AED" no longer leads the results for "shock".
   `LessonView` wraps matching terminology in tap-to-explain buttons that open
   the same definition panel inline.
 - `src/data/academy/v2/anatomy.ts` holds eight systems and eighteen organs on
@@ -297,7 +299,7 @@ The v1 module catalogue, lessons, search, assistant attachment and
 
 Verified:
 
-- `npx tsc --noEmit`, `npm test` (34 files / 461 tests, including 49 in
+- `npx tsc --noEmit`, `npm test` (34 files / 461 tests, including 50 in
   `academy2.test.ts` and the updated `academy.test.ts`), `npm run build`.
 - `node scripts/check-academy.mjs` against the dev server at 1265 px and 390 px:
   dashboard, learning path (12 worlds, 5 stages, 45 unit rows of which 23 are

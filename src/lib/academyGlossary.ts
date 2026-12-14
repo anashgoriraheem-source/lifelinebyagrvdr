@@ -253,9 +253,24 @@ const normalise = (value: string): string =>
 export function searchGlossary(query: string, limit = 20): GlossaryEntry[] {
   const needle = normalise(query);
   if (!needle) return GLOSSARY.slice(0, limit);
-  return GLOSSARY.filter((entry) =>
-    normalise(`${entry.term.en} ${entry.term.hi} ${entry.meaning.en} ${entry.meaning.hi}`).includes(needle),
-  ).slice(0, limit);
+  // An exact or leading term match should be first; a word that merely appears
+  // in a definition ("AED" mentions shock) should never outrank the term
+  // itself. Array.prototype.sort is stable, so alphabetical order is kept
+  // within each group.
+  const rank = (entry: GlossaryEntry): number => {
+    const termEn = normalise(entry.term.en);
+    const termHi = normalise(entry.term.hi);
+    if (termEn === needle || termHi === needle) return 0;
+    if (termEn.startsWith(needle) || termHi.startsWith(needle)) return 1;
+    if (termEn.includes(needle) || termHi.includes(needle)) return 2;
+    const meaning = normalise(`${entry.meaning.en} ${entry.meaning.hi}`);
+    return meaning.includes(needle) ? 3 : -1;
+  };
+  return GLOSSARY.map((entry) => ({ entry, rank: rank(entry) }))
+    .filter((row) => row.rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, limit)
+    .map((row) => row.entry);
 }
 
 export function glossarySystemCount(): number {

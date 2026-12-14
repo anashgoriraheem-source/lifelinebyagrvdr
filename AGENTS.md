@@ -850,7 +850,7 @@ and the publishable/service keys; all of them are supplied by compose.
   `clear_my_safety_data()`. `src/integrations/supabase/types.ts` is
   hand-maintained beside the migration.
 - Verified: `tsc --noEmit`, `npm test` (34 files / 461 tests, `academy2.test.ts`
-  49), `npm run build`, and `node scripts/check-academy.mjs` at 1265 px and
+  50), `npm run build`, and `node scripts/check-academy.mjs` at 1265 px and
   390 px — dashboard, 12-world path, 14-part lesson, assessment XP/streak/
   revision/badge persistence, bookmark reload, Hindi route/path/anatomy/glossary,
   lesson search and emergency escalation, glossary, anatomy list, achievements,

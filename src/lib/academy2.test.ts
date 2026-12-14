@@ -549,6 +549,16 @@ describe("glossary", () => {
     expect(searchGlossary("एनाफिलैक्सिस").length).toBeGreaterThan(0);
     expect(searchGlossary("zzzzzz")).toHaveLength(0);
   });
+
+  it("ranks a term match above a word inside a definition", () => {
+    // "AED" used to lead the "shock" results because its meaning mentions shock.
+    const shock = searchGlossary("shock");
+    expect(shock[0].term.en.toLowerCase()).toContain("shock");
+    expect(shock.findIndex((entry) => entry.term.en === "AED")).toBeGreaterThan(0);
+    // An exact term beats a longer term that merely contains it.
+    expect(searchGlossary("stroke")[0].term.en).toBe("Stroke");
+    expect(searchGlossary("sepsis")[0].term.en).toBe("Sepsis");
+  });
 });
 
 describe("notifications", () => {
