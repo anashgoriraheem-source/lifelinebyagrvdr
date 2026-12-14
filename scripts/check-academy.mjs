@@ -1,11 +1,12 @@
 /**
- * Playwright check for the Medical Literacy Academy (/academy).
+ * Playwright check for Lifeline Academy 2.0 (/academy).
  *
  * Drives the real dev server with the real curriculum: no model, no stubbed
- * content. It verifies the home page, the level/module syllabus, a full lesson
- * with its fourteen parts and sources, the quiz and its 75% completion rule,
- * bookmarks, the Hindi switch, emergency escalation on search, and the phone
- * layout at 390 px.
+ * content. It verifies the dashboard, the twelve-world learning path, a
+ * fourteen-part lesson, the assessment engine and its scoring, bookmark
+ * persistence, the glossary, the anatomy explorer, achievements, the exam gate,
+ * the certificate, the Hindi switch and the phone layout at 390 px. Emergency
+ * mode is opened at the end to confirm it is untouched.
  *
  * Run with the dev server on http://localhost:8080:
  *   node scripts/check-academy.mjs
@@ -33,36 +34,83 @@ async function newPage(width, height = 900) {
 const overflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+/** Every published lesson id, used to seed a finished curriculum for the exam flow. */
+const ALL_LESSON_IDS = [
+  "heart-attack-angina",
+  "stroke",
+  "asthma",
+  "diabetes-hypoglycaemia",
+  "seizures",
+  "sepsis",
+  "dengue-malaria-fever",
+  "cells-tissues",
+  "heart-circulation",
+  "infection-basics",
+  "immune-response",
+  "evidence-literacy",
+  "emergency-recognition",
+  "first-aid-foundations",
+  "heat-illness",
+  "scenario-collapse",
+  "cpr-choking",
+  "severe-bleeding-burns",
+  "body-organisation",
+  "vital-signs",
+  "blood-pressure",
+  "medication-safety",
+  "health-myths",
+  "depression-anxiety",
+  "medical-tests",
+  "poisoning",
+  "child-fever",
+  "public-health",
+];
+
 async function openAcademy(page, query = "") {
   await page.goto(`${base}/academy${query}`, { waitUntil: "networkidle" });
-  await page.waitForSelector(".ac-page");
+  await page.waitForSelector(".ac2-page");
 }
 
-async function runQuiz(page) {
-  for (let step = 0; step < 20; step += 1) {
-    if (await page.locator(".ac-quiz--done").count()) return;
-    const model = page.locator(".ac-model .ac-button");
-    if (await model.count()) {
-      await model.first().click();
+/** Answer every question in the cells-tissues check, then finish. */
+async function runLessonCheck(page) {
+  await page.locator("#ac2-check button").click();
+  await page.waitForSelector(".ac2-question");
+  for (let step = 0; step < 12; step += 1) {
+    if (await page.locator(".ac2-result").count()) return;
+    const question = page.locator(".ac2-question");
+    const kind = await question.getAttribute("data-kind");
+    if (await page.locator(".ac2-feedback").count()) {
+      await page.locator(".ac2-feedback .ac2-btn").click();
+      await page.waitForTimeout(120);
       continue;
     }
-    const options = page.locator(".ac-option");
-    if (await page.locator(".ac-feedback").count()) {
-      await page.locator(".ac-quiz-actions button").first().click();
-      continue;
+    if (kind === "match") {
+      const selects = page.locator(".ac2-match select");
+      const count = await selects.count();
+      for (let i = 0; i < count; i += 1) await selects.nth(i).selectOption(String(i));
+    } else if (kind === "sequence" || kind === "multiple-answer") {
+      // The sequence starts in the correct order; the multi-answer question's
+      // first three options are correct. Select them before checking.
+      if (kind === "multiple-answer") {
+        const options = page.locator(".ac2-option");
+        for (let i = 0; i < Math.min(3, await options.count()); i += 1) await options.nth(i).click();
+      }
+    } else if (kind === "fill-in-term") {
+      await page.locator(".ac2-fill input").fill("incubation");
+    } else {
+      await page.locator(".ac2-option").first().click();
     }
-    if (await options.count()) {
-      await options.first().click();
-      await page.locator(".ac-quiz-actions button").first().click();
-      continue;
+    if (kind !== "multiple-choice" && kind !== "true-false" && kind !== "scenario" && kind !== "image" && kind !== "rapid-check") {
+      await page.locator(".ac2-question .ac2-btn-primary").first().click();
     }
-    await page.locator(".ac-quiz-actions button").first().click();
+    await page.waitForTimeout(160);
   }
 }
 
 for (const width of [1265, 390]) {
   const page = await newPage(width, width < 500 ? 844 : 900);
-  await page.evaluate(() => localStorage.clear()).catch(() => {});
+  await page.goto(`${base}/academy`, { waitUntil: "networkidle" });
+  await page.evaluate(() => localStorage.clear());
 
   // ---- Learning shell: six tabs must still fit the fixed bar ----
   await page.goto(`${base}/learn`, { waitUntil: "networkidle" });
@@ -74,154 +122,364 @@ for (const width of [1265, 390]) {
     overflow: await overflow(page),
   };
 
-  // ---- Home ----
+  // ---- Dashboard ----
   await openAcademy(page);
-  await page.evaluate(() => localStorage.removeItem("lifeline:academy:v1"));
-  await openAcademy(page);
-  out[`home-${width}`] = {
+  out[`dashboard-${width}`] = {
+    mode: await page.getAttribute("html", "data-mode"),
     h1: (await page.textContent("h1"))?.trim(),
-    levels: await page.locator(".ac-level-card").count(),
-    recommended: (await page.locator(".ac-recommend-title").first().textContent())?.trim(),
-    searchPresent: await page.locator(".ac-search-row input").count(),
-    emergencyLanes: {
-      mode: await page.getAttribute('a[href="/emergency"].ac-emergency-link', "href").catch(() => null),
-      saath: await page.locator('a[href="/saath"]').count(),
-    },
+    welcome: (await page.textContent(".ac2-hero-body"))?.trim()?.slice(0, 120),
+    level: (await page.textContent(".ac2-level-number"))?.trim(),
+    stats: await page.$$eval(".ac2-stat", (nodes) => nodes.map((n) => n.textContent?.trim())),
+    missions: await page.locator(".ac2-missions li").count(),
+    recommended: (await page.textContent(".ac2-hero-actions .ac2-btn-primary"))?.trim(),
+    worlds: await page.locator(".ac2-size-line").textContent(),
     overflow: await overflow(page),
     errors: page.errors,
   };
-  if (width === 1265) await page.screenshot({ path: "release-evidence/academy-home.png", fullPage: false });
-  if (width === 390) await page.screenshot({ path: "release-evidence/academy-home-mobile.png", fullPage: false });
+  if (width === 1265) await page.screenshot({ path: "release-evidence/academy2-dashboard.png", fullPage: false });
+  if (width === 390) await page.screenshot({ path: "release-evidence/academy2-dashboard-mobile.png", fullPage: false });
 
-  // ---- Search: everyday wording, and an emergency description ----
-  await page.fill(".ac-search-row input", "dil ka daura");
-  await page.locator(".ac-search-button").click();
-  await page.waitForSelector(".ac-results");
-  out[`search-hinglish-${width}`] = {
-    url: new URL(page.url()).search,
-    first: (await page.locator(".ac-result-title").first().textContent())?.trim(),
-    count: await page.locator(".ac-result").count(),
-    reasons: await page.$$eval(".ac-result .ac-tag", (nodes) => nodes.map((n) => n.textContent?.trim())),
-    emergencyAlert: await page.locator(".ac-emergency--search").count(),
+  // ---- Learning path ----
+  await openAcademy(page, "?view=path");
+  await page.waitForSelector(".ac2-world");
+  out[`path-${width}`] = {
+    worlds: await page.locator(".ac2-world").count(),
+    stages: await page.locator(".ac2-stage").count(),
+    units: await page.locator(".ac2-unit").count(),
+    inPreparation: await page.locator('.ac2-unit[data-state="in-preparation"]').count(),
+    plannedTopics: await page.locator(".ac2-planned li").count(),
+    lessons: await page.locator(".ac2-lessons li").count(),
+    unlocked: await page.locator(".ac2-unit:not([data-state='in-preparation']):not([data-locked])").count(),
+    lockedHint: (await page.textContent(".ac2-unlock-hint").catch(() => null))?.trim()?.slice(0, 80),
     overflow: await overflow(page),
+    errors: page.errors,
   };
+  if (width === 1265) await page.screenshot({ path: "release-evidence/academy2-path.png", fullPage: false });
 
-  await page.fill(".ac-search-row input", "my father is unconscious and not breathing");
-  await page.locator(".ac-search-button").click();
-  await page.waitForSelector(".ac-alert, .ac-emergency--search").catch(() => {});
-  out[`search-emergency-${width}`] = {
-    alert: await page.locator(".ac-emergency--search").count(),
-    alertText: (await page.locator(".ac-emergency--search strong").first().textContent())?.trim(),
-    modeHref: await page.getAttribute('.ac-emergency--search a[href="/emergency"]', "href"),
-    saathHref: await page.getAttribute('.ac-emergency--search a[href="/saath"]', "href"),
-    results: await page.locator(".ac-result").count(),
-    overflow: await overflow(page),
-  };
-
-  await page.fill(".ac-search-row input", "qwertyzzzz");
-  await page.locator(".ac-search-button").click();
-  await page.waitForSelector(".ac-empty-block");
-  out[`search-empty-${width}`] = {
-    text: (await page.locator(".ac-empty-block p").first().textContent())?.trim(),
-    emergencyAlert: await page.locator(".ac-emergency--search").count(),
-  };
-
-  // ---- Lesson ----
-  await openAcademy(page, "?lesson=asthma");
-  await page.waitForSelector(".ac-lesson-title");
+  // ---- Lesson: fourteen parts, terminology, sources ----
+  await openAcademy(page, "?lesson=cells-tissues");
+  await page.waitForSelector(".ac2-lesson");
+  const partTitles = await page.$$eval(".ac2-part h2", (nodes) => nodes.map((n) => n.textContent?.trim()));
+  const termButtons = await page.locator(".ac2-term").count();
+  if (termButtons > 0) {
+    await page.locator(".ac2-term").first().click();
+    await page.waitForTimeout(150);
+  }
   out[`lesson-${width}`] = {
-    title: (await page.textContent(".ac-lesson-title"))?.trim(),
-    review: (await page.textContent(".ac-review-badge"))?.trim(),
-    reviewNote: (await page.textContent(".ac-review-note"))?.trim()?.slice(0, 120),
-    parts: await page.locator(".ac-part").count(),
-    partTitles: await page.$$eval(".ac-part-title", (nodes) => nodes.map((n) => n.textContent?.trim())),
-    symptoms: await page.locator(".ac-symptom").count(),
-    emergencySymptoms: await page.locator('.ac-symptom[data-tone="emergency"]').count(),
-    sources: await page.locator(".ac-sources a").count(),
-    sourceHrefs: await page.$$eval(".ac-sources a", (nodes) => nodes.map((n) => n.getAttribute("href"))),
-    reviewBox: (await page.textContent(".ac-review-box"))?.trim()?.slice(0, 160),
-    quizQuestions: await page.locator(".ac-quiz .ac-tag").count(),
+    title: (await page.textContent(".ac2-lesson h1"))?.trim(),
+    review: (await page.textContent(".ac2-lesson-head .ac2-chip"))?.trim(),
+    reviewNote: (await page.textContent(".ac2-review-note"))?.trim()?.slice(0, 120),
+    parts: partTitles.length,
+    partTitles,
+    toc: await page.locator(".ac2-toc a").count(),
+    tabTerms: termButtons,
+    termPanel: (await page.textContent(".ac2-term-panel").catch(() => null))?.trim()?.slice(0, 100),
+    emergency: await page.locator('.ac2-emergency-inline a[href="tel:112"]').count(),
+    sources: await page.locator(".ac2-sources a").count(),
+    sourceHrefs: await page.$$eval(".ac2-sources a", (nodes) => nodes.map((n) => n.getAttribute("href"))),
+    reviewBox: (await page.textContent(".ac2-review-box"))?.trim()?.slice(0, 160),
     overflow: await overflow(page),
     errors: page.errors,
   };
-  if (width === 1265) await page.screenshot({ path: "release-evidence/academy-lesson.png", fullPage: false });
+  if (width === 1265) await page.screenshot({ path: "release-evidence/academy2-lesson.png", fullPage: false });
 
-  // ---- Quiz, completion and storage ----
-  await runQuiz(page);
-  const scoreText = (await page.textContent(".ac-score"))?.trim();
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("lifeline:academy:v1") || "{}"));
-  out[`quiz-${width}`] = {
+  // ---- Assessment, scoring, XP, streak, persistence ----
+  await runLessonCheck(page);
+  const scoreText = (await page.textContent(".ac2-big-number"))?.trim();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}"));
+  out[`assessment-${width}`] = {
     score: scoreText,
-    passNote: (await page.textContent(".ac-quiz--done p:last-of-type"))?.trim()?.slice(0, 100),
-    record: stored.asthma ?? null,
+    chips: await page.$$eval(".ac2-result-chips .ac2-chip", (nodes) => nodes.map((n) => n.textContent?.trim())),
+    storedXp: stored.xp,
+    storedStreak: stored.streak?.current,
+    goalMet: stored.streak?.history?.[Object.keys(stored.streak.history ?? {})[0]]?.goalMet,
+    completion: stored.completions?.["cells-tissues"] ?? null,
+    xpEvents: Object.keys(stored.xpEvents ?? {}).length,
+    attempts: stored.attempts?.length,
+    revision: Object.keys(stored.revision ?? {}).length,
+    achievements: Object.keys(stored.achievements ?? {}),
   };
 
   // ---- Bookmark + reload persistence ----
-  await page.locator(".ac-bookmark").click();
-  const pressed = await page.getAttribute(".ac-bookmark", "aria-pressed");
+  await openAcademy(page, "?lesson=cells-tissues");
+  await page.waitForSelector(".ac2-lesson-head");
+  const bookmark = page.locator(".ac2-lesson-head .ac2-btn");
+  await bookmark.click();
+  const pressed = await bookmark.getAttribute("aria-pressed");
   await page.reload({ waitUntil: "networkidle" });
   out[`bookmark-${width}`] = {
     pressed,
-    afterReload: await page.getAttribute(".ac-bookmark", "aria-pressed"),
-    persisted: await page.evaluate(() => Boolean(JSON.parse(localStorage.getItem("lifeline:academy:v1") || "{}").asthma?.bookmarked)),
+    afterReload: await page.locator(".ac2-lesson-head .ac2-btn").getAttribute("aria-pressed"),
+    persisted: await page.evaluate(() =>
+      Boolean(JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").bookmarks?.["cells-tissues"]),
+    ),
   };
 
   // ---- Hindi switch ----
-  await page.locator(".ac-lang button", { hasText: "हिन्दी" }).click();
+  await page.locator(".ac2-lang button", { hasText: "हिन्दी" }).click();
   await page.waitForTimeout(400);
-  out[`hindi-${width}`] = {
+  const hindiLesson = {
     lang: await page.getAttribute("html", "lang"),
+    dir: await page.getAttribute("html", "dir"),
     stored: await page.evaluate(() => localStorage.getItem("lifeline:locale")),
-    title: (await page.textContent(".ac-lesson-title"))?.trim(),
-    partTitles: await page.$$eval(".ac-part-title", (nodes) => nodes.slice(0, 3).map((n) => n.textContent?.trim())),
-    quiz: (await page.textContent(".ac-quiz--done h3").catch(() => null))?.trim(),
-    bookmark: (await page.textContent(".ac-bookmark"))?.trim(),
+    title: (await page.textContent(".ac2-lesson h1"))?.trim(),
+    parts: await page.$$eval(".ac2-part h2", (nodes) => nodes.slice(0, 3).map((n) => n.textContent?.trim())),
     overflow: await overflow(page),
   };
-  if (width === 390) await page.screenshot({ path: "release-evidence/academy-lesson-hindi-mobile.png", fullPage: false });
+  if (width === 390) await page.screenshot({ path: "release-evidence/academy2-lesson-hindi-mobile.png", fullPage: false });
+  await openAcademy(page, "?view=path");
+  await page.waitForSelector(".ac2-world");
+  const hindiPath = {
+    world: (await page.textContent(".ac2-world h3"))?.trim(),
+    unit: (await page.textContent(".ac2-unit h4"))?.trim(),
+    lesson: (await page.textContent(".ac2-lessons li"))?.trim()?.slice(0, 60),
+  };
+  await openAcademy(page, "?view=anatomy");
+  const hindiAnatomy = {
+    title: (await page.textContent(".ac2-anatomy-detail h2"))?.trim(),
+    section: (await page.textContent(".ac2-anatomy-detail h3"))?.trim(),
+    organs: (await page.textContent(".ac2-organ-list button"))?.trim(),
+  };
+  await openAcademy(page, "?view=glossary");
+  const hindiGlossary = {
+    term: (await page.textContent(".ac2-glossary-list h2"))?.trim(),
+    meaning: (await page.textContent(".ac2-glossary-list p"))?.trim()?.slice(0, 60),
+  };
+  out[`hindi-${width}`] = { ...hindiLesson, path: hindiPath, anatomy: hindiAnatomy, glossary: hindiGlossary };
+  await page.locator(".ac2-lang button", { hasText: "English" }).click();
+  await page.waitForTimeout(300);
 
-  // ---- Completion state (seeded local record; the 75% rule itself is unit tested) ----
-  await page.evaluate(() => {
-    const key = "lifeline:academy:v1";
-    const data = JSON.parse(localStorage.getItem(key) || "{}");
-    data.asthma = {
-      ...(data.asthma || {}),
-      lessonId: "asthma",
-      viewedAt: new Date().toISOString(),
-      completedAt: new Date().toISOString(),
-      bestCorrect: 4,
-      totalQuestions: 4,
-      quizAttempts: 1,
-      bookmarked: true,
-      lastQuestionIndex: 4,
-    };
-    localStorage.setItem(key, JSON.stringify(data));
-  });
-
-  // ---- Curriculum and progress ----
-  await openAcademy(page, "?view=curriculum");
-  await page.waitForSelector(".ac-module");
-  out[`curriculum-${width}`] = {
-    levels: await page.locator(".ac-level-section").count(),
-    modules: await page.locator(".ac-module").count(),
-    lessons: await page.locator(".ac-lesson-link").count(),
-    inPreparation: await page.locator('.ac-module[data-state="in-preparation"]').count(),
-    moduleState: await page.$$eval(".ac-module-state", (nodes) => nodes.map((n) => n.textContent?.trim())),
-    prepNote: (await page.locator(".ac-prep").first().textContent())?.trim()?.slice(0, 100),
+  // ---- Search: real results, emergency escalation first ----
+  await openAcademy(page, "?view=search&q=asthma");
+  const searchResults = await page.locator(".ac-result").count();
+  const benignEmergency = await page.locator(".ac-emergency--search").count();
+  await openAcademy(page, "?view=search&q=chest%20pain");
+  out[`search-${width}`] = {
+    results: searchResults,
+    benignEmergency,
+    emergency: await page.locator(".ac-emergency--search").count(),
+    emergencyHref: await page.getAttribute(".ac-emergency-link", "href").catch(() => null),
+    urgentResults: await page.locator(".ac-result").count(),
     overflow: await overflow(page),
     errors: page.errors,
   };
 
-  await openAcademy(page, "?view=progress");
-  await page.waitForSelector(".ac-page");
-  out[`progress-${width}`] = {
-    stats: await page.$$eval(".ac-stat", (nodes) => nodes.map((n) => n.textContent?.trim())),
-    rows: await page.locator(".ac-table--progress tbody tr").count(),
-    rowText: (await page.locator(".ac-table--progress tbody tr").first().textContent())?.trim(),
-    reset: await page.locator(".ac-danger").count(),
+  // ---- Glossary ----
+  await openAcademy(page, "?view=glossary");
+  const glossaryCount = await page.locator(".ac2-glossary-list > li").count();
+  await page.fill(".ac2-search input", "heart");
+  await page.waitForTimeout(250);
+  out[`glossary-${width}`] = {
+    terms: glossaryCount,
+    filtered: await page.locator(".ac2-glossary-list > li").count(),
+    first: (await page.textContent(".ac2-glossary-list h2").catch(() => null))?.trim(),
     overflow: await overflow(page),
+    errors: page.errors,
   };
 
+  // ---- Anatomy explorer ----
+  await openAcademy(page, "?view=anatomy");
+  const markerCount = await page.locator(".ac2-marker").count();
+  const organButtons = page.locator(".ac2-organ-list button");
+  const organCount = await organButtons.count();
+  const chosenName = (await organButtons.nth(1).textContent())?.trim();
+  await organButtons.nth(1).click();
+  await page.waitForTimeout(150);
+  const detailAfterPick = (await page.textContent(".ac2-anatomy-detail h2"))?.trim();
+  await page.locator(".ac2-view-toggle button").nth(1).click();
+  await page.waitForTimeout(150);
+  const backViewOrgans = await page.locator(".ac2-organ-list button").count();
+  const backViewMarkers = await page.locator(".ac2-marker").count();
+  out[`anatomy-${width}`] = {
+    markers: markerCount,
+    organButtons: organCount,
+    chosenName,
+    detailAfterPick,
+    backViewOrgans,
+    backViewMarkers,
+    systems: await page.locator(".ac2-filters button").count(),
+    detail: (await page.textContent(".ac2-anatomy-detail h2"))?.trim(),
+    sections: await page.locator(".ac2-anatomy-detail h3").count(),
+    overflow: await overflow(page),
+    errors: page.errors,
+  };
+
+  // ---- Achievements and streak calendar ----
+  await openAcademy(page, "?view=achievements");
+  out[`achievements-${width}`] = {
+    badges: await page.locator(".ac2-badge-grid > li").count(),
+    unlocked: await page.locator('.ac2-badge-grid > li[data-unlocked="true"]').count(),
+    milestones: await page.locator(".ac2-milestones li").count(),
+    calendar: await page.locator(".ac2-calendar li").count(),
+    streak: (await page.textContent(".ac2-streak-head .ac2-big-number"))?.trim(),
+    overflow: await overflow(page),
+    errors: page.errors,
+  };
+
+  // ---- Revision with a real due item, seeded for the UI only ----
+  await page.evaluate(() => {
+    const key = "lifeline:academy2:v1";
+    const data = JSON.parse(localStorage.getItem(key) || "{}");
+    data.revision = data.revision || {};
+    data.revision["cells-tissues:q1"] = {      questionId: "q1",
+      lessonId: "cells-tissues",
+      dueAt: new Date(Date.now() - 60_000).toISOString(),
+      intervalDays: 0,
+      ease: 2.3,
+      lapses: 1,
+      lastReviewedAt: null,
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await openAcademy(page, "?view=revision");
+  out[`revision-${width}`] = {
+    due: await page.locator(".ac2-question").count(),
+    source: (await page.textContent(".ac2-revision-source").catch(() => null))?.trim()?.slice(0, 100),
+    overflow: await overflow(page),
+    errors: page.errors,
+  };
+
+  // ---- Reminders (permission granted for this context; delivery is real) ----
+  await page.context().grantPermissions(["notifications"]);
+  await openAcademy(page, "?view=reminders");
+  const remindedPermission = (await page.textContent(".ac2-reminder-permission .ac2-chip"))?.trim();
+  await page.locator("button:has-text('Send one reminder now')").click();
+  await page.waitForTimeout(500);
+  out[`reminders-${width}`] = {
+    permission: remindedPermission,
+    browserPermission: await page.evaluate(() => (typeof Notification === "undefined" ? "undefined" : Notification.permission)),
+    testResult: (await page.textContent(".ac2-banner").catch(() => null))?.trim(),
+    kinds: await page.locator(".ac2-checks input").count(),
+    time: await page.inputValue(".ac2-field input[type='time']"),
+    note: (await page.textContent(".ac2-reminders .ac2-hint:last-of-type"))?.trim()?.slice(0, 160),
+    overflow: await overflow(page),
+    errors: page.errors,
+  };
+
+  // ---- Exam gate ----
+  await openAcademy(page, "?view=exam");
+  out[`exam-${width}`] = {
+    requirement: (await page.textContent(".ac2-exam .ac2-hint"))?.trim()?.slice(0, 80),
+    startDisabled: await page.locator(".ac2-exam .ac2-btn:disabled").count(),
+    passMark: (await page.textContent(".ac2-exam"))?.includes("80%"),
+    overflow: await overflow(page),
+    errors: page.errors,
+  };
+
+  // ---- Certificate from a passed exam record (exam grading is unit tested) ----
+  await page.evaluate(() => {
+    const key = "lifeline:academy2:v1";
+    const data = JSON.parse(localStorage.getItem(key) || "{}");
+    data.finalExam = {
+      passedAt: new Date().toISOString(),
+      score: 18,
+      total: 20,
+      percent: 90,
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await openAcademy(page, "?view=certificate");
+  out[`certificate-${width}`] = {
+    mark: (await page.textContent(".ac2-cert-mark"))?.trim(),
+    title: (await page.textContent(".ac2-certificate h2"))?.trim(),
+    name: (await page.textContent(".ac2-cert-name"))?.trim(),
+    onlyNote: (await page.textContent(".ac2-cert-foot"))?.trim()?.slice(0, 160),
+    download: await page.locator(".ac2-certificate-page .ac2-btn").count(),
+    overflow: await overflow(page),
+    errors: page.errors,
+  };
+  if (width === 1265) await page.screenshot({ path: "release-evidence/academy2-certificate.png", fullPage: false });
+
+  // ---- Final examination end to end (gate unlocked by completing every lesson) ----
+  await page.evaluate((ids) => {
+    const key = "lifeline:academy2:v1";
+    const data = JSON.parse(localStorage.getItem(key) || "{}");
+    data.finalExam = null;
+    data.completions = data.completions || {};
+    const at = new Date().toISOString();
+    for (const id of ids) {
+      data.completions[id] = data.completions[id] || {
+        lessonId: id,
+        completedAt: at,
+        bestCorrect: 4,
+        totalQuestions: 4,
+        mastery: 100,
+        attempts: 1,
+        lastAttemptAt: at,
+      };
+    }
+    localStorage.setItem(key, JSON.stringify(data));
+  }, ALL_LESSON_IDS);
+  await openAcademy(page, "?view=exam");
+  const examUnlocked = (await page.locator(".ac2-exam .ac2-hint").first().textContent())?.trim()?.slice(0, 80);
+  const startButton = page.locator(".ac2-exam .ac2-btn-primary");
+  const startEnabled = (await startButton.count()) > 0 && !(await startButton.first().isDisabled());
+  if (startEnabled) {
+    await startButton.first().click();
+    await page.waitForSelector(".ac2-question");
+    let steps = 0;
+    let seen = 0;
+    while (steps < 60 && !(await page.locator(".ac2-exam .ac2-big-number").count())) {
+      steps += 1;
+      if (await page.locator(".ac2-feedback").count()) {
+        await page.locator(".ac2-feedback .ac2-btn").click();
+        await page.waitForTimeout(70);
+        continue;
+      }
+      const question = page.locator(".ac2-question");
+      if (!(await question.count())) break;
+      seen += 1;
+      const kind = await question.getAttribute("data-kind");
+      if (kind === "match") {
+        const selects = page.locator(".ac2-match select");
+        const count = await selects.count();
+        for (let i = 0; i < count; i += 1) await selects.nth(i).selectOption(String(i));
+        await page.locator(".ac2-question .ac2-btn-primary").first().click();
+      } else if (kind === "fill-in-term") {
+        await page.locator(".ac2-fill input").fill("test");
+        await page.locator(".ac2-question .ac2-btn-primary").first().click();
+      } else if (kind === "sequence") {
+        await page.locator(".ac2-question .ac2-btn-primary").first().click();
+      } else if (kind === "multiple-answer") {
+        await page.locator(".ac2-option").first().click();
+        await page.locator(".ac2-question .ac2-btn-primary").first().click();
+      } else {
+        await page.locator(".ac2-option").first().click();
+      }
+      await page.waitForTimeout(70);
+    }
+    const examStored = await page.evaluate(() => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").finalExam ?? null);
+    out[`exam-run-${width}`] = {
+      unlocked: startEnabled,
+      questionsSeen: seen,
+      result: (await page.textContent(".ac2-exam .ac2-big-number").catch(() => null))?.trim(),
+      chips: await page.$$eval(".ac2-exam .ac2-result-chips .ac2-chip", (nodes) => nodes.map((n) => n.textContent?.trim())),
+      stored: examStored,
+      certificateButton: await page.locator(".ac2-exam .ac2-btn-primary").count(),
+      overflow: await overflow(page),
+      errors: page.errors,
+    };
+  } else {
+    out[`exam-run-${width}`] = { startEnabled, hint: examUnlocked };
+  }
+
+  await page.contextRef.close();
+}
+
+// ---- Emergency mode is unchanged and still reachable ----
+{
+  const page = await newPage(1265, 900);
+  await page.goto(`${base}/emergency`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(600);
+  out.emergency = {
+    mode: await page.getAttribute("html", "data-mode"),
+    title: (await page.textContent("h1").catch(() => null))?.trim(),
+    sosControl: await page.locator(".ll-sos-button").count(),
+    sosLabel: await page.getAttribute(".ll-sos-button", "aria-label"),
+    academyLinks: await page.locator('a[href^="/academy"]').count(),
+    overflow: await overflow(page),
+    errors: page.errors,
+  };
   await page.contextRef.close();
 }
 

@@ -365,6 +365,285 @@ export type Database = {
           },
         ]
       }
+      academy_achievements: {
+        Row: {
+          achievement_id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Update: {
+          achievement_id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      academy_activity: {
+        Row: {
+          activity_date: string
+          goal_met: boolean
+          lessons_completed: number
+          user_id: string
+          xp: number
+        }
+        Insert: {
+          activity_date: string
+          goal_met?: boolean
+          lessons_completed?: number
+          user_id?: string
+          xp?: number
+        }
+        Update: {
+          activity_date?: string
+          goal_met?: boolean
+          lessons_completed?: number
+          user_id?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      academy_attempts: {
+        Row: {
+          answered_at: string
+          correct: boolean
+          id: number
+          kind: string
+          lesson_id: string
+          question_id: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          answered_at?: string
+          correct: boolean
+          id?: number
+          kind: string
+          lesson_id: string
+          question_id: string
+          source?: string
+          user_id?: string
+        }
+        Update: {
+          answered_at?: string
+          correct?: boolean
+          id?: number
+          kind?: string
+          lesson_id?: string
+          question_id?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      academy_completions: {
+        Row: {
+          attempts: number
+          best_correct: number
+          completed_at: string | null
+          last_attempt_at: string
+          lesson_id: string
+          mastery: number
+          total_questions: number
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          best_correct?: number
+          completed_at?: string | null
+          last_attempt_at?: string
+          lesson_id: string
+          mastery?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Update: {
+          attempts?: number
+          best_correct?: number
+          completed_at?: string | null
+          last_attempt_at?: string
+          lesson_id?: string
+          mastery?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      academy_mission_claims: {
+        Row: {
+          claim_key: string
+          claim_value: string
+          claimed_on: string
+          user_id: string
+        }
+        Insert: {
+          claim_key: string
+          claim_value: string
+          claimed_on?: string
+          user_id?: string
+        }
+        Update: {
+          claim_key?: string
+          claim_value?: string
+          claimed_on?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      academy_notification_prefs: {
+        Row: {
+          daily: boolean
+          enabled: boolean
+          language: string
+          milestones: boolean
+          new_content: boolean
+          reminder_time: string
+          sent: Json
+          streak: boolean
+          timezone: string
+          updated_at: string
+          user_id: string
+          weekly: boolean
+        }
+        Insert: {
+          daily?: boolean
+          enabled?: boolean
+          language?: string
+          milestones?: boolean
+          new_content?: boolean
+          reminder_time?: string
+          sent?: Json
+          streak?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekly?: boolean
+        }
+        Update: {
+          daily?: boolean
+          enabled?: boolean
+          language?: string
+          milestones?: boolean
+          new_content?: boolean
+          reminder_time?: string
+          sent?: Json
+          streak?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekly?: boolean
+        }
+        Relationships: []
+      }
+      academy_profiles: {
+        Row: {
+          bookmarks: Json
+          content_version_seen: string | null
+          created_at: string
+          current_streak: number
+          daily_goal: number
+          final_exam: Json | null
+          freezes: number
+          last_goal_date: string | null
+          last_lesson_id: string | null
+          longest_streak: number
+          updated_at: string
+          user_id: string
+          xp: number
+        }
+        Insert: {
+          bookmarks?: Json
+          content_version_seen?: string | null
+          created_at?: string
+          current_streak?: number
+          daily_goal?: number
+          final_exam?: Json | null
+          freezes?: number
+          last_goal_date?: string | null
+          last_lesson_id?: string | null
+          longest_streak?: number
+          updated_at?: string
+          user_id?: string
+          xp?: number
+        }
+        Update: {
+          bookmarks?: Json
+          content_version_seen?: string | null
+          created_at?: string
+          current_streak?: number
+          daily_goal?: number
+          final_exam?: Json | null
+          freezes?: number
+          last_goal_date?: string | null
+          last_lesson_id?: string | null
+          longest_streak?: number
+          updated_at?: string
+          user_id?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      academy_revision: {
+        Row: {
+          due_at: string
+          ease: number
+          interval_days: number
+          lapses: number
+          last_reviewed_at: string | null
+          lesson_id: string
+          question_id: string
+          user_id: string
+        }
+        Insert: {
+          due_at: string
+          ease?: number
+          interval_days?: number
+          lapses?: number
+          last_reviewed_at?: string | null
+          lesson_id: string
+          question_id: string
+          user_id?: string
+        }
+        Update: {
+          due_at?: string
+          ease?: number
+          interval_days?: number
+          lapses?: number
+          last_reviewed_at?: string | null
+          lesson_id?: string
+          question_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      academy_xp_events: {
+        Row: {
+          amount: number
+          created_at: string
+          event_key: string
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          event_key: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          event_key?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       practice_progress: {
         Row: {
           attempts: number

@@ -801,3 +801,66 @@ and the publishable/service keys; all of them are supplied by compose.
   are only type-checked), screen-reader and keyboard-only quiz play, and the
   lessons themselves have had no clinical or Hindi review. No AI provider exists
   here, so every answer came from the curated library.
+
+## Lifeline Academy 2.0 (`/academy`)
+
+- The learning path, gamification and server tables are an extension layer over
+  the v1 academy: `src/data/academy/v2/worlds.ts` (5 stages, 12 worlds, 44
+  units, `ACADEMY_CONTENT_VERSION` `2026.12.2`), `src/data/academy/v2/index.ts`
+  (`ACADEMY2_PATH`, `unitIsUnlocked` at 60% of the previous unit,
+  `academy2ContentIssues()`), `src/lib/academy2.ts` (pure engine),
+  `src/lib/academy2Storage.ts`, `src/lib/academyAssessment.ts`,
+  `src/lib/academyGlossary.ts`, `src/lib/academyNotifications.ts` and
+  `src/lib/academy2.functions.ts`. Keep v1 lessons, search, assistant
+  attachment and `academy_progress` working; `?view=home|curriculum|progress`
+  still maps to dashboard/path.
+- 28 lessons are published (the original 18 plus `lessons/expanded-a…d.ts`).
+  Unwritten subjects are `planned: Bi[]` on a unit and render "In preparation";
+  never add a lesson id to `lessonIds` without a real lesson, and never list a
+  published lesson outside exactly one unit. `academy.test.ts` and
+  `academy2.test.ts` enforce both. Every lesson stays
+  `awaiting-clinical-review` with no reviewer name; nothing here is clinically
+  or Hindi reviewed.
+- Ten assessment formats are graded only in `src/lib/academyAssessment.ts`.
+  The browser sends raw answers; `gradeAcademy2Assessment` regrades them on the
+  server and writes the completion, so a client percentage is never trusted.
+  Completion is best-of at 75%, mastery tiers are 75/90, the final exam passes
+  at 80% and unlocks at 80% of published lessons.
+- XP is event-sourced: one unique `event_key` per award, `xp` is derived from
+  `xpEvents`, replaying an assessment or revision must not award again. A streak
+  moves only on a day whose daily goal was really met, in the learner's time
+  zone; freezes are optional and nothing punishes a missed day.
+- Revision rows are keyed `revisionKey(lessonId, questionId)` — composite,
+  because every lesson numbers its questions q1…qn. Do not key them by the bare
+  question id on the client or in the database; the migration's
+  `academy_revision` primary key is `(user_id, lesson_id, question_id)` and an
+  idempotent `ALTER` repairs an older `(user_id, question_id)` table.
+- Anatomy markers can overlap on a real body outline, so `AnatomyView` also
+  renders an `ac2-organ-list` of every visible organ; do not remove that list
+  and do not "fix" overlaps by moving organ coordinates.
+- Notifications are real but in-tab only: `showNotification` through a service
+  worker when one exists, otherwise `new Notification`, deduped by key in
+  `notifications.sent`. There is no push subscription, VAPID key or push server,
+  so closed-app delivery is not implemented and the reminders copy says so in
+  both languages. Never describe reminders as background or closed-app.
+- Signed out, progress is `lifeline:academy2:v1`, seeded once from
+  `lifeline:academy:v1` without deleting it; signed in, it is the nine
+  owner-only tables from
+  `20261214120000_academy2_learning_state.sql`, all removed by
+  `clear_my_safety_data()`. `src/integrations/supabase/types.ts` is
+  hand-maintained beside the migration.
+- Verified: `tsc --noEmit`, `npm test` (34 files / 461 tests, `academy2.test.ts`
+  49), `npm run build`, and `node scripts/check-academy.mjs` at 1265 px and
+  390 px — dashboard, 12-world path, 14-part lesson, assessment XP/streak/
+  revision/badge persistence, bookmark reload, Hindi route/path/anatomy/glossary,
+  lesson search and emergency escalation, glossary, anatomy list, achievements,
+  a real seeded revision item, granted notification permission and a delivered
+  test reminder, the locked gate, the certificate, a full 20-question exam run
+  with no pass stored, Emergency mode unchanged (SOS present, no academy links)
+  and the assistant still offering asthma with `tel:112` first; zero console
+  errors and zero overflow. Evidence: `release-evidence/academy2-*`.
+- NOT verified: any signed-in save or server regrade (no Supabase session or
+  database here), the migration against Postgres, service-worker delivery,
+  closed-app reminders (not implemented), screen-reader or keyboard-only exam
+  play, and any clinical or Hindi review. Do not upgrade those rows without a
+  session, a database and a reviewer.

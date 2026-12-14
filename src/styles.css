@@ -2,6 +2,7 @@
 @import "./styles/lifeline.css";
 @import "./styles/assistant-voice.css";
 @import "./styles/academy.css";
+@import "./styles/academy2.css";
 
 :root {
   color-scheme: dark;

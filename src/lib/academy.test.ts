@@ -67,10 +67,10 @@ describe("academy content integrity", () => {
   });
 
   it("publishes the expected batch and never counts it as clinically reviewed", () => {
-    expect(ACADEMY_LESSONS.length).toBe(18);
-    expect(ACADEMY_INVENTORY.lessons).toBe(18);
+    expect(ACADEMY_LESSONS.length).toBeGreaterThanOrEqual(18);
+    expect(ACADEMY_INVENTORY.lessons).toBe(ACADEMY_LESSONS.length);
     expect(ACADEMY_INVENTORY.clinicallyReviewed).toBe(0);
-    expect(ACADEMY_INVENTORY.awaitingClinicalReview).toBe(18);
+    expect(ACADEMY_INVENTORY.awaitingClinicalReview).toBe(ACADEMY_LESSONS.length);
     expect(ACADEMY_REVIEW.status).toBe("awaiting-clinical-review");
     expect(ACADEMY_REVIEW.reviewedOn).toBeNull();
     expect(ACADEMY_REVIEW.version).toBe("2026.12.1");
@@ -106,6 +106,15 @@ describe("academy content integrity", () => {
         expect(question.explanation.hi.trim(), `${lesson.id}/${question.id} explanation`).not.toBe("");
         if (question.kind === "short-answer") {
           expect(question.modelAnswer?.hi.trim(), `${lesson.id}/${question.id} model answer`).not.toBe("");
+        } else if (question.kind === "fill-in-term") {
+          expect(question.accepted?.length ?? 0, `${lesson.id}/${question.id} accepted forms`).toBeGreaterThan(0);
+        } else if (question.kind === "sequence") {
+          expect(question.items?.length ?? 0, `${lesson.id}/${question.id} items`).toBeGreaterThanOrEqual(2);
+        } else if (question.kind === "match") {
+          expect(question.pairs?.length ?? 0, `${lesson.id}/${question.id} pairs`).toBeGreaterThanOrEqual(2);
+        } else if (question.kind === "multiple-answer") {
+          expect(question.options?.length ?? 0, `${lesson.id}/${question.id} options`).toBeGreaterThanOrEqual(2);
+          expect(question.answers?.length ?? 0, `${lesson.id}/${question.id} answers`).toBeGreaterThanOrEqual(1);
         } else {
           expect(question.options?.length, `${lesson.id}/${question.id} options`).toBeGreaterThanOrEqual(2);
           expect(question.answer, `${lesson.id}/${question.id} answer index`).toBeGreaterThanOrEqual(0);
@@ -297,7 +306,7 @@ describe("academy progress", () => {
 
   it("summarises overall completion without inventing a score", () => {
     const empty = overallAcademyProgress({});
-    expect(empty.lessons).toBe(18);
+    expect(empty.lessons).toBe(ACADEMY_LESSONS.length);
     expect(empty.completed).toBe(0);
     expect(empty.percent).toBe(0);
     const progress = applyQuiz({}, first, 4, 4);
@@ -305,7 +314,7 @@ describe("academy progress", () => {
     expect(summary.completed).toBe(1);
     expect(summary.correct).toBe(4);
     expect(summary.questionsAnswered).toBe(4);
-    expect(summary.percent).toBe(Math.round((1 / 18) * 100));
+    expect(summary.percent).toBe(Math.round((1 / ACADEMY_LESSONS.length) * 100));
   });
 
   it("round-trips device-local progress and ignores corrupt storage", () => {

@@ -39,20 +39,57 @@ export interface AcademyModule {
   topics: Bi[];
 }
 
-export type QuizKind = "multiple-choice" | "true-false" | "scenario" | "short-answer";
+/**
+ * Assessment formats. The first four shipped with the original academy; the
+ * rest are the Academy 2.0 formats. Every format is graded by
+ * `src/lib/academyAssessment.ts`, in the browser and on the server.
+ */
+export type QuizKind =
+  | "multiple-choice"
+  | "true-false"
+  | "scenario"
+  | "short-answer"
+  | "multiple-answer"
+  | "match"
+  | "image"
+  | "sequence"
+  | "fill-in-term"
+  | "rapid-check";
+
+export interface QuizPair {
+  left: Bi;
+  right: Bi;
+}
 
 export interface QuizQuestion {
   id: string;
   kind: QuizKind;
   prompt: Bi;
-  /** Present for multiple-choice, true-false and scenario questions. */
+  /** Present for multiple-choice, true-false, scenario, image and rapid checks. */
   options?: Bi[];
   /** Index into `options` that is correct. */
   answer?: number;
+  /** Every index into `options` that is correct, for multiple-answer questions. */
+  answers?: number[];
+  /** Correct pairs for match questions. The right-hand side is shuffled at runtime. */
+  pairs?: QuizPair[];
+  /** Items in their correct order, for sequence questions. */
+  items?: Bi[];
+  /** Accepted spellings for fill-in-the-term questions (English and Hinglish). */
+  accepted?: string[];
+  /** Identifier of an inline SVG illustration shown above an image question. */
+  imageId?: string;
   /** Present for short-answer questions; the reader compares their own words. */
   modelAnswer?: Bi;
   explanation: Bi;
+  /** Per-option explanation, index-aligned with `options`, so a wrong choice teaches. */
+  whyWrong?: Bi[];
+  /** 1–5, used to balance revision sessions. Defaults to 2. */
+  difficulty?: 1 | 2 | 3 | 4 | 5;
 }
+
+/** A submitted answer. Shape depends on the question kind. */
+export type QuizAnswer = number | number[] | string | null;
 
 export interface LessonTerm {
   term: Bi;
@@ -99,6 +136,8 @@ export interface Lesson {
   /** Part 9: common mistakes and dangerous misconceptions. */
   avoid: Bi[];
   scenario: LessonScenario;
+  /** Optional "did you know" facts. Never used to pad a thin lesson. */
+  facts?: Bi[];
   /** Part 11: terminology, explained simply in both languages. */
   terms: LessonTerm[];
   /** Part 12. */

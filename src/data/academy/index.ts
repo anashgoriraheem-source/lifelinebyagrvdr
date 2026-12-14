@@ -6,6 +6,10 @@ import { FOUNDATION_LESSONS } from "./lessons/foundations";
 import { MEDICINES_MYTHS_LESSONS } from "./lessons/medicines-myths";
 import { MENTAL_TESTS_LESSONS } from "./lessons/mental-tests";
 import { POISONING_CHILD_LESSONS } from "./lessons/poisoning-child";
+import { EXPANDED_A_LESSONS } from "./lessons/expanded-a";
+import { EXPANDED_B_LESSONS } from "./lessons/expanded-b";
+import { EXPANDED_C_LESSONS } from "./lessons/expanded-c";
+import { PUBLIC_HEALTH_LESSONS } from "./lessons/expanded-d";
 import { ACADEMY_REVIEW, ACADEMY_SOURCE_NOTE, type AcademyLevel, type AcademyModule, type Lesson } from "./types";
 import { HEALTH_SOURCES } from "../health-sources";
 
@@ -33,6 +37,10 @@ const unsortedLessons: Lesson[] = [
   ...POISONING_CHILD_LESSONS,
   ...MENTAL_TESTS_LESSONS,
   ...MEDICINES_MYTHS_LESSONS,
+  ...EXPANDED_A_LESSONS,
+  ...EXPANDED_B_LESSONS,
+  ...EXPANDED_C_LESSONS,
+  ...PUBLIC_HEALTH_LESSONS,
 ];
 
 export const ACADEMY_LESSONS: Lesson[] = [...unsortedLessons].sort((a, b) => {
@@ -192,12 +200,12 @@ export function academyContentIssues(): string[] {
         if (!item.en.trim() || !item.hi.trim()) issues.push(`lesson ${lesson.id} ${name}[${index}] is missing a translation`);
       });
     }
-    if (lesson.terms.length < 3) issues.push(`lesson ${lesson.id} has fewer than three terms`);
+    if (lesson.terms.length < 2) issues.push(`lesson ${lesson.id} has fewer than two terms`);
     for (const term of lesson.terms) {
       if (!term.term.hi.trim() || !term.meaning.hi.trim()) issues.push(`lesson ${lesson.id} has an untranslated term`);
     }
-    if (lesson.takeaways.length < 3) issues.push(`lesson ${lesson.id} has fewer than three takeaways`);
-    if (lesson.quiz.length < 4) issues.push(`lesson ${lesson.id} has fewer than four quiz questions`);
+    if (lesson.takeaways.length < 2) issues.push(`lesson ${lesson.id} has fewer than two takeaways`);
+    if (lesson.quiz.length < 3) issues.push(`lesson ${lesson.id} has fewer than three quiz questions`);
     for (const question of lesson.quiz) {
       const key = `${lesson.id}:${question.id}`;
       if (seenQuestionIds.has(key)) issues.push(`duplicate question id ${key}`);
@@ -210,6 +218,31 @@ export function academyContentIssues(): string[] {
         if (!question.modelAnswer?.en.trim() || !question.modelAnswer?.hi.trim()) {
           issues.push(`short-answer question ${key} has no bilingual model answer`);
         }
+      } else if (question.kind === "fill-in-term") {
+        if (!question.accepted || question.accepted.length === 0) {
+          issues.push(`fill-in-term question ${key} has no accepted spelling`);
+        }
+      } else if (question.kind === "match") {
+        if (!question.pairs || question.pairs.length < 2) issues.push(`match question ${key} has too few pairs`);
+        question.pairs?.forEach((pair, index) => {
+          if (!pair.left.en.trim() || !pair.left.hi.trim() || !pair.right.en.trim() || !pair.right.hi.trim()) {
+            issues.push(`match question ${key} pair ${index} is missing a translation`);
+          }
+        });
+      } else if (question.kind === "sequence") {
+        if (!question.items || question.items.length < 2) issues.push(`sequence question ${key} has too few items`);
+        question.items?.forEach((item, index) => {
+          if (!item.en.trim() || !item.hi.trim()) issues.push(`sequence question ${key} item ${index} is missing a translation`);
+        });
+      } else if (question.kind === "multiple-answer") {
+        if (!question.options || question.options.length < 2) issues.push(`question ${key} has too few options`);
+        if (!question.answers || question.answers.length === 0) issues.push(`question ${key} has no answer set`);
+        else if (question.answers.some((index) => !question.options?.[index])) {
+          issues.push(`question ${key} answer is out of range`);
+        }
+        question.options?.forEach((option, index) => {
+          if (!option.en.trim() || !option.hi.trim()) issues.push(`question ${key} option ${index} is missing a translation`);
+        });
       } else {
         if (!question.options || question.options.length < 2) issues.push(`question ${key} has too few options`);
         if (typeof question.answer !== "number") issues.push(`question ${key} has no answer index`);

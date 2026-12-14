@@ -1,0 +1,467 @@
+{
+  "nav-1265": {
+    "tabs": [
+      "Home",
+      "Assistant",
+      "Academy",
+      "Field Guide",
+      "Practice",
+      "Account"
+    ],
+    "tabHeights": [
+      54,
+      54,
+      54,
+      54,
+      54,
+      54
+    ],
+    "barWidth": 560,
+    "overflow": 0
+  },
+  "dashboard-1265": {
+    "mode": "learn",
+    "h1": "Learn the body. Recognise danger. Act early.",
+    "welcome": "Twelve worlds of civilian medical literacy, from how a cell works to what to do when someone collapses. Education only —",
+    "level": "1",
+    "stats": [
+      "Lessons completed0/280%",
+      "Units completed0/220/12 Worlds started",
+      "Assessment score0%0/0 questions",
+      "Average mastery0%Mastery"
+    ],
+    "missions": 3,
+    "recommended": "Start the first lesson",
+    "worlds": "12 worlds · 22 units · 28 lessons · 10 question formats · 2026.12.2",
+    "overflow": 0,
+    "errors": []
+  },
+  "path-1265": {
+    "worlds": 12,
+    "stages": 5,
+    "units": 45,
+    "inPreparation": 23,
+    "plannedTopics": 28,
+    "lessons": 28,
+    "unlocked": 1,
+    "lockedHint": "Complete at least 60% of the previous unit to open this one. (0/60%)",
+    "overflow": 0,
+    "errors": []
+  },
+  "lesson-1265": {
+    "title": "Cells, tissues and organs",
+    "review": "Awaiting clinical review",
+    "reviewNote": "Awaiting clinical review. Every lesson is written from the linked public sources and is awaiting review by a clinician o",
+    "parts": 14,
+    "partTitles": [
+      "What you will learn",
+      "Why it matters",
+      "The science, simply",
+      "Where it happens in the body",
+      "Causes and risk factors",
+      "Signs and symptoms",
+      "Danger signs — act now",
+      "What to do",
+      "Never do this",
+      "How professionals handle it",
+      "Prevention",
+      "Knowledge check",
+      "A real-life scenario",
+      "Summary"
+    ],
+    "toc": 14,
+    "tabTerms": 16,
+    "termPanel": "TissueA group of similar cells doing one job.",
+    "emergency": 1,
+    "sources": 2,
+    "sourceHrefs": [
+      "https://medlineplus.gov/",
+      "https://www.nhs.uk/conditions/"
+    ],
+    "reviewBox": "Lessons are written in Lifeline's own words from the linked public sources. No source text is reproduced. No lesson has been signed off by a clinician. (Guidanc",
+    "overflow": 0,
+    "errors": []
+  },
+  "assessment-1265": {
+    "score": "75% · 3/4 questions",
+    "chips": [
+      "Passed",
+      "+45 XP earned"
+    ],
+    "storedXp": 60,
+    "storedStreak": 1,
+    "goalMet": true,
+    "completion": {
+      "lessonId": "cells-tissues",
+      "completedAt": "2026-12-14T16:36:07.090Z",
+      "bestCorrect": 3,
+      "totalQuestions": 4,
+      "mastery": 75,
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-14T16:36:07.090Z"
+    },
+    "xpEvents": 4,
+    "attempts": 4,
+    "revision": 1,
+    "achievements": [
+      "first-steps"
+    ]
+  },
+  "bookmark-1265": {
+    "pressed": "true",
+    "afterReload": "true",
+    "persisted": true
+  },
+  "hindi-1265": {
+    "lang": "hi-IN",
+    "dir": "ltr",
+    "stored": "hi",
+    "title": "कोशिकाएँ, ऊतक और अंग",
+    "parts": [
+      "आप क्या सीखेंगे",
+      "यह क्यों ज़रूरी है",
+      "विज्ञान, सरल भाषा में"
+    ],
+    "overflow": 0,
+    "path": {
+      "world": "मानव शरीर को समझना",
+      "unit": "शरीर की व्यवस्था",
+      "lesson": "1शरीर कैसे व्यवस्थित हैकोशिकाएँ ऊतक बनाती हैं, ऊतक अंग बनाते"
+    },
+    "anatomy": {
+      "title": "हृदय",
+      "section": "संरचना",
+      "organs": "हृदय"
+    },
+    "glossary": {
+      "term": "प्रतिकूल प्रतिक्रिया",
+      "meaning": "दवा का अनचाहा हानिकारक असर।"
+    }
+  },
+  "search-1265": {
+    "results": 1,
+    "benignEmergency": 0,
+    "emergency": 1,
+    "emergencyHref": "/emergency",
+    "urgentResults": 1,
+    "overflow": 0,
+    "errors": []
+  },
+  "glossary-1265": {
+    "terms": 117,
+    "filtered": 17,
+    "first": "AED",
+    "overflow": 0,
+    "errors": []
+  },
+  "anatomy-1265": {
+    "markers": 11,
+    "organButtons": 11,
+    "chosenName": "Aorta",
+    "detailAfterPick": "Aorta",
+    "backViewOrgans": 6,
+    "backViewMarkers": 6,
+    "systems": 9,
+    "detail": "Aorta",
+    "sections": 4,
+    "overflow": 0,
+    "errors": []
+  },
+  "achievements-1265": {
+    "badges": 9,
+    "unlocked": 0,
+    "milestones": 7,
+    "calendar": 35,
+    "streak": "1 day streak",
+    "overflow": 0,
+    "errors": []
+  },
+  "revision-1265": {
+    "due": 1,
+    "source": "Cells, tissues and organsRevision 1/1",
+    "overflow": 0,
+    "errors": []
+  },
+  "reminders-1265": {
+    "permission": "Browser permission: Granted",
+    "browserPermission": "granted",
+    "testResult": "The browser accepted the reminder.",
+    "kinds": 5,
+    "time": "20:00",
+    "note": "Reminders come from this browser while Lifeline Academy is open. Closed-app delivery needs a push server and VAPID keys, which this build does not have. Nothing",
+    "overflow": 0,
+    "errors": []
+  },
+  "exam-1265": {
+    "requirement": "1 / 23 required lessons completed · 28 published in total",
+    "startDisabled": 1,
+    "passMark": true,
+    "overflow": 0,
+    "errors": []
+  },
+  "certificate-1265": {
+    "mark": "LIFELINE ACADEMY",
+    "title": "LIFELINE ACADEMY — CERTIFICATE OF CIVILIAN MEDICAL LITERACY",
+    "name": "Learner",
+    "onlyNote": "Education only — not a qualification.Educational record only. Lifeline Academy is not an accredited medical or first-aid training provider.",
+    "download": 3,
+    "overflow": 0,
+    "errors": []
+  },
+  "exam-run-1265": {
+    "unlocked": true,
+    "questionsSeen": 20,
+    "result": "45% · 9/20 questions",
+    "chips": [
+      "Not passed this time",
+      "Pass mark: 80%"
+    ],
+    "stored": null,
+    "certificateButton": 0,
+    "overflow": 0,
+    "errors": []
+  },
+  "nav-390": {
+    "tabs": [
+      "Home",
+      "Assistant",
+      "Academy",
+      "Field Guide",
+      "Practice",
+      "Account"
+    ],
+    "tabHeights": [
+      54,
+      54,
+      54,
+      54,
+      54,
+      54
+    ],
+    "barWidth": 378,
+    "overflow": 0
+  },
+  "dashboard-390": {
+    "mode": "learn",
+    "h1": "Learn the body. Recognise danger. Act early.",
+    "welcome": "Twelve worlds of civilian medical literacy, from how a cell works to what to do when someone collapses. Education only —",
+    "level": "1",
+    "stats": [
+      "Lessons completed0/280%",
+      "Units completed0/220/12 Worlds started",
+      "Assessment score0%0/0 questions",
+      "Average mastery0%Mastery"
+    ],
+    "missions": 3,
+    "recommended": "Start the first lesson",
+    "worlds": "12 worlds · 22 units · 28 lessons · 10 question formats · 2026.12.2",
+    "overflow": 0,
+    "errors": []
+  },
+  "path-390": {
+    "worlds": 12,
+    "stages": 5,
+    "units": 45,
+    "inPreparation": 23,
+    "plannedTopics": 28,
+    "lessons": 28,
+    "unlocked": 1,
+    "lockedHint": "Complete at least 60% of the previous unit to open this one. (0/60%)",
+    "overflow": 0,
+    "errors": []
+  },
+  "lesson-390": {
+    "title": "Cells, tissues and organs",
+    "review": "Awaiting clinical review",
+    "reviewNote": "Awaiting clinical review. Every lesson is written from the linked public sources and is awaiting review by a clinician o",
+    "parts": 14,
+    "partTitles": [
+      "What you will learn",
+      "Why it matters",
+      "The science, simply",
+      "Where it happens in the body",
+      "Causes and risk factors",
+      "Signs and symptoms",
+      "Danger signs — act now",
+      "What to do",
+      "Never do this",
+      "How professionals handle it",
+      "Prevention",
+      "Knowledge check",
+      "A real-life scenario",
+      "Summary"
+    ],
+    "toc": 14,
+    "tabTerms": 16,
+    "termPanel": "TissueA group of similar cells doing one job.",
+    "emergency": 1,
+    "sources": 2,
+    "sourceHrefs": [
+      "https://medlineplus.gov/",
+      "https://www.nhs.uk/conditions/"
+    ],
+    "reviewBox": "Lessons are written in Lifeline's own words from the linked public sources. No source text is reproduced. No lesson has been signed off by a clinician. (Guidanc",
+    "overflow": 0,
+    "errors": []
+  },
+  "assessment-390": {
+    "score": "75% · 3/4 questions",
+    "chips": [
+      "Passed",
+      "+45 XP earned"
+    ],
+    "storedXp": 60,
+    "storedStreak": 1,
+    "goalMet": true,
+    "completion": {
+      "lessonId": "cells-tissues",
+      "completedAt": "2026-12-14T16:36:39.442Z",
+      "bestCorrect": 3,
+      "totalQuestions": 4,
+      "mastery": 75,
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-14T16:36:39.442Z"
+    },
+    "xpEvents": 4,
+    "attempts": 4,
+    "revision": 1,
+    "achievements": [
+      "first-steps"
+    ]
+  },
+  "bookmark-390": {
+    "pressed": "true",
+    "afterReload": "true",
+    "persisted": true
+  },
+  "hindi-390": {
+    "lang": "hi-IN",
+    "dir": "ltr",
+    "stored": "hi",
+    "title": "कोशिकाएँ, ऊतक और अंग",
+    "parts": [
+      "आप क्या सीखेंगे",
+      "यह क्यों ज़रूरी है",
+      "विज्ञान, सरल भाषा में"
+    ],
+    "overflow": 0,
+    "path": {
+      "world": "मानव शरीर को समझना",
+      "unit": "शरीर की व्यवस्था",
+      "lesson": "1शरीर कैसे व्यवस्थित हैकोशिकाएँ ऊतक बनाती हैं, ऊतक अंग बनाते"
+    },
+    "anatomy": {
+      "title": "हृदय",
+      "section": "संरचना",
+      "organs": "हृदय"
+    },
+    "glossary": {
+      "term": "प्रतिकूल प्रतिक्रिया",
+      "meaning": "दवा का अनचाहा हानिकारक असर।"
+    }
+  },
+  "search-390": {
+    "results": 1,
+    "benignEmergency": 0,
+    "emergency": 1,
+    "emergencyHref": "/emergency",
+    "urgentResults": 1,
+    "overflow": 0,
+    "errors": []
+  },
+  "glossary-390": {
+    "terms": 117,
+    "filtered": 17,
+    "first": "AED",
+    "overflow": 0,
+    "errors": []
+  },
+  "anatomy-390": {
+    "markers": 11,
+    "organButtons": 11,
+    "chosenName": "Aorta",
+    "detailAfterPick": "Aorta",
+    "backViewOrgans": 6,
+    "backViewMarkers": 6,
+    "systems": 9,
+    "detail": "Aorta",
+    "sections": 4,
+    "overflow": 0,
+    "errors": []
+  },
+  "achievements-390": {
+    "badges": 9,
+    "unlocked": 0,
+    "milestones": 7,
+    "calendar": 35,
+    "streak": "1 day streak",
+    "overflow": 0,
+    "errors": []
+  },
+  "revision-390": {
+    "due": 1,
+    "source": "Cells, tissues and organsRevision 1/1",
+    "overflow": 0,
+    "errors": []
+  },
+  "reminders-390": {
+    "permission": "Browser permission: Granted",
+    "browserPermission": "granted",
+    "testResult": "The browser accepted the reminder.",
+    "kinds": 5,
+    "time": "20:00",
+    "note": "Reminders come from this browser while Lifeline Academy is open. Closed-app delivery needs a push server and VAPID keys, which this build does not have. Nothing",
+    "overflow": 0,
+    "errors": []
+  },
+  "exam-390": {
+    "requirement": "1 / 23 required lessons completed · 28 published in total",
+    "startDisabled": 1,
+    "passMark": true,
+    "overflow": 0,
+    "errors": []
+  },
+  "certificate-390": {
+    "mark": "LIFELINE ACADEMY",
+    "title": "LIFELINE ACADEMY — CERTIFICATE OF CIVILIAN MEDICAL LITERACY",
+    "name": "Learner",
+    "onlyNote": "Education only — not a qualification.Educational record only. Lifeline Academy is not an accredited medical or first-aid training provider.",
+    "download": 3,
+    "overflow": 0,
+    "errors": []
+  },
+  "exam-run-390": {
+    "unlocked": true,
+    "questionsSeen": 20,
+    "result": "45% · 9/20 questions",
+    "chips": [
+      "Not passed this time",
+      "Pass mark: 80%"
+    ],
+    "stored": null,
+    "certificateButton": 0,
+    "overflow": 0,
+    "errors": []
+  },
+  "emergency": {
+    "mode": "emergency",
+    "title": "Emergency help",
+    "sosControl": 1,
+    "sosLabel": "Press and hold to start the SOS countdown",
+    "academyLinks": 0,
+    "overflow": 0,
+    "errors": []
+  },
+  "assistantEducation": {
+    "answer": "Breathing difficulty · low oxygen Help the person sit upright and breathe slowly. 1. Sit upright, leaning slightly forwa",
+    "academyLinks": [
+      {
+        "text": "Asthma and severe breathing difficulty",
+        "href": "/academy?lesson=asthma"
+      }
+    ],
+    "emergencyLink": "tel:112",
+    "overflow": 0,
+    "errors": []
+  }
+}

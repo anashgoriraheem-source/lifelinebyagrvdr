@@ -60,7 +60,9 @@ rest of the app uses and it is remembered.
 preparation" with their planned topics. The current batch:
 
 - 26 modules planned, 15 with lessons, 11 in preparation.
-- 18 lessons, all bilingual, all `awaiting-clinical-review`.
+- 28 lessons, all bilingual, all `awaiting-clinical-review`. Academy 2.0 added
+  ten of them (`lessons/expanded-a.ts` … `expanded-d.ts`) on top of the original
+  eighteen; the six-level syllabus and the 26-module coverage are unchanged.
 - 0 lessons clinically reviewed.
 
 The home page and the curriculum page state those numbers; nothing is presented
@@ -178,3 +180,158 @@ Not verified:
   assistant about this topic" hands the question over; it was exercised as a
   pre-filled composer, and the answer that followed came from the library, not a
   model.
+
+## Academy 2.0 (December 2026)
+
+`/academy` was expanded from a six-level shelf into a gamified learning path.
+The v1 module catalogue, lessons, search, assistant attachment and
+`academy_progress` table are all kept; 2.0 adds a second layer on top.
+
+### Curriculum spine
+
+- `src/data/academy/v2/worlds.ts` defines five difficulty stages (Foundation,
+  Explorer, Practitioner, Advanced Learner, Medical Scholar — educational
+  labels only, never a qualification), twelve worlds and 44 units. A unit lists
+  only written lesson ids in `lessonIds`; unwritten subjects are `planned: Bi[]`
+  and render "In preparation". `ACADEMY_CONTENT_VERSION` is `2026.12.2`.
+- 28 lessons are published across 22 units; 23 units are in preparation and
+  show their planned topics. `unitForLesson()` is a lookup over the spine and
+  `academy2ContentIssues()` fails the test suite if a published lesson is
+  missing from a unit, appears twice, or cites an unknown source id.
+- `src/data/academy/v2/index.ts` builds `ACADEMY2_PATH`, decides whether a unit
+  is unlocked (the first unit, then at least 60% of the previous published
+  unit), and picks the recommended next lesson. Every written lesson is still
+  reachable directly at `/academy?lesson=<id>`.
+- All v2 content is `awaiting-clinical-review` under `ACADEMY_REVIEW` version
+  `2026.12.1`, written in Lifeline's own words from the linked source register.
+  Nothing has been clinically or linguistically signed off.
+
+### Assessment engine
+
+- `src/lib/academyAssessment.ts` grades all ten formats: multiple choice,
+  multiple answer, true/false, match, image identification, sequencing,
+  scenario, fill-in-term, rapid checks and unit tests. `scoreAssessment()`
+  returns per-question results, wrong question ids and self-checked ids.
+- Feedback explains the right option and, where supplied, why each wrong option
+  is wrong (`whyWrongFor`). Short answers are self-checked and excluded from the
+  score in both the client and the server.
+- Mastery is `learning` (< 75%), `practised` (>= 75%) and `mastered` (>= 90%).
+  Completion is best-of at 75% of automatically graded questions. The final
+  examination passes at 80% and unlocks when 80% of published lessons are
+  complete. The server regrades every submitted assessment from the raw answers
+  (`gradeAcademy2Assessment`), so a tampered client score cannot be stored.
+
+### Gamification and revision
+
+- `src/lib/academy2.ts` is the pure engine. XP is event-sourced: every award
+  has a unique `event_key` in `xpEvents`, `normaliseProfile()` rebuilds the
+  displayed total from those events, and replaying an assessment never farms
+  XP. Levels, missions and weekly claims live here too.
+- A streak moves only on a day where the daily XP goal was actually met, using
+  local-date helpers with the learner's time zone. Milestones are 3, 7, 14, 30,
+  50, 100 and 365 days; two freezes are available as an option and nothing
+  punishes a missed day. `streakCalendar()` supplies the history view.
+- Nine achievements (`v2/achievements.ts`), six daily missions and four weekly
+  challenges (`v2/missions.ts`) are deterministic per date/week.
+- Wrong answers create a spaced-repetition row (`revisionKey(lessonId,
+  questionId)` — composite, because every lesson numbers its questions q1…qn),
+  first due ten minutes later, then growing by ease/interval. `revisionKey` is
+  used client-side and by the database primary key.
+
+### Medical dictionary and anatomy explorer
+
+- `src/lib/academyGlossary.ts` holds 117 bilingual terms drawn from the
+  curriculum; `GlossaryView` searches both languages and filters by body system.
+  `LessonView` wraps matching terminology in tap-to-explain buttons that open
+  the same definition panel inline.
+- `src/data/academy/v2/anatomy.ts` holds eight systems and eighteen organs on
+  front and back silhouettes, each with structure, functions, conditions,
+  warning signs and a link to the related lesson. There is no graphic imagery.
+  Markers can overlap on a real body outline, so `AnatomyView` also renders a
+  named organ list for every visible organ; markers raise their z-index when
+  selected. All Hindi copy in that file is UTF-8 and was repaired after a
+  cp1252 mojibake check.
+
+### Notifications
+
+- `src/lib/academyNotifications.ts` decides the single notification that is due
+  (daily goal, streak nudge, weekly recap, streak milestone, new content), dedupes
+  by key in `notifications.sent`, asks for browser permission on request and
+  delivers through the service worker when one is registered, otherwise through
+  `new Notification`. A denied permission is shown as denied.
+- Reminders fire only while the Academy tab is open (the route polls once a
+  minute while visible). There is no push subscription, VAPID key pair or push
+  server in this build, so closed-app delivery is **not implemented**, and the
+  reminders screen says exactly that in both languages. A manual "Send one
+  reminder now" button exercises the real delivery path and reports the real
+  outcome; with permission granted in Playwright it delivered and reported
+  "The browser accepted the reminder."
+
+### Persistence
+
+- Migration
+  `supabase/migrations/20261214120000_academy2_learning_state.sql` creates nine
+  owner-only tables with RLS (`user_id = auth.uid()`), grants nothing to `anon`
+  and extends `clear_my_safety_data()` so "Delete my data" removes all of it.
+  `academy_revision` is keyed `(user_id, lesson_id, question_id)`; an idempotent
+  `ALTER` repairs an earlier table created with `(user_id, question_id)`. The
+  old `academy_progress` table is untouched.
+- Signed out, progress is in `lifeline:academy2:v1` and is seeded once from the
+  v1 record (`seedFromLegacy`) without deleting it. `src/lib/academy2Storage.ts`
+  validates everything read from storage.
+- `src/lib/academy2.functions.ts` loads and saves through owner-scoped upserts;
+  `academy_xp_events` and `academy_attempts` use conflict-ignore so replays are
+  idempotent. `src/integrations/supabase/types.ts` is hand-maintained beside the
+  migration.
+
+### Final certificate
+
+- `ExamView` draws 20 automatically graded questions spread across the published
+  lessons, takes no timer and passes at 80%. The result is stored only on a
+  pass; a later failed retake does not revoke an earlier pass.
+  `CertificateView` renders "LIFELINE ACADEMY — CERTIFICATE OF CIVILIAN MEDICAL
+  LITERACY" with the learner's name and repeats that it is education only, not
+  a qualification, and can be printed/downloaded from the browser.
+
+### Verification (2.0 pass)
+
+Verified:
+
+- `npx tsc --noEmit`, `npm test` (34 files / 461 tests, including 49 in
+  `academy2.test.ts` and the updated `academy.test.ts`), `npm run build`.
+- `node scripts/check-academy.mjs` against the dev server at 1265 px and 390 px:
+  dashboard, learning path (12 worlds, 5 stages, 45 unit rows of which 23 are
+  in preparation, 28 lessons, 1 unlocked unit with the 60% hint), a 14-part
+  lesson with 16 tap-to-explain terms and 2 source links, the evaluation check
+  run to 75% / 3 of 4 with `Passed` and `+45 XP`, stored XP 60, streak 1, goal
+  met, 4 XP events, 4 attempts, 1 revision row and the `first-steps` badge,
+  bookmark persisted across reload, Hindi switch on the lesson plus path,
+  anatomy organ list and glossary in Hindi, lesson search (1 result for asthma;
+  `chest pain` raises the `/emergency` panel and no panel for asthma), glossary
+  (117 terms, 17 for "heart"), anatomy (11 markers + 11 organ buttons, back
+  view 6, 4 detail sections), achievements (9 badges, 7 milestones, 35-day
+  calendar), revision with a seeded due item rendering the right lesson, the
+  reminder permission chip and real test notification, the locked exam gate with
+  "1 / 23 required lessons completed · 28 published in total", the certificate,
+  and a full 20-question final exam run (unlocked with 28 seeded completions,
+  result screen rendered, 45% not passed, nothing stored because no pass).
+  Emergency mode was opened afterwards: SOS press-and-hold button present, no
+  academy links, no overflow. The assistant still attaches the asthma lesson
+  with `tel:112` first. No console errors and zero horizontal overflow at either
+  width.
+- Screenshots and the JSON result are in `release-evidence/academy2-*`.
+
+Not verified:
+
+- Any signed-in save or server regrade: no Supabase session or database was
+  available this pass, so `loadAcademy2`, `saveAcademy2`, `gradeAcademy2Assessment`,
+  the nine tables, their RLS and the revised `clear_my_safety_data()` are
+  type-checked and reviewed only. The migration's `ALTER` was not run against
+  Postgres.
+- A notification delivered through a real service worker (the test used the
+  page `Notification` fallback because no worker was registered in that context).
+- Closed-app or background reminders — not implemented in this build.
+- Screen-reader traversal, keyboard-only exam play, reduced-motion and real
+  device notifications.
+- Clinical or Hindi-language review of any lesson, glossary term, anatomy entry
+  or exam question. None has been reviewed by a clinician or fluent reviewer.

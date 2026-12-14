@@ -263,6 +263,12 @@ function kindLabel(lang: Lang, kind: QuizQuestion["kind"]) {
     "true-false": { en: "True or false", hi: "सही या गलत" },
     scenario: { en: "Scenario", hi: "परिदृश्य" },
     "short-answer": { en: "Short answer", hi: "लघु उत्तर" },
+    "multiple-answer": { en: "Choose all that apply", hi: "सभी सही चुनें" },
+    match: { en: "Match the pairs", hi: "जोड़ी मिलाएँ" },
+    image: { en: "Identify the image", hi: "चित्र पहचानें" },
+    sequence: { en: "Put in order", hi: "क्रम में रखें" },
+    "fill-in-term": { en: "Name the term", hi: "शब्द लिखें" },
+    "rapid-check": { en: "Rapid check", hi: "झटपट जाँच" },
   };
   return pick(lang, labels[kind]);
 }
