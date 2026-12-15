@@ -154,6 +154,20 @@ for (const width of [1265, 390]) {
     streak: (await page.textContent('.la-hud-pill[data-kind="streak"] strong'))?.trim(),
     stats: await page.$$eval(".la-stat-grid .ac2-stat", (nodes) => nodes.map((n) => n.textContent?.trim())),
     missions: await page.locator(".la-quest-list li").count(),
+    ready: (await page.textContent(".la-welcome-sub"))?.trim(),
+    quote: (await page.textContent(".la-welcome-quote p"))?.trim(),
+    progressRing: await page.getAttribute(".la-progress-panel .la-ring", "role"),
+    progressRingValue: await page.getAttribute(".la-progress-panel .la-ring", "aria-valuenow"),
+    progressItems: await page.locator(".la-progress-list li").count(),
+    laurel: await page.locator(".la-laurel").count(),
+    continueArt: await page.locator(".la-continue-art .la-art").count(),
+    questChibi: await page.locator(".la-quest-chibi .la-lifey").count(),
+    resetTimer: (await page.textContent(".la-reset-timer"))?.trim(),
+    startQuest: (await page.textContent(".la-quest-foot .la-btn-primary"))?.trim(),
+    gameCards: await page.locator(".la-game-card").count(),
+    gameArt: await page.locator(".la-game-art .la-art").count(),
+    sidebarQuote: (await page.textContent(".la-sidebar-quote p"))?.trim(),
+    ribbon: (await page.textContent(".la-ribbon strong"))?.trim(),
     recommended: (await page.textContent(".la-welcome .la-btn-primary"))?.trim(),
     journeyNodes: await page.locator(".la-map > li").count(),
     journeyStates,
@@ -172,6 +186,34 @@ for (const width of [1265, 390]) {
   };
   if (width === 1265) await page.screenshot({ path: "release-evidence/academy2-dashboard.png", fullPage: false });
   if (width === 390) await page.screenshot({ path: "release-evidence/academy2-dashboard-mobile.png", fullPage: false });
+
+  // ---- Game Zone: practice-only games open, answer, give feedback and close without touching XP ----
+  {
+    const xpBefore = await page.evaluate(() => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").xp ?? 0);
+    const blitzCard = page.locator(".la-game-card", { hasText: "Health Quiz Blitz" });
+    await blitzCard.locator(".la-game-foot button").click();
+    await page.waitForSelector(".la-game-panel");
+    const panelTitle = (await page.textContent(".la-game-panel-head .la-eyebrow"))?.trim();
+    const optionsBefore = await page.locator(".la-game-panel .la-game-option").count();
+    await page.locator(".la-game-panel .la-game-option").first().click();
+    await page.waitForTimeout(200);
+    const feedback = (await page.textContent(".la-game-feedback strong").catch(() => null))?.trim();
+    const note = (await page.textContent(".la-gamezone .la-game-note").catch(() => null))?.trim();
+    await page.locator(".la-game-panel .la-icon-btn").click();
+    await page.waitForTimeout(150);
+    const closed = (await page.locator(".la-game-panel").count()) === 0;
+    const xpAfter = await page.evaluate(() => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").xp ?? 0);
+    out[`gamezone-${width}`] = {
+      panelTitle,
+      optionsBefore,
+      feedback,
+      note: note?.slice(0, 80),
+      closed,
+      xpBefore,
+      xpAfter,
+      overflow: await overflow(page),
+    };
+  }
 
   // ---- Mobile "More" sheet: opens, lists destinations, closes with Escape ----
   if (width === 390) {
@@ -238,6 +280,7 @@ for (const width of [1265, 390]) {
     await page.waitForTimeout(150);
   }
   out[`lesson-${width}`] = {
+    art: await page.locator(".la-lesson-art .la-art").count(),
     title: (await page.textContent(".ac2-lesson h1"))?.trim(),
     review: (await page.textContent(".ac2-lesson-head .ac2-chip"))?.trim(),
     reviewNote: (await page.textContent(".ac2-review-note"))?.trim()?.slice(0, 120),

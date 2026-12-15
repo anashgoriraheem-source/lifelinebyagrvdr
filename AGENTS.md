@@ -931,3 +931,48 @@ and the publishable/service keys; all of them are supplied by compose.
   screen-reader traversal, reduced-motion in a real browser, touch gestures on
   a physical phone/tablet, Safari/iOS, Hindi review, and clinical review. The
   redesign changed no curriculum, progress schema or Emergency Mode file.
+
+## Lifeline Academy cinematic gothic expansion (2026-12-15)
+
+- `src/components/academy/v2/Lifey.tsx` is now an anime-inspired young doctor
+  in a white coat (stethoscope, red tie) with six moods changing face, arms and
+  props; blink/arm loops are CSS and disabled under `prefers-reduced-motion`.
+  Keep the `Lifey`/`LifeySay` API and moods.
+- `MedicalArt.tsx` is the only source of topic illustrations: 19 original inline
+  SVG plates selected by `artTopicForLesson(lessonId, worldId)` and
+  `artTopicForOrgan(organId, systemId)`. Do not replace per-topic plates with a
+  single repeated image or network/raster assets. `GameZone.tsx` adds five cards
+  over real academy data; Blitz/Emergency/Organs play inline, Mystery goes to
+  `/practice`, Anatomy Explorer navigates to the anatomy view. Games are
+  practice-only and must never write XP/streaks/progress (the check asserts XP
+  is unchanged). `ProgressRing.tsx` renders real value-driven rings with
+  `role="progressbar"`; `Medal.tsx` draws earned/locked medallions.
+- `Dashboard.tsx` home: hero with quote + doctor bubble, "Your Learning
+  Progress" panel (ring, chapters, quizzes, streak, XP/level, badges),
+  Continue Learning topic-art card, Daily Quest panel with chibi, reset
+  countdown, Start Quest, JourneyMap with body silhouette/full-path button,
+  GameZone, achievement showcase, overview, weekly, week strip, revision, exam.
+  Sidebar adds the existing Lifeline AI (`/assistant`) link and a quote card;
+  the route footer is the crimson ribbon "Be Aware. Be Prepared. Be The
+  Lifeline." with heartbeat SVG. All new copy stays `{en, hi}` in `copy.ts`.
+- LessonView adds the lesson's topic plate, bookmark inside the head copy, and
+  `<details class="ac2-part la-expand">` for "How professionals…" and
+  "Prevention" (keep both sections' content and `<summary><h2>` headings) plus
+  the checkpoint aside and result ring. Revision/Exam/Glossary/Reminders page
+  heads carry topic plates (and Lifey guides where not already present); result
+  scores use `ProgressRing` while keeping `.ac2-big-number` and chip selectors.
+- CSS extension lives at the end of `src/styles/lifeline-academy.css`; keep it
+  scoped to `.la-*`/`.la-world` and keep phone game cards' art column
+  `112px`/`92px` (a stretched aspect-ratio height previously made the art
+  overflow its column over the copy). Do not touch Emergency Mode styling.
+- Verified: `tsc --noEmit`, `npm test` (34 files / 462 tests), `npm run build`,
+  `node scripts/check-academy.mjs` (exit 0) at 1265/390 px including new
+  assertions for progress ring, laurel, Continue art, 5 game cards, Game Zone
+  open/answer/feedback/note/close with XP unchanged, lesson head art, sidebar
+  quote and footer ribbon; zero console errors and zero horizontal overflow at
+  both widths. Evidence: `release-evidence/academy2-*` and `r3-*`.
+- NOT verified: no image model exists here (all art is hand-built SVG; no
+  reference-image comparison), signed-in learner name/server save, physical
+  touch/iOS Safari, screen-reader traversal, real reduced-motion browser, and
+  any clinical or Hindi review. Emergency Mode, `/assistant`, `/practice`,
+  curriculum and migrations are unchanged.

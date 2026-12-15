@@ -7,6 +7,8 @@ import type { Academy2Dashboard, Academy2Profile } from "@/lib/academy2";
 import { FINAL_EXAM_PASS_PERCENT } from "@/lib/academy2";
 import { QuestionCard } from "./QuestionCard";
 import { LifeySay } from "./Lifey";
+import { MedicalArt } from "./MedicalArt";
+import { ProgressRing } from "./ProgressRing";
 import { Bar, Chip, Section, label, tx, type Lang } from "./ui";
 
 interface Props {
@@ -53,8 +55,13 @@ export function ExamView({ lang, profile, dashboard, onFinish, onCertificate, on
   if (result) {
     return (
       <div className="ac2-exam">
-        <header className="ac2-page-head">
-          <h1>{label(lang, "finalExam")}</h1>
+        <header className="ac2-page-head la-page-head-rich">
+          <div>
+            <h1>{label(lang, "finalExam")}</h1>
+          </div>
+          <div className="la-page-head-art" aria-hidden="true">
+            <MedicalArt topic="brain" />
+          </div>
         </header>
         <div className="la-page-guide">
           <LifeySay
@@ -65,14 +72,24 @@ export function ExamView({ lang, profile, dashboard, onFinish, onCertificate, on
           />
         </div>
         <Section title={label(lang, "yourResult")}>
-          <p className="ac2-big-number">
-            {result.percent}%
-            <span>
-              {" "}
-              · {result.score}/{pool.length} {label(lang, "questions")}
-            </span>
-          </p>
-          <Bar value={result.percent} max={100} label={label(lang, "examPassMark")} />
+          <div className="la-result-score">
+            <ProgressRing
+              value={result.percent}
+              size={128}
+              tone={result.passed ? "green" : "gold"}
+              label={label(lang, "finalExam")}
+            />
+            <div>
+              <p className="ac2-big-number">
+                {result.percent}%
+                <span>
+                  {" "}
+                  · {result.score}/{pool.length} {label(lang, "questions")}
+                </span>
+              </p>
+              <Bar value={result.percent} max={100} label={label(lang, "examPassMark")} />
+            </div>
+          </div>
           <div className="ac2-result-chips">
             <Chip tone={result.passed ? "green" : "amber"}>
               {result.passed ? label(lang, "examPassed") : label(lang, "examFailed")}
@@ -119,8 +136,13 @@ export function ExamView({ lang, profile, dashboard, onFinish, onCertificate, on
   if (!started) {
     return (
       <div className="ac2-exam">
-        <header className="ac2-page-head">
-          <h1>{label(lang, "finalExam")}</h1>
+        <header className="ac2-page-head la-page-head-rich">
+          <div>
+            <h1>{label(lang, "finalExam")}</h1>
+          </div>
+          <div className="la-page-head-art" aria-hidden="true">
+            <MedicalArt topic="brain" />
+          </div>
         </header>
         <div className="la-page-guide">
           <LifeySay lang={lang} mood="teaching" size={112} text={label(lang, "lifeyExamHint")} />
@@ -174,9 +196,14 @@ export function ExamView({ lang, profile, dashboard, onFinish, onCertificate, on
 
   return (
     <div className="ac2-exam">
-      <header className="ac2-page-head">
-        <h1>{label(lang, "finalExam")}</h1>
-        <p className="ac2-hint">{label(lang, "examNoTimer")}</p>
+      <header className="ac2-page-head la-page-head-rich">
+        <div>
+          <h1>{label(lang, "finalExam")}</h1>
+          <p className="ac2-hint">{label(lang, "examNoTimer")}</p>
+        </div>
+        <div className="la-page-head-art" aria-hidden="true">
+          <MedicalArt topic="brain" />
+        </div>
       </header>
       <QuestionCard
         key={`${current.lessonId}:${current.question.id}:${index}`}

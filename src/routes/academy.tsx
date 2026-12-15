@@ -371,6 +371,33 @@ function AcademyPage() {
           </div>
         </footer>
       </AcademyShell>
+
+      <div className="la-ribbon" role="contentinfo" aria-label={label(lang, "ribbonTagline")}>
+        <svg className="la-ribbon-pulse" viewBox="0 0 320 40" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+          <path
+            d="M0 20 H96 l10 -12 12 24 12 -30 13 34 12 -24 9 8 H214 l8 -8 8 16 9 -20 10 26 9 -14 9 0 H320"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <p>
+          <span>Lifeline Academy</span>
+          <strong>{label(lang, "ribbonTagline")}</strong>
+        </p>
+        <svg className="la-ribbon-pulse" viewBox="0 0 320 40" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+          <path
+            d="M0 20 H96 l10 -12 12 24 12 -30 13 34 12 -24 9 8 H214 l8 -8 8 16 9 -20 10 26 9 -14 9 0 H320"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
     </main>
   );
 }

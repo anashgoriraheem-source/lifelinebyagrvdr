@@ -26,6 +26,8 @@ import { ANATOMY_ORGANS } from "@/data/academy/v2/anatomy";
 import { formatDate } from "../shared";
 import { AssessmentRunner } from "./AssessmentRunner";
 import { Lifey, LifeySay } from "./Lifey";
+import { MedicalArt, artTopicForLesson } from "./MedicalArt";
+import { ProgressRing } from "./ProgressRing";
 import { Bar, Chip, MasteryChip, ReviewNote, label, tx, type Lang } from "./ui";
 
 /**
@@ -104,7 +106,7 @@ export function LessonView({
       </nav>
 
       <header className="ac2-lesson-head">
-        <div>
+        <div className="la-lesson-head-copy">
           <Chip tone="amber">{label(lang, "reviewStatus")}</Chip>
           <h1>{tx(lang, lesson.title)}</h1>
           <p className="ac2-lesson-summary">{tx(lang, lesson.summary)}</p>
@@ -122,20 +124,26 @@ export function LessonView({
               </Chip>
             )}
           </div>
+          <button
+            type="button"
+            className="ac2-btn la-bookmark-btn"
+            aria-pressed={bookmarked}
+            onClick={() => onBookmark(!bookmarked)}
+          >
+            {bookmarked ? (
+              <BookmarkCheck aria-hidden="true" className="size-4" />
+            ) : (
+              <Bookmark aria-hidden="true" className="size-4" />
+            )}
+            {bookmarked ? label(lang, "bookmarked") : label(lang, "bookmark")}
+          </button>
         </div>
-        <button
-          type="button"
-          className="ac2-btn"
-          aria-pressed={bookmarked}
-          onClick={() => onBookmark(!bookmarked)}
-        >
-          {bookmarked ? (
-            <BookmarkCheck aria-hidden="true" className="size-4" />
-          ) : (
-            <Bookmark aria-hidden="true" className="size-4" />
-          )}
-          {bookmarked ? label(lang, "bookmarked") : label(lang, "bookmark")}
-        </button>
+        <div className="la-lesson-art">
+          <MedicalArt
+            topic={artTopicForLesson(lesson.id)}
+            title={tx(lang, lesson.title)}
+          />
+        </div>
       </header>
 
       <ReviewNote lang={lang} />
@@ -327,8 +335,10 @@ export function LessonView({
               </ul>
             </section>
 
-            <section id="ac2-professionals" className="ac2-part">
-              <h2>{label(lang, "howProfessionals")}</h2>
+            <details id="ac2-professionals" className="ac2-part la-expand" open>
+              <summary>
+                <h2>{label(lang, "howProfessionals")}</h2>
+              </summary>
               <h3>{lang === "hi" ? "जाँच" : "Assessment"}</h3>
               <ul className="ac2-bullets">
                 {lesson.diagnosis.map((item, index) => (
@@ -350,10 +360,12 @@ export function LessonView({
                   ? "यह किसी दवा, खुराक या इलाज की सलाह नहीं है।"
                   : "This is never a prescription, dose or treatment recommendation."}
               </p>
-            </section>
+            </details>
 
-            <section id="ac2-prevention" className="ac2-part">
-              <h2>{label(lang, "prevention")}</h2>
+            <details id="ac2-prevention" className="ac2-part la-expand" open>
+              <summary>
+                <h2>{label(lang, "prevention")}</h2>
+              </summary>
               <ul className="ac2-bullets">
                 {lesson.prevention.map((item, index) => (
                   <li key={index}>
@@ -361,7 +373,24 @@ export function LessonView({
                   </li>
                 ))}
               </ul>
-            </section>
+            </details>
+
+            <aside className="la-checkpoint" aria-label={lang === "hi" ? "जाँच बिंदु" : "Checkpoint"}>
+              <span className="la-checkpoint-mark" aria-hidden="true">
+                <Stethoscope className="size-4" />
+              </span>
+              <div>
+                <strong>{lang === "hi" ? "जाँच बिंदु" : "Checkpoint"}</strong>
+                <p>
+                  {lang === "hi"
+                    ? "आगे बढ़ने से पहले सुनिश्चित करें कि आप खतरे के संकेत पहचान सकते हैं और सुरक्षित कदम बता सकते हैं।"
+                    : "Before you move on, make sure you can name the danger signs and the safe first steps."}
+                </p>
+              </div>
+              <a className="la-btn la-btn-small la-btn-ghost" href="#ac2-summary">
+                {lang === "hi" ? "सारांश देखें" : "Review summary"} <ArrowRight aria-hidden="true" className="size-3.5" />
+              </a>
+            </aside>
 
             <section id="ac2-check" className="ac2-part">
               <h2>{label(lang, "knowledgeCheck")}</h2>
@@ -496,14 +525,26 @@ export function LessonView({
               text={outcome.result.passed ? label(lang, "lifeyCelebrate") : label(lang, "lifeyEncourage")}
             />
           </div>
-          <p className="ac2-big-number">
-            {outcome.result.percent}%
-            <span>
-              {" "}
-              · {outcome.result.correct}/{outcome.result.total} {label(lang, "questions")}
-            </span>
-          </p>
-          <Bar value={outcome.result.percent} label={label(lang, "mastery")} />
+          <div className="la-result-score">
+            <ProgressRing
+              value={outcome.result.percent}
+              size={148}
+              tone={outcome.result.passed ? "gold" : "crimson"}
+              label={label(lang, "mastery")}
+            >
+              <strong>{outcome.result.percent}%</strong>
+            </ProgressRing>
+            <div>
+              <p className="ac2-big-number">
+                {outcome.result.percent}%
+                <span>
+                  {" "}
+                  · {outcome.result.correct}/{outcome.result.total} {label(lang, "questions")}
+                </span>
+              </p>
+              <Bar value={outcome.result.percent} label={label(lang, "mastery")} />
+            </div>
+          </div>
           <div className="ac2-result-chips">
             <Chip tone={outcome.result.passed ? "green" : "amber"}>
               {outcome.result.passed ? label(lang, "passed") : label(lang, "notPassed")}

@@ -80,9 +80,27 @@ export function JourneyMap({ lang, profile, onOpenLesson, onOpenPath }: Props) {
           <h2 id="la-journey-title">{label(lang, "journeyTitle")}</h2>
           <p className="la-section-sub">{label(lang, "journeyHint")}</p>
         </div>
-        <button type="button" className="la-btn la-btn-ghost" onClick={onOpenPath}>
-          {label(lang, "openFullPath")}
-        </button>
+        <div className="la-journey-head-actions">
+          <svg className="la-path-body" viewBox="0 0 96 160" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="la-path-body-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f0c36a" />
+                <stop offset="100%" stopColor="#b91f35" />
+              </linearGradient>
+            </defs>
+            <circle cx="48" cy="20" r="13" className="la-path-body-limb" />
+            <path d="M48 35 C37 35 32 42 31 50 L27 78 C26 84 30 87 34 84 L38 66 L38 100 L36 142 C35 150 42 152 45 144 L48 112 L51 144 C54 152 61 150 60 142 L58 100 L58 66 L62 84 C66 87 70 84 69 78 L65 50 C64 42 59 35 48 35 Z" className="la-path-body-fill" />
+            <path d="M31 52 L17 86 C15 92 20 96 24 91 L36 68 Z M65 52 L79 86 C81 92 76 96 72 91 L60 68 Z" className="la-path-body-fill" />
+            <circle cx="48" cy="58" r="6" className="la-path-body-heart" />
+            <path d="M48 52 c-3 -4 -8 -2 -8 2 0 4 5 7 8 10 3 -3 8 -6 8 -10 0 -4 -5 -6 -8 -2z" className="la-path-body-heart" />
+            <circle cx="48" cy="48" r="3" className="la-path-body-node" />
+            <circle cx="40" cy="78" r="2.6" className="la-path-body-node" />
+            <circle cx="56" cy="78" r="2.6" className="la-path-body-node" />
+          </svg>
+          <button type="button" className="la-btn la-btn-ghost" onClick={onOpenPath}>
+            {label(lang, "openFullPath")}
+          </button>
+        </div>
       </header>
 
       <ol className="la-stages" aria-label={lang === "hi" ? "अकादमी स्तर" : "Academy levels"}>

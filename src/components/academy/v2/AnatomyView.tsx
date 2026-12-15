@@ -9,6 +9,7 @@ import {
 } from "@/data/academy/v2/anatomy";
 import { academy2Lesson } from "@/data/academy/v2";
 import { Chip, Empty, label, tx, type Lang } from "./ui";
+import { MedicalArt, artTopicForOrgan } from "./MedicalArt";
 
 interface Props {
   lang: Lang;
@@ -115,6 +116,12 @@ export function AnatomyView({ lang, onOpenLesson }: Props) {
         </div>
 
         <div className="ac2-anatomy-detail">
+          <div className="la-anatomy-art">
+            <MedicalArt
+              topic={artTopicForOrgan(selected.id, selected.system)}
+              title={tx(lang, selected.name)}
+            />
+          </div>
           <div className="ac2-anatomy-detail-head">
             <h2>{tx(lang, selected.name)}</h2>
             <Chip tone="blue">

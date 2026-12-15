@@ -252,7 +252,41 @@ export type A2Key =
   | "lockedWorldHint"
   | "notificationsLabel"
   | "profileLabel"
-  | "streakHintShort";
+  | "streakHintShort"
+  | "welcomeBackPrefix"
+  | "welcomeReady"
+  | "academyQuote"
+  | "ribbonTagline"
+  | "yourProgress"
+  | "chaptersCompleted"
+  | "quizzesPassed"
+  | "currentStreak"
+  | "startQuest"
+  | "resetsIn"
+  | "lifeyGotThis"
+  | "gameZone"
+  | "gameZoneSub"
+  | "gameBlitz"
+  | "gameBlitzDesc"
+  | "gameOrgans"
+  | "gameOrgansDesc"
+  | "gameMystery"
+  | "gameMysteryDesc"
+  | "gameAnatomy"
+  | "gameAnatomyDesc"
+  | "gameEmergency"
+  | "gameEmergencyDesc"
+  | "playNow"
+  | "practiceOnlyNote"
+  | "blitzComplete"
+  | "organRoundComplete"
+  | "whichSystem"
+  | "closeGame"
+  | "playAgain"
+  | "correctLabel"
+  | "pathQuickHint"
+  | "currentLabel"
+  | "openAi";
 
 const COPY: Record<A2Key, Bi> = {
   academy: { en: "Lifeline Academy", hi: "लाइफलाइन अकादमी" },
@@ -575,6 +609,70 @@ const COPY: Record<A2Key, Bi> = {
   notificationsLabel: { en: "Learning reminders", hi: "सीखने के अनुस्मारक" },
   profileLabel: { en: "Learner profile", hi: "शिक्षार्थी प्रोफ़ाइल" },
   streakHintShort: { en: "Streak", hi: "लय" },
+  welcomeBackPrefix: { en: "Welcome back,", hi: "वापसी पर स्वागत है," },
+  welcomeReady: { en: "Ready to learn something new today?", hi: "क्या आज कुछ नया सीखने के लिए तैयार हैं?" },
+  academyQuote: {
+    en: "A little knowledge can make a big difference.",
+    hi: "थोड़ा सा ज्ञान बड़ा फ़र्क ला सकता है।",
+  },
+  ribbonTagline: {
+    en: "Be Aware. Be Prepared. Be The Lifeline.",
+    hi: "सजग रहें। तैयार रहें। लाइफलाइन बनें।",
+  },
+  yourProgress: { en: "Your Learning Progress", hi: "आपकी सीखने की प्रगति" },
+  chaptersCompleted: { en: "Chapters Completed", hi: "पूरे अध्याय" },
+  quizzesPassed: { en: "Quizzes Passed", hi: "उत्तीर्ण प्रश्नोत्तरी" },
+  currentStreak: { en: "Current Streak", hi: "वर्तमान लय" },
+  startQuest: { en: "Start Quest", hi: "अभियान शुरू करें" },
+  resetsIn: { en: "Resets in", hi: "रीसेट में" },
+  lifeyGotThis: { en: "You've got this!", hi: "आप कर सकते हैं!" },
+  gameZone: { en: "Game Zone", hi: "खेल क्षेत्र" },
+  gameZoneSub: {
+    en: "Play with real academy knowledge. The practice games do not change XP.",
+    hi: "असली अकादमी ज्ञान के साथ खेलें। अभ्यास खेल XP नहीं बदलते।",
+  },
+  gameBlitz: { en: "Health Quiz Blitz", hi: "स्वास्थ्य क्विज़ ब्लिट्ज़" },
+  gameBlitzDesc: {
+    en: "Five rapid questions drawn from real academy lessons.",
+    hi: "असली अकादमी पाठों से पाँच तेज़ प्रश्न।",
+  },
+  gameOrgans: { en: "Organ Explorer", hi: "अंग अन्वेषक" },
+  gameOrgansDesc: {
+    en: "Match each organ to the body system it belongs to.",
+    hi: "हर अंग को उसके शरीर तंत्र से मिलाएँ।",
+  },
+  gameMystery: { en: "Medical Mystery", hi: "चिकित्सा रहस्य" },
+  gameMysteryDesc: {
+    en: "Work through real first-aid scenarios and make the safe choice.",
+    hi: "असली प्राथमिक चिकित्सा परिदृश्यों में सुरक्षित निर्णय लें।",
+  },
+  gameAnatomy: { en: "Anatomy Explorer", hi: "शरीर-रचना अन्वेषक" },
+  gameAnatomyDesc: {
+    en: "Explore organs on the interactive body map.",
+    hi: "इंटरैक्टिव शरीर मानचित्र पर अंग देखें।",
+  },
+  gameEmergency: { en: "Emergency Knowledge Challenge", hi: "आपातकालीन ज्ञान चुनौती" },
+  gameEmergencyDesc: {
+    en: "Learn to recognise time-critical emergencies.",
+    hi: "समय-संवेदनशील आपात स्थितियों को पहचानना सीखें।",
+  },
+  playNow: { en: "Play Now", hi: "अभी खेलें" },
+  practiceOnlyNote: {
+    en: "Practice only — this game does not change XP or your saved progress.",
+    hi: "केवल अभ्यास — यह खेल XP या सहेजी गई प्रगति नहीं बदलता।",
+  },
+  blitzComplete: { en: "Blitz complete", hi: "ब्लिट्ज़ पूरा" },
+  organRoundComplete: { en: "Organ round complete", hi: "अंग दौर पूरा" },
+  whichSystem: { en: "Which body system does this organ belong to?", hi: "यह अंग किस शरीर तंत्र का है?" },
+  closeGame: { en: "Close game", hi: "खेल बंद करें" },
+  playAgain: { en: "Play again", hi: "फिर खेलें" },
+  correctLabel: { en: "correct", hi: "सही" },
+  pathQuickHint: {
+    en: "Your current chapter and the stages that open next.",
+    hi: "आपका वर्तमान अध्याय और आगे खुलने वाले चरण।",
+  },
+  currentLabel: { en: "Current", hi: "वर्तमान" },
+  openAi: { en: "Lifeline AI (Saathi)", hi: "लाइफलाइन AI (साथी)" },
 };
 
 export function t2(lang: "en" | "hi", key: A2Key): string {

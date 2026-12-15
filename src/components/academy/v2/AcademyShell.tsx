@@ -6,6 +6,7 @@ import {
   BookMarked,
   CalendarCheck,
   Flame,
+  Gem,
   GitBranch,
   GraduationCap,
   HeartPulse,
@@ -16,16 +17,17 @@ import {
   RotateCcw,
   ShieldAlert,
   Sparkles,
+  Stethoscope,
   UserRound,
   X,
-  Zap,
 } from "lucide-react";
 import { label, type Lang } from "./ui";
 import type { A2Key } from "./copy";
 
 /**
  * The persistent academy shell: brand, learner stats, notifications, profile,
- * desktop sidebar and a phone bottom bar with a "More" sheet.
+ * desktop sidebar with the academy quote, a phone bottom bar with a "More"
+ * sheet, and the tagline ribbon.
  *
  * It is only mounted inside the learning route. Emergency mode has its own
  * chrome and never renders this component.
@@ -132,7 +134,7 @@ export function AcademyShell({
             <strong>{level}</strong>
           </span>
           <span className="la-hud-pill" data-kind="xp">
-            <Zap aria-hidden="true" className="size-3.5" />
+            <Gem aria-hidden="true" className="size-3.5" />
             <strong>{xp.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</strong>
             <span className="la-hud-label">XP</span>
           </span>
@@ -157,11 +159,15 @@ export function AcademyShell({
           <button
             type="button"
             className="la-icon-btn la-bell"
-            aria-label={label(lang, "notificationsLabel")}
+            aria-label={`${label(lang, "notificationsLabel")}${revisionDue > 0 ? ` (${revisionDue})` : ""}`}
             onClick={() => go("reminders")}
           >
             <Bell aria-hidden="true" className="size-4" />
-            {revisionDue > 0 && <span className="la-bell-dot" aria-hidden="true" />}
+            {revisionDue > 0 && (
+              <span className="la-bell-badge" aria-hidden="true">
+                {revisionDue > 99 ? "99+" : revisionDue}
+              </span>
+            )}
           </button>
           <span className="la-profile" title={learnerName || label(lang, "guestLearner")}>
             <span className="la-avatar" aria-hidden="true">
@@ -195,7 +201,19 @@ export function AcademyShell({
                 </button>
               );
             })}
+            <Link to="/assistant" className="la-nav-link la-nav-ai">
+              <Stethoscope aria-hidden="true" className="size-4" />
+              <span>{label(lang, "openAi")}</span>
+            </Link>
           </nav>
+
+          <div className="la-sidebar-quote">
+            <span className="la-quote-mark" aria-hidden="true">
+              “
+            </span>
+            <p>{label(lang, "academyQuote")}</p>
+            <span className="la-quote-rule" aria-hidden="true" />
+          </div>
 
           <div className="la-sidebar-foot">
             <div className="la-sidebar-note">
@@ -266,6 +284,7 @@ export function AcademyShell({
                 <X aria-hidden="true" className="size-4" />
               </button>
             </div>
+            <p className="la-sheet-quote">“{label(lang, "academyQuote")}”</p>
             <div className="la-sheet-grid">
               {moreItems.map((item) => {
                 const Icon = item.icon;
@@ -276,6 +295,10 @@ export function AcademyShell({
                   </button>
                 );
               })}
+              <Link to="/assistant" className="la-sheet-link" onClick={() => setMoreOpen(false)}>
+                <Stethoscope aria-hidden="true" className="size-5" />
+                <span>{label(lang, "openAi")}</span>
+              </Link>
               <Link to="/emergency" className="la-sheet-link" data-tone="danger" onClick={() => setMoreOpen(false)}>
                 <ShieldAlert aria-hidden="true" className="size-5" />
                 <span>{label(lang, "emergencyNow")}</span>

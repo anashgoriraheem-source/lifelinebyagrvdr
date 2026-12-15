@@ -398,3 +398,72 @@ Not verified:
   browser, physical touch devices/iOS Safari, and any clinical or Hindi
   review. No curriculum, progress schema, migration or Emergency Mode file was
   changed by this pass.
+
+## Cinematic gothic expansion (2026-12-15)
+
+- **Companion.** `Lifey.tsx` now draws an anime-inspired young doctor in a
+  white coat with stethoscope and red tie, with six moods (happy, teaching,
+  thinking, celebrating, encouraging, concerned) that change the face, brows,
+  arms and props (wave, pointer/book, thought pose, cheer, heart/thumbs-up,
+  comfort). Blink and arm/prop loops are CSS and stop under
+  `prefers-reduced-motion`. `Lifey` / `LifeySay` keep their public API.
+- **Artwork.** `MedicalArt.tsx` holds original inline SVG plates for 19 topics
+  (heart, brain, lungs, cells, immune, body, first aid, CPR, emergency,
+  infection, medicine, mental health, child, environment, evidence, lab,
+  vitals, public health, poison) with `artTopicForLesson()` and
+  `artTopicForOrgan()`, so each lesson/anatomy organ shows its own subject.
+  Plates appear in the Continue Learning card, lesson heads, world heads,
+  anatomy detail, restructured page heads (revision, dictionary, exam,
+  reminders) and Game Zone cards. No raster assets or network requests.
+- **Home and shell.** The hero adds gothic window/arch shapes, drifting
+  particles, the quote "A little knowledge can make a big difference." and the
+  doctor companion with its bubble. The shell adds a crimson-active sidebar, a
+  quote card, the "Lifeline AI (Saathi)" link to `/assistant` (existing
+  identity, unchanged), a bell count and the crimson footer ribbon "Be Aware.
+  Be Prepared. Be The Lifeline." with an animated heartbeat line. `copy.ts`
+  keeps all new copy as `{en, hi}` pairs, so the i18n denominator is unchanged.
+- **Progress and rewards.** `ProgressRing.tsx` renders a real `role="progressbar"`
+  arc from actual values: overall completion on home, lesson/exam/revision
+  results and achievements progress. `Medal.tsx` draws earned/locked medallions
+  in the showcase and achievements view. Home has the "Your Learning Progress"
+  panel (ring, chapters, quizzes passed, streak, XP/level, badges), Continue
+  Learning card with topic art and chapter %, Daily Quest hero with the doctor
+  chibi, reset countdown, per-quest bars and "Start Quest", the 12-world
+  `JourneyMap` with a body silhouette and path button, and the illustrated
+  achievement showcase.
+- **Game Zone.** `GameZone.tsx` adds five cards over real academy data:
+  Health Quiz Blitz and Emergency Knowledge Challenge (auto-graded questions
+  from `ACADEMY_LESSONS`), Organ Explorer (organs and their body systems),
+  Medical Mystery (links to `/practice`) and Anatomy Explorer (opens the
+  anatomy view). Each game has progress dots, option feedback, an explanation,
+  result score, replay and close. Games are explicitly practice-only: they never
+  write XP, streaks, revisions or completions, which the check asserts (XP
+  unchanged before/after).
+- **Lessons and views.** Lesson heads show the lesson's topic plate and the
+  bookmark button; "How professionals…" and "Prevention" are expandable
+  `<details>` panels around the same content with a checkpoint linking to the
+  assessment and a ring on the result. Revision, Dictionary, Final examination
+  and Reminders gained themed page-head plates/Lifey guides; revision and exam
+  results use rings; achievements, anatomy and learning path keep real data
+  only. All 28 lessons remain `awaiting-clinical-review`.
+- **Verified.** `npx tsc --noEmit`; `npm test` (34 files / 462 tests, exit code
+  1 is the known Vitest Vite-config warning artefact); `npm run build`;
+  `node scripts/check-academy.mjs` (exit 0) at 1265 px and 390 px with the new
+  assertions. Dashboard: quote/ready copy, progress ring role/value, 4 progress
+  rows, laurel, Continue art, 5 game cards/art, chibi, reset timer, "Start
+  Quest", sidebar quote, ribbon tagline; Game Zone: opening Health Quiz Blitz,
+  options, wrong/correct feedback, practice-only note, close, XP unchanged;
+  lesson head art; all previous checks (12 worlds/5 stages, path, 14 parts,
+  terms, sources, assessment, bookmark, Hindi, search, glossary, anatomy,
+  9 badges, milestones, revision seed, notification test, locked exam gate,
+  certificate, 20-question exam) still pass. Zero console errors and zero
+  horizontal overflow in every checked view at both widths. Evidence:
+  `release-evidence/academy2-*` and `release-evidence/r3-*` (including mobile
+  game cards/panel, continue card, quests, journey, ribbon, glossary/exam on
+  phone, and desktop games/panel/achievements/revision/reminders/anatomy).
+- **Not verified:** no image-generation model/credentials exist here, so all
+  art is hand-built SVG (no reference-image pixel comparison); any signed-in
+  profile name or server-side save; physical touch/phone, iOS/Safari,
+  screen-reader traversal, real reduced-motion browser, and any clinical or
+  Hindi review. Emergency Mode, `/assistant`, `/practice`, curriculum data,
+  migrations and progress schema were not changed.

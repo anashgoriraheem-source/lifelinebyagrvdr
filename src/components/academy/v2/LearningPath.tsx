@@ -13,6 +13,7 @@ import {
 } from "@/data/academy/v2";
 import { Bar, Chip, Empty, MasteryChip, label, tx, type Lang } from "./ui";
 import { LifeySay } from "./Lifey";
+import { MedicalArt, artTopicForLesson } from "./MedicalArt";
 
 interface Props {
   lang: Lang;
@@ -90,7 +91,10 @@ function WorldBlock({
   return (
     <article className="ac2-world">
       <header className="ac2-world-head">
-        <div>
+        <div className="la-world-art">
+          <MedicalArt topic={artTopicForLesson(world.lessons[0]?.id, world.world.id)} />
+        </div>
+        <div className="la-world-heading">
           <p className="ac2-kicker">
             {lang === "hi" ? "दुनिया" : "World"} {world.world.index}
           </p>

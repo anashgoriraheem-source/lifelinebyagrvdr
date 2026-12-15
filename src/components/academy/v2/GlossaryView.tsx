@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { GLOSSARY, searchGlossary, type GlossaryEntry } from "@/lib/academyGlossary";
+import { LifeySay } from "./Lifey";
+import { MedicalArt } from "./MedicalArt";
 import { Chip, Empty, label, type Lang } from "./ui";
 
 interface Props {
@@ -24,15 +26,24 @@ export function GlossaryView({ lang, initialQuery = "" }: Props) {
 
   return (
     <div className="ac2-glossary">
-      <header className="ac2-page-head">
-        <h1>{label(lang, "glossary")}</h1>
-        <p className="ac2-hint">
-          {GLOSSARY.length} {lang === "hi" ? "शब्द" : "terms"} ·{" "}
-          {lang === "hi"
-            ? "हर शब्द सरल भाषा में, अंग्रेज़ी और हिन्दी दोनों में।"
-            : "Every term in plain language, in English and Hindi."}
-        </p>
+      <header className="ac2-page-head la-page-head-rich">
+        <div>
+          <h1>{label(lang, "glossary")}</h1>
+          <p className="ac2-hint">
+            {GLOSSARY.length} {lang === "hi" ? "शब्द" : "terms"} ·{" "}
+            {lang === "hi"
+              ? "हर शब्द सरल भाषा में, अंग्रेज़ी और हिन्दी दोनों में।"
+              : "Every term in plain language, in English and Hindi."}
+          </p>
+        </div>
+        <div className="la-page-head-art" aria-hidden="true">
+          <MedicalArt topic="lab" />
+        </div>
       </header>
+
+      <div className="la-page-guide">
+        <LifeySay lang={lang} mood="teaching" size={104} text={label(lang, "lifeyLessonHint")} />
+      </div>
 
       <div className="ac2-search">
         <Search aria-hidden="true" className="size-4" />

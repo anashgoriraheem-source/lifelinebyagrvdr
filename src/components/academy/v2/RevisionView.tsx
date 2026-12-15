@@ -5,6 +5,8 @@ import { academy2Lesson } from "@/data/academy/v2";
 import type { ReviewOutcome, RevisionItem } from "@/lib/academy2";
 import { QuestionCard } from "./QuestionCard";
 import { LifeySay } from "./Lifey";
+import { MedicalArt } from "./MedicalArt";
+import { ProgressRing } from "./ProgressRing";
 import { Bar, Chip, Empty, Section, label, tx, type Lang } from "./ui";
 
 interface Props {
@@ -39,8 +41,13 @@ export function RevisionView({ lang, items, onReview, onBack, onOpenLesson }: Pr
   if (queue.length === 0) {
     return (
       <div className="ac2-path">
-        <header className="ac2-page-head">
-          <h1>{label(lang, "revision")}</h1>
+        <header className="ac2-page-head la-page-head-rich">
+          <div>
+            <h1>{label(lang, "revision")}</h1>
+          </div>
+          <div className="la-page-head-art" aria-hidden="true">
+            <MedicalArt topic="cells" />
+          </div>
         </header>
         <div className="la-page-guide">
           <LifeySay lang={lang} mood="encouraging" size={112} text={label(lang, "lifeyEncourage")} />
@@ -58,8 +65,13 @@ export function RevisionView({ lang, items, onReview, onBack, onOpenLesson }: Pr
     const correct = results.current.filter(Boolean).length;
     return (
       <div className="ac2-path">
-        <header className="ac2-page-head">
-          <h1>{label(lang, "revision")}</h1>
+        <header className="ac2-page-head la-page-head-rich">
+          <div>
+            <h1>{label(lang, "revision")}</h1>
+          </div>
+          <div className="la-page-head-art" aria-hidden="true">
+            <MedicalArt topic="cells" />
+          </div>
         </header>
         <div className="la-page-guide">
           <LifeySay
@@ -70,14 +82,24 @@ export function RevisionView({ lang, items, onReview, onBack, onOpenLesson }: Pr
           />
         </div>
         <Section title={label(lang, "yourResult")}>
-          <p className="ac2-big-number">
-            {correct}
-            <span>
-              {" "}
-              / {queue.length} {label(lang, "questions")}
-            </span>
-          </p>
-          <Bar value={correct} max={queue.length} label={label(lang, "revision")} />
+          <div className="la-result-score">
+            <ProgressRing
+              value={queue.length > 0 ? Math.round((correct / queue.length) * 100) : 0}
+              size={128}
+              tone={correct === queue.length ? "green" : "gold"}
+              label={label(lang, "revision")}
+            />
+            <div>
+              <p className="ac2-big-number">
+                {correct}
+                <span>
+                  {" "}
+                  / {queue.length} {label(lang, "questions")}
+                </span>
+              </p>
+              <Bar value={correct} max={queue.length} label={label(lang, "revision")} />
+            </div>
+          </div>
           <div className="ac2-result-chips">
             {xp > 0 && (
               <Chip tone="gold">
@@ -119,11 +141,16 @@ export function RevisionView({ lang, items, onReview, onBack, onOpenLesson }: Pr
 
   return (
     <div className="ac2-revision">
-      <header className="ac2-page-head">
-        <h1>{label(lang, "revision")}</h1>
-        <p className="ac2-hint">
-          {queue.length} {label(lang, "revisionCount")} · {label(lang, "dueNow")}
-        </p>
+      <header className="ac2-page-head la-page-head-rich">
+        <div>
+          <h1>{label(lang, "revision")}</h1>
+          <p className="ac2-hint">
+            {queue.length} {label(lang, "revisionCount")} · {label(lang, "dueNow")}
+          </p>
+        </div>
+        <div className="la-page-head-art" aria-hidden="true">
+          <MedicalArt topic="cells" />
+        </div>
       </header>
 
       <div className="la-page-guide">

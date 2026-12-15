@@ -9,6 +9,8 @@ import {
   reminderTimeLabel,
   type DeliveryResult,
 } from "@/lib/academyNotifications";
+import { LifeySay } from "./Lifey";
+import { MedicalArt } from "./MedicalArt";
 import { Chip, Section, label, type Lang } from "./ui";
 
 interface Props {
@@ -39,10 +41,19 @@ export function RemindersView({ lang, prefs, onSave, onTest }: Props) {
 
   return (
     <div className="ac2-reminders">
-      <header className="ac2-page-head">
-        <h1>{label(lang, "reminders")}</h1>
-        <p className="ac2-hint">{label(lang, "notificationsHonest")}</p>
+      <header className="ac2-page-head la-page-head-rich">
+        <div>
+          <h1>{label(lang, "reminders")}</h1>
+          <p className="ac2-hint">{label(lang, "notificationsHonest")}</p>
+        </div>
+        <div className="la-page-head-art" aria-hidden="true">
+          <MedicalArt topic="vitals" />
+        </div>
       </header>
+
+      <div className="la-page-guide">
+        <LifeySay lang={lang} mood="encouraging" size={104} text={label(lang, "lifeyEncourage")} />
+      </div>
 
       <Section title={label(lang, "enableReminders")}>
         <div className="ac2-reminder-permission">
