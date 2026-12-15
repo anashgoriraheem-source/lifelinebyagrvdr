@@ -22,8 +22,10 @@ import {
 } from "@/data/academy";
 import type { Academy2Profile, AssessmentOutcome } from "@/lib/academy2";
 import { lessonView } from "@/lib/academy2";
+import { ANATOMY_ORGANS } from "@/data/academy/v2/anatomy";
 import { formatDate } from "../shared";
 import { AssessmentRunner } from "./AssessmentRunner";
+import { Lifey, LifeySay } from "./Lifey";
 import { Bar, Chip, MasteryChip, ReviewNote, label, tx, type Lang } from "./ui";
 
 /**
@@ -44,6 +46,8 @@ interface Props {
   onOpenLesson: (lessonId: string) => void;
   onBack: () => void;
   nextLessonId?: string;
+  previousLessonId?: string;
+  onExploreBody?: () => void;
 }
 
 type Phase = "read" | "assess" | "result";
@@ -59,12 +63,15 @@ export function LessonView({
   onOpenLesson,
   onBack,
   nextLessonId,
+  previousLessonId,
+  onExploreBody,
 }: Props) {
   const [phase, setPhase] = useState<Phase>("read");
   const [outcome, setOutcome] = useState<AssessmentOutcome | null>(null);
   const [activeTerm, setActiveTerm] = useState<LessonTerm | null>(null);
   const view = lessonView(profile, lesson);
   const bookmarked = Boolean(profile.bookmarks[lesson.id]);
+  const bodyOrgans = ANATOMY_ORGANS.filter((organ) => organ.lessonId === lesson.id);
 
   const termsByText = useMemo(() => lesson.terms, [lesson.terms]);
   const pick = (term: LessonTerm) => setActiveTerm(term);
@@ -132,6 +139,21 @@ export function LessonView({
       </header>
 
       <ReviewNote lang={lang} />
+
+      <div className="la-lesson-guide">
+        <LifeySay lang={lang} mood="teaching" size={112} text={label(lang, "lifeyLessonHint")} />
+        {bodyOrgans.length > 0 && onExploreBody && (
+          <button type="button" className="la-btn la-btn-ghost la-body-link" onClick={onExploreBody}>
+            <Stethoscope aria-hidden="true" className="size-4" /> {label(lang, "exploreInBody")}
+            <span className="la-hint">
+              {bodyOrgans
+                .slice(0, 2)
+                .map((organ) => tx(lang, organ.name))
+                .join(" · ")}
+            </span>
+          </button>
+        )}
+      </div>
 
       <div className="ac2-lesson-actions">
         <a className="ac2-btn" href="/emergency">
@@ -415,12 +437,28 @@ export function LessonView({
               </div>
             </section>
 
-            <div className="ac2-lesson-foot">
-              <button type="button" className="ac2-btn" onClick={onBack}>
+            <div className="ac2-lesson-foot la-lesson-foot">
+              <button type="button" className="la-btn la-btn-ghost" onClick={onBack}>
                 <ArrowLeft aria-hidden="true" className="size-4" /> {label(lang, "backToPath")}
               </button>
-              <button type="button" className="ac2-btn ac2-btn-primary" onClick={() => setPhase("assess")}>
+              <button
+                type="button"
+                className="la-btn la-btn-ghost"
+                disabled={!previousLessonId}
+                onClick={() => previousLessonId && onOpenLesson(previousLessonId)}
+              >
+                <ArrowLeft aria-hidden="true" className="size-4" /> {lang === "hi" ? "पिछला अध्याय" : "Previous chapter"}
+              </button>
+              <button type="button" className="la-btn la-btn-primary" onClick={() => setPhase("assess")}>
                 {label(lang, "knowledgeCheck")} <ArrowRight aria-hidden="true" className="size-4" />
+              </button>
+              <button
+                type="button"
+                className="la-btn la-btn-ghost"
+                disabled={!nextLessonId}
+                onClick={() => nextLessonId && onOpenLesson(nextLessonId)}
+              >
+                {lang === "hi" ? "अगला अध्याय" : "Next chapter"} <ArrowRight aria-hidden="true" className="size-4" />
               </button>
             </div>
           </div>
@@ -450,6 +488,14 @@ export function LessonView({
       {phase === "result" && outcome && (
         <section className="ac2-part ac2-result">
           <h2>{label(lang, "yourResult")}</h2>
+          <div className="la-result-guide">
+            <LifeySay
+              lang={lang}
+              mood={outcome.result.passed ? "celebrating" : "encouraging"}
+              size={118}
+              text={outcome.result.passed ? label(lang, "lifeyCelebrate") : label(lang, "lifeyEncourage")}
+            />
+          </div>
           <p className="ac2-big-number">
             {outcome.result.percent}%
             <span>

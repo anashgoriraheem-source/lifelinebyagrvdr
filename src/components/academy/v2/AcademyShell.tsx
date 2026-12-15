@@ -1,0 +1,301 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  Award,
+  Bell,
+  BookMarked,
+  CalendarCheck,
+  Flame,
+  GitBranch,
+  GraduationCap,
+  HeartPulse,
+  House,
+  Languages,
+  Menu,
+  MoreHorizontal,
+  RotateCcw,
+  ShieldAlert,
+  Sparkles,
+  UserRound,
+  X,
+  Zap,
+} from "lucide-react";
+import { label, type Lang } from "./ui";
+import type { A2Key } from "./copy";
+
+/**
+ * The persistent academy shell: brand, learner stats, notifications, profile,
+ * desktop sidebar and a phone bottom bar with a "More" sheet.
+ *
+ * It is only mounted inside the learning route. Emergency mode has its own
+ * chrome and never renders this component.
+ */
+
+export type AcademyView =
+  | "dashboard"
+  | "path"
+  | "revision"
+  | "glossary"
+  | "anatomy"
+  | "achievements"
+  | "exam"
+  | "certificate"
+  | "reminders"
+  | "search";
+
+interface NavItem {
+  view: AcademyView;
+  key: A2Key;
+  icon: typeof House;
+}
+
+const NAV: NavItem[] = [
+  { view: "dashboard", key: "dashboard", icon: House },
+  { view: "path", key: "learningPath", icon: GitBranch },
+  { view: "revision", key: "revision", icon: RotateCcw },
+  { view: "achievements", key: "achievements", icon: Award },
+  { view: "glossary", key: "glossary", icon: BookMarked },
+  { view: "anatomy", key: "anatomy", icon: HeartPulse },
+  { view: "exam", key: "finalExam", icon: GraduationCap },
+  { view: "reminders", key: "reminders", icon: CalendarCheck },
+];
+
+const MOBILE_PRIMARY: AcademyView[] = ["dashboard", "path", "revision", "achievements"];
+
+interface Props {
+  lang: Lang;
+  view: AcademyView;
+  lessonOpen: boolean;
+  learnerName: string;
+  level: number;
+  xp: number;
+  streak: number;
+  revisionDue: number;
+  onNavigate: (view: AcademyView) => void;
+  onLanguage: (lang: "en" | "hi") => void;
+  children: ReactNode;
+}
+
+export function AcademyShell({
+  lang,
+  view,
+  lessonOpen,
+  learnerName,
+  level,
+  xp,
+  streak,
+  revisionDue,
+  onNavigate,
+  onLanguage,
+  children,
+}: Props) {
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMoreOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("la-sheet-open");
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("la-sheet-open");
+    };
+  }, [moreOpen]);
+
+  const go = (next: AcademyView) => {
+    setMoreOpen(false);
+    onNavigate(next);
+  };
+
+  const initials = (learnerName || label(lang, "learnerFallback")).slice(0, 2).toUpperCase();
+  const moreItems = NAV.filter((item) => !MOBILE_PRIMARY.includes(item.view) && item.view !== "dashboard");
+
+  return (
+    <div className="la-shell">
+      <header className="la-topbar">
+        <button type="button" className="la-brand" onClick={() => go("dashboard")} aria-label={label(lang, "academy")}>
+          <span className="la-brand-mark" aria-hidden="true">
+            <img src="/brand/lifeline-mark.png" alt="" width={34} height={34} />
+          </span>
+          <span className="la-brand-text">
+            <span className="la-brand-eyebrow">LIFELINE</span>
+            <strong>Academy</strong>
+          </span>
+        </button>
+
+        <div className="la-hud" aria-label={label(lang, "levelOverview")}>
+          <span className="la-hud-pill" data-kind="level">
+            <Sparkles aria-hidden="true" className="size-3.5" />
+            <span className="la-hud-label">{label(lang, "level")}</span>
+            <strong>{level}</strong>
+          </span>
+          <span className="la-hud-pill" data-kind="xp">
+            <Zap aria-hidden="true" className="size-3.5" />
+            <strong>{xp.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</strong>
+            <span className="la-hud-label">XP</span>
+          </span>
+          <span className="la-hud-pill" data-kind="streak">
+            <Flame aria-hidden="true" className="size-3.5" />
+            <strong>{streak}</strong>
+            <span className="la-hud-label">{label(lang, "streakHintShort")}</span>
+          </span>
+        </div>
+
+        <div className="la-top-actions">
+          <div className="la-lang" role="group" aria-label={lang === "hi" ? "भाषा" : "Language"}>
+            <Languages aria-hidden="true" className="size-3.5" />
+            <button type="button" aria-pressed={lang === "en"} onClick={() => onLanguage("en")}>
+              EN
+            </button>
+            <span aria-hidden="true">·</span>
+            <button type="button" aria-pressed={lang === "hi"} onClick={() => onLanguage("hi")}>
+              हि
+            </button>
+          </div>
+          <button
+            type="button"
+            className="la-icon-btn la-bell"
+            aria-label={label(lang, "notificationsLabel")}
+            onClick={() => go("reminders")}
+          >
+            <Bell aria-hidden="true" className="size-4" />
+            {revisionDue > 0 && <span className="la-bell-dot" aria-hidden="true" />}
+          </button>
+          <span className="la-profile" title={learnerName || label(lang, "guestLearner")}>
+            <span className="la-avatar" aria-hidden="true">
+              {initials || <UserRound className="size-4" />}
+            </span>
+            <span className="la-profile-name">{learnerName || label(lang, "guestLearner")}</span>
+          </span>
+        </div>
+      </header>
+
+      <div className="la-body">
+        <aside className="la-sidebar" aria-label={label(lang, "menuLabel")}>
+          <nav className="la-nav">
+            {NAV.map((item) => {
+              const Icon = item.icon;
+              const active = view === item.view || (item.view === "path" && lessonOpen);
+              return (
+                <button
+                  key={item.view}
+                  type="button"
+                  className="la-nav-link"
+                  data-active={active || undefined}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => go(item.view)}
+                >
+                  <Icon aria-hidden="true" className="size-4" />
+                  <span>{label(lang, item.key)}</span>
+                  {item.view === "revision" && revisionDue > 0 && (
+                    <span className="la-nav-count">{revisionDue}</span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="la-sidebar-foot">
+            <div className="la-sidebar-note">
+              <ShieldAlert aria-hidden="true" className="size-4" />
+              <p>{lang === "hi" ? "शैक्षिक अकादमी। आपातकाल में मदद के लिए 112।" : "An educational academy. In an emergency, call 112."}</p>
+            </div>
+            <Link to="/emergency" className="la-emergency-link">
+              {label(lang, "emergencyNow")}
+            </Link>
+            <Link to="/learn" className="la-back-lifeline">
+              {lang === "hi" ? "लाइफलाइन पर लौटें" : "Back to Lifeline"}
+            </Link>
+          </div>
+        </aside>
+
+        <div className="la-content">{children}</div>
+      </div>
+
+      <nav className="la-mobile-nav" aria-label={label(lang, "menuLabel")}>
+        {MOBILE_PRIMARY.map((viewName) => {
+          const item = NAV.find((row) => row.view === viewName);
+          if (!item) return null;
+          const Icon = item.icon;
+          const active = view === item.view || (item.view === "path" && lessonOpen);
+          return (
+            <button
+              key={item.view}
+              type="button"
+              className="la-mobile-link"
+              data-active={active || undefined}
+              aria-current={active ? "page" : undefined}
+              onClick={() => go(item.view)}
+            >
+              <Icon aria-hidden="true" className="size-5" />
+              <span>{label(lang, item.key)}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className="la-mobile-link"
+          data-active={moreItems.some((item) => item.view === view) || undefined}
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen(true)}
+        >
+          <MoreHorizontal aria-hidden="true" className="size-5" />
+          <span>{label(lang, "moreLabel")}</span>
+        </button>
+      </nav>
+
+      {moreOpen && (
+        <div className="la-sheet-layer">
+          <button
+            type="button"
+            className="la-sheet-scrim"
+            aria-label={label(lang, "closeMenu")}
+            onClick={() => setMoreOpen(false)}
+          />
+          <div className="la-sheet" role="dialog" aria-modal="true" aria-label={label(lang, "menuLabel")}>
+            <div className="la-sheet-head">
+              <strong>{label(lang, "menuLabel")}</strong>
+              <button
+                type="button"
+                className="la-icon-btn"
+                aria-label={label(lang, "closeMenu")}
+                onClick={() => setMoreOpen(false)}
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+            <div className="la-sheet-grid">
+              {moreItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button key={item.view} type="button" className="la-sheet-link" onClick={() => go(item.view)}>
+                    <Icon aria-hidden="true" className="size-5" />
+                    <span>{label(lang, item.key)}</span>
+                  </button>
+                );
+              })}
+              <Link to="/emergency" className="la-sheet-link" data-tone="danger" onClick={() => setMoreOpen(false)}>
+                <ShieldAlert aria-hidden="true" className="size-5" />
+                <span>{label(lang, "emergencyNow")}</span>
+              </Link>
+              <Link to="/learn" className="la-sheet-link" onClick={() => setMoreOpen(false)}>
+                <Menu aria-hidden="true" className="size-5" />
+                <span>{lang === "hi" ? "लाइफलाइन पर लौटें" : "Back to Lifeline"}</span>
+              </Link>
+            </div>
+            <div className="la-sheet-lang" role="group" aria-label={lang === "hi" ? "भाषा" : "Language"}>
+              <button type="button" aria-pressed={lang === "en"} onClick={() => onLanguage("en")}>
+                English
+              </button>
+              <button type="button" aria-pressed={lang === "hi"} onClick={() => onLanguage("hi")}>
+                हिन्दी
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

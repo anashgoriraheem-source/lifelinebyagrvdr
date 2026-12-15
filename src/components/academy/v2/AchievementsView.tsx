@@ -2,6 +2,7 @@ import type { Academy2Dashboard, Academy2Profile } from "@/lib/academy2";
 import { streakCalendar } from "@/lib/academy2";
 import { ACHIEVEMENTS, STREAK_MILESTONES } from "@/data/academy/v2/achievements";
 import { Bar, Chip, Section, label, tx, type Lang } from "./ui";
+import { LifeySay } from "./Lifey";
 
 interface Props {
   lang: Lang;
@@ -22,6 +23,15 @@ export function AchievementsView({ lang, profile, dashboard }: Props) {
           {label(lang, "educationalOnly")}
         </p>
       </header>
+
+      <div className="la-page-guide">
+        <LifeySay
+          lang={lang}
+          mood={unlocked.length > 0 ? "celebrating" : "encouraging"}
+          size={112}
+          text={label(lang, unlocked.length > 0 ? "lifeyCelebrate" : "lifeyEncourage")}
+        />
+      </div>
 
       <Section title={label(lang, "allBadges")}>
         <ul className="ac2-badge-grid">

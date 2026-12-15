@@ -6,6 +6,7 @@ import { autoGradedQuestions } from "@/lib/academyAssessment";
 import type { Academy2Dashboard, Academy2Profile } from "@/lib/academy2";
 import { FINAL_EXAM_PASS_PERCENT } from "@/lib/academy2";
 import { QuestionCard } from "./QuestionCard";
+import { LifeySay } from "./Lifey";
 import { Bar, Chip, Section, label, tx, type Lang } from "./ui";
 
 interface Props {
@@ -55,6 +56,14 @@ export function ExamView({ lang, profile, dashboard, onFinish, onCertificate, on
         <header className="ac2-page-head">
           <h1>{label(lang, "finalExam")}</h1>
         </header>
+        <div className="la-page-guide">
+          <LifeySay
+            lang={lang}
+            mood={result.passed ? "celebrating" : "encouraging"}
+            size={112}
+            text={label(lang, result.passed ? "lifeyCelebrate" : "lifeyEncourage")}
+          />
+        </div>
         <Section title={label(lang, "yourResult")}>
           <p className="ac2-big-number">
             {result.percent}%
@@ -113,6 +122,9 @@ export function ExamView({ lang, profile, dashboard, onFinish, onCertificate, on
         <header className="ac2-page-head">
           <h1>{label(lang, "finalExam")}</h1>
         </header>
+        <div className="la-page-guide">
+          <LifeySay lang={lang} mood="teaching" size={112} text={label(lang, "lifeyExamHint")} />
+        </div>
         <Section title={label(lang, "examStart")}>
           <p>{label(lang, "examIntro")}</p>
           <ul className="ac2-bullets">

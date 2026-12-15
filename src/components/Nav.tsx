@@ -24,8 +24,11 @@ export function Nav() {
 
   // The assistant is a full-screen voice experience. It carries its own header
   // (logo, title, connection state) and its own exit control, so the site chrome
-  // would only repeat it and take vertical space from the orb.
-  if (pathname === "/assistant") {
+  // would only repeat it and take vertical space from the orb. The academy has
+  // its own persistent shell (top bar, sidebar, mobile navigation) with a link
+  // back to Lifeline, so the learning chrome would duplicate it. Emergency mode
+  // is unaffected.
+  if (pathname === "/assistant" || pathname.startsWith("/academy")) {
     return (
       <a href="#main-content" className="skip-link">
         {t("common.skip")}

@@ -4,6 +4,7 @@ import type { Lesson, QuizAnswer } from "@/data/academy";
 import { academy2Lesson } from "@/data/academy/v2";
 import type { ReviewOutcome, RevisionItem } from "@/lib/academy2";
 import { QuestionCard } from "./QuestionCard";
+import { LifeySay } from "./Lifey";
 import { Bar, Chip, Empty, Section, label, tx, type Lang } from "./ui";
 
 interface Props {
@@ -41,6 +42,9 @@ export function RevisionView({ lang, items, onReview, onBack, onOpenLesson }: Pr
         <header className="ac2-page-head">
           <h1>{label(lang, "revision")}</h1>
         </header>
+        <div className="la-page-guide">
+          <LifeySay lang={lang} mood="encouraging" size={112} text={label(lang, "lifeyEncourage")} />
+        </div>
         <Empty>{label(lang, "noRevisionYet")}</Empty>
         <Empty>{label(lang, "nothingDue")}</Empty>
         <button type="button" className="ac2-btn" onClick={onBack}>
@@ -57,6 +61,14 @@ export function RevisionView({ lang, items, onReview, onBack, onOpenLesson }: Pr
         <header className="ac2-page-head">
           <h1>{label(lang, "revision")}</h1>
         </header>
+        <div className="la-page-guide">
+          <LifeySay
+            lang={lang}
+            mood={correct === queue.length ? "celebrating" : "encouraging"}
+            size={112}
+            text={label(lang, correct === queue.length ? "lifeyCelebrate" : "lifeyEncourage")}
+          />
+        </div>
         <Section title={label(lang, "yourResult")}>
           <p className="ac2-big-number">
             {correct}
@@ -113,6 +125,10 @@ export function RevisionView({ lang, items, onReview, onBack, onOpenLesson }: Pr
           {queue.length} {label(lang, "revisionCount")} · {label(lang, "dueNow")}
         </p>
       </header>
+
+      <div className="la-page-guide">
+        <LifeySay lang={lang} mood="teaching" size={104} text={label(lang, "lifeyLessonHint")} />
+      </div>
 
       <div className="ac2-revision-source">
         <button type="button" className="ac2-link" onClick={() => onOpenLesson(current.lesson.id)}>

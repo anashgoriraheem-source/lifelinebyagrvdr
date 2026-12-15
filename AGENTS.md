@@ -864,3 +864,70 @@ and the publishable/service keys; all of them are supplied by compose.
   closed-app reminders (not implemented), screen-reader or keyboard-only exam
   play, and any clinical or Hindi review. Do not upgrade those rows without a
   session, a database and a reviewer.
+
+## Lifeline Academy visual world and companion (2026-12-15)
+
+- `/academy` now has its own persistent shell (`src/components/academy/v2/AcademyShell.tsx`)
+  instead of the site chrome. `Nav.tsx` renders no header/tab bar for
+  `/assistant` and `/academy*` (Emergency and every other learning route keep
+  the existing chrome unchanged). The shell owns the top bar (brand, level, XP,
+  streak, notifications, profile), desktop sidebar (8 views, emergency link,
+  back to Lifeline) and, below 1100 px, a fixed bottom bar with Home, Learning
+  path, Revision, Achievements and a "More" sheet (portal-free fixed layer,
+  Escape/scrim close, body scroll lock). `/academy` still sets
+  `data-mode="learn"` so Learn tokens apply.
+- `src/styles/lifeline-academy.css` is the crimson/burgundy/gold identity
+  (`#100609`, `#1A0B10`, `#B91F35`, `#4A101D`, `#D9A441`, `#B98A46`, `#F5E6CD`).
+  Every rule is scoped to `.la-world` (the `/academy` `<main>`) or the `.la-*`
+  shell/home components; it re-points the shared `--ll-*`/`--ac2-*` tokens
+  inside `.la-world` so existing `.ac2-*` views inherit the palette. Never
+  write global rules or touch `.ll-em` here — Emergency Mode is deliberately
+  outside the `.la-world` scope. Motion is disabled under
+  `prefers-reduced-motion`.
+- **Lifey** (`src/components/academy/v2/Lifey.tsx`) is an inline SVG mascot
+  (white robot, red cross, headset, red cape, digital face) with six moods
+  (`happy|teaching|thinking|celebrating|encouraging|concerned`) and CSS
+  animations keyed off `data-mood`; `LifeySay` renders the name + speech bubble.
+  No raster art, network request or new dependency. Placed on home
+  (welcome + quests), learning path, lesson guide and result, exam intro/result,
+  achievements, and revision (empty/active/result).
+- `JourneyMap.tsx` (home) lists the real 12 worlds / 5 stages from
+  `ACADEMY2_WORLD_COVERAGE` and `ACADEMY_STAGES`. A node is `open` when one of
+  its published units passes the existing 60% `unitIsUnlocked` rule, `done`
+  when every published lesson is complete, otherwise `locked`. Remaining XP
+  uses `XP_AMOUNTS.lesson + XP_AMOUNTS["quiz-pass"]` per chapter (35). Open
+  nodes open the next lesson; locked nodes navigate to the full path — no dead
+  control, no invented reward.
+- Home (`Dashboard.tsx`) is the welcome banner + Learning Journey map + six-stat
+  Level overview (chapters, quizzes/formats, next reward, completion %,
+  assessment score) + daily goal and practical-challenges link to `/practice` +
+  recommended chapter + daily quests + achievement showcase + weekly challenge +
+  weekly streak strip + revision + final exam, all from existing profile data.
+  New copy lives in `copy.ts` (`src/components/academy/v2/copy.ts`) as `{en, hi}`
+  pairs so the i18n catalogue denominator is unchanged.
+- Lesson view keeps its 14 parts, terms, sources and assessment; additions are
+  the Lifey guide, an "Explore in the body" cross-link when an anatomy organ
+  matches the lesson, and Previous/Next chapter footer buttons (real ids from
+  `previousPathLesson`/`nextLessonId`).
+- Verified: `tsc --noEmit`, `npm test` (34 files / 462 tests), `npm run build`,
+  and the updated `node scripts/check-academy.mjs` at 1265 px and 390 px:
+  dashboard HUD/level/XP/streak, old `.ll-header` absent, 12 journey nodes
+  (1 open, 11 locked) and 5 stages, locked node opens `/academy?view=path` and
+  open node opens the first lesson, 8 sidebar links at 1265 and 0 at 390, mobile
+  nav visible at 390, More sheet opens (6 links, 2 language buttons, scroll
+  locked, zero overflow) and closes with Escape; lesson guide mood `teaching`,
+  previous/next enabled, assessment result mascot `celebrating`, plus all
+  previous checks (path, 14 parts, 16 terms, 117 glossary terms, anatomy,
+  9 badges, 7 milestones, revision seed, notification test, locked gate,
+  certificate, 20-question exam run, search escalation, assistant asthma link).
+  Emergency mode: `data-mode="emergency"`, `.ll-sos-button` present (1),
+  `.la-world/.la-shell/.la-lifey` count 0, no academy links, zero overflow.
+  No console errors and zero horizontal overflow at either width in every
+  checked view. Screenshots: `release-evidence/academy2-*` and
+  `release-evidence/redesign-*`.
+- NOT verified: visual comparison against a supplied reference image (none was
+  present in the workspace — the palette/layout follows the written
+  specification), signed-in profile name rendering (guest "Learner" only),
+  screen-reader traversal, reduced-motion in a real browser, touch gestures on
+  a physical phone/tablet, Safari/iOS, Hindi review, and clinical review. The
+  redesign changed no curriculum, progress schema or Emergency Mode file.

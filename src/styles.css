@@ -3,6 +3,7 @@
 @import "./styles/assistant-voice.css";
 @import "./styles/academy.css";
 @import "./styles/academy2.css";
+@import "./styles/lifeline-academy.css";
 
 :root {
   color-scheme: dark;

@@ -1,4 +1,4 @@
-{
+﻿{
   "nav-1265": {
     "tabs": [
       "Home",
@@ -21,20 +21,44 @@
   },
   "dashboard-1265": {
     "mode": "learn",
-    "h1": "Learn the body. Recognise danger. Act early.",
-    "welcome": "Twelve worlds of civilian medical literacy, from how a cell works to what to do when someone collapses. Education only —",
+    "h1": "Welcome to Lifeline Academy, learner!",
+    "welcome": "Lifeline AcademyWelcome to Lifeline Academy, learner!Learn life-saving skills, build confidence, and be prepared when it matters most.Start the first lessonLear",
     "level": "1",
+    "xp": "0",
+    "streak": "0",
     "stats": [
-      "Lessons completed0/280%",
-      "Units completed0/220/12 Worlds started",
-      "Assessment score0%0/0 questions",
-      "Average mastery0%Mastery"
+      "Lessons completed0/280% Chapters",
+      "Chapter quizzes28130 questions",
+      "Question formats10interactive formats",
+      "Next reward100 XPCurious Mind",
+      "Level progress0%0/22 units",
+      "Assessment score0%0/0 questions"
     ],
     "missions": 3,
     "recommended": "Start the first lesson",
-    "worlds": "12 worlds · 22 units · 28 lessons · 10 question formats · 2026.12.2",
+    "journeyNodes": 12,
+    "journeyStates": {
+      "open": 1,
+      "locked": 11
+    },
+    "journeyStages": 5,
+    "journeyTitle": "Your learning journey",
+    "mascot": 2,
+    "mascotMood": "happy",
+    "showcaseBadges": 6,
+    "examCard": 1,
+    "oldHeaderGone": true,
+    "sidebarLinks": 8,
+    "mobileNavVisible": false,
+    "worlds": "12 worlds ┬╖ 22 units ┬╖ 28 lessons ┬╖ 10 question formats ┬╖ 2026.12.2",
     "overflow": 0,
     "errors": []
+  },
+  "journey-click-1265": {
+    "lockedLabel": "World 2: Understanding medical science ΓÇö Locked until more of the previous world is comple",
+    "lockedOpenedPath": true,
+    "openLabel": "World 1: Understanding the human body",
+    "openLessonTitle": "How the body is organised"
   },
   "path-1265": {
     "worlds": 12,
@@ -60,7 +84,7 @@
       "Where it happens in the body",
       "Causes and risk factors",
       "Signs and symptoms",
-      "Danger signs — act now",
+      "Danger signs ΓÇö act now",
       "What to do",
       "Never do this",
       "How professionals handle it",
@@ -72,6 +96,26 @@
     "toc": 14,
     "tabTerms": 16,
     "termPanel": "TissueA group of similar cells doing one job.",
+    "guide": "LifeyTake your time. Tap any highlighted word to see what it means, and read the danger signs twice.",
+    "guideMood": "teaching",
+    "prevNext": [
+      {
+        "text": "Back to the path",
+        "disabled": false
+      },
+      {
+        "text": "Previous chapter",
+        "disabled": false
+      },
+      {
+        "text": "Knowledge check",
+        "disabled": false
+      },
+      {
+        "text": "Next chapter",
+        "disabled": false
+      }
+    ],
     "emergency": 1,
     "sources": 2,
     "sourceHrefs": [
@@ -83,22 +127,23 @@
     "errors": []
   },
   "assessment-1265": {
-    "score": "75% · 3/4 questions",
+    "score": "75% ┬╖ 3/4 questions",
     "chips": [
       "Passed",
       "+45 XP earned"
     ],
+    "resultMascot": "celebrating",
     "storedXp": 60,
     "storedStreak": 1,
     "goalMet": true,
     "completion": {
       "lessonId": "cells-tissues",
-      "completedAt": "2026-12-14T16:36:07.090Z",
+      "completedAt": "2026-12-15T12:48:56.236Z",
       "bestCorrect": 3,
       "totalQuestions": 4,
       "mastery": 75,
       "attempts": 1,
-      "lastAttemptAt": "2026-12-14T16:36:07.090Z"
+      "lastAttemptAt": "2026-12-15T12:48:56.236Z"
     },
     "xpEvents": 4,
     "attempts": 4,
@@ -116,26 +161,26 @@
     "lang": "hi-IN",
     "dir": "ltr",
     "stored": "hi",
-    "title": "कोशिकाएँ, ऊतक और अंग",
+    "title": "αñòαÑïαñ╢αñ┐αñòαñ╛αñÅαñü, αñèαññαñò αñöαñ░ αñàαñéαñù",
     "parts": [
-      "आप क्या सीखेंगे",
-      "यह क्यों ज़रूरी है",
-      "विज्ञान, सरल भाषा में"
+      "αñåαñ¬ αñòαÑìαñ»αñ╛ αñ╕αÑÇαñûαÑçαñéαñùαÑç",
+      "αñ»αñ╣ αñòαÑìαñ»αÑïαñé αñ£αñ╝αñ░αÑéαñ░αÑÇ αñ╣αÑê",
+      "αñ╡αñ┐αñ£αÑìαñ₧αñ╛αñ¿, αñ╕αñ░αñ▓ αñ¡αñ╛αñ╖αñ╛ αñ«αÑçαñé"
     ],
     "overflow": 0,
     "path": {
-      "world": "मानव शरीर को समझना",
-      "unit": "शरीर की व्यवस्था",
-      "lesson": "1शरीर कैसे व्यवस्थित हैकोशिकाएँ ऊतक बनाती हैं, ऊतक अंग बनाते"
+      "world": "αñ«αñ╛αñ¿αñ╡ αñ╢αñ░αÑÇαñ░ αñòαÑï αñ╕αñ«αñ¥αñ¿αñ╛",
+      "unit": "αñ╢αñ░αÑÇαñ░ αñòαÑÇ αñ╡αÑìαñ»αñ╡αñ╕αÑìαñÑαñ╛",
+      "lesson": "1αñ╢αñ░αÑÇαñ░ αñòαÑêαñ╕αÑç αñ╡αÑìαñ»αñ╡αñ╕αÑìαñÑαñ┐αññ αñ╣αÑêαñòαÑïαñ╢αñ┐αñòαñ╛αñÅαñü αñèαññαñò αñ¼αñ¿αñ╛αññαÑÇ αñ╣αÑêαñé, αñèαññαñò αñàαñéαñù αñ¼αñ¿αñ╛αññαÑç"
     },
     "anatomy": {
-      "title": "हृदय",
-      "section": "संरचना",
-      "organs": "हृदय"
+      "title": "αñ╣αÑâαñªαñ»",
+      "section": "αñ╕αñéαñ░αñÜαñ¿αñ╛",
+      "organs": "αñ╣αÑâαñªαñ»"
     },
     "glossary": {
-      "term": "प्रतिकूल प्रतिक्रिया",
-      "meaning": "दवा का अनचाहा हानिकारक असर।"
+      "term": "αñ¬αÑìαñ░αññαñ┐αñòαÑéαñ▓ αñ¬αÑìαñ░αññαñ┐αñòαÑìαñ░αñ┐αñ»αñ╛",
+      "meaning": "αñªαñ╡αñ╛ αñòαñ╛ αñàαñ¿αñÜαñ╛αñ╣αñ╛ αñ╣αñ╛αñ¿αñ┐αñòαñ╛αñ░αñò αñàαñ╕αñ░αÑñ"
     }
   },
   "search-1265": {
@@ -193,7 +238,7 @@
     "errors": []
   },
   "exam-1265": {
-    "requirement": "1 / 23 required lessons completed · 28 published in total",
+    "requirement": "1 / 23 required lessons completed ┬╖ 28 published in total",
     "startDisabled": 1,
     "passMark": true,
     "overflow": 0,
@@ -201,9 +246,9 @@
   },
   "certificate-1265": {
     "mark": "LIFELINE ACADEMY",
-    "title": "LIFELINE ACADEMY — CERTIFICATE OF CIVILIAN MEDICAL LITERACY",
+    "title": "LIFELINE ACADEMY ΓÇö CERTIFICATE OF CIVILIAN MEDICAL LITERACY",
     "name": "Learner",
-    "onlyNote": "Education only — not a qualification.Educational record only. Lifeline Academy is not an accredited medical or first-aid training provider.",
+    "onlyNote": "Education only ΓÇö not a qualification.Educational record only. Lifeline Academy is not an accredited medical or first-aid training provider.",
     "download": 3,
     "overflow": 0,
     "errors": []
@@ -211,7 +256,7 @@
   "exam-run-1265": {
     "unlocked": true,
     "questionsSeen": 20,
-    "result": "45% · 9/20 questions",
+    "result": "45% ┬╖ 9/20 questions",
     "chips": [
       "Not passed this time",
       "Pass mark: 80%"
@@ -243,20 +288,52 @@
   },
   "dashboard-390": {
     "mode": "learn",
-    "h1": "Learn the body. Recognise danger. Act early.",
-    "welcome": "Twelve worlds of civilian medical literacy, from how a cell works to what to do when someone collapses. Education only —",
+    "h1": "Welcome to Lifeline Academy, learner!",
+    "welcome": "Lifeline AcademyWelcome to Lifeline Academy, learner!Learn life-saving skills, build confidence, and be prepared when it matters most.Start the first lessonLear",
     "level": "1",
+    "xp": "0",
+    "streak": "0",
     "stats": [
-      "Lessons completed0/280%",
-      "Units completed0/220/12 Worlds started",
-      "Assessment score0%0/0 questions",
-      "Average mastery0%Mastery"
+      "Lessons completed0/280% Chapters",
+      "Chapter quizzes28130 questions",
+      "Question formats10interactive formats",
+      "Next reward100 XPCurious Mind",
+      "Level progress0%0/22 units",
+      "Assessment score0%0/0 questions"
     ],
     "missions": 3,
     "recommended": "Start the first lesson",
-    "worlds": "12 worlds · 22 units · 28 lessons · 10 question formats · 2026.12.2",
+    "journeyNodes": 12,
+    "journeyStates": {
+      "open": 1,
+      "locked": 11
+    },
+    "journeyStages": 5,
+    "journeyTitle": "Your learning journey",
+    "mascot": 2,
+    "mascotMood": "happy",
+    "showcaseBadges": 6,
+    "examCard": 1,
+    "oldHeaderGone": true,
+    "sidebarLinks": 0,
+    "mobileNavVisible": true,
+    "worlds": "12 worlds ┬╖ 22 units ┬╖ 28 lessons ┬╖ 10 question formats ┬╖ 2026.12.2",
     "overflow": 0,
     "errors": []
+  },
+  "sheet-390": {
+    "sheetLinks": 6,
+    "langButtons": 2,
+    "scrollLocked": true,
+    "sheetOverflow": 0,
+    "closed": true,
+    "scrollUnlocked": true
+  },
+  "journey-click-390": {
+    "lockedLabel": "World 2: Understanding medical science ΓÇö Locked until more of the previous world is comple",
+    "lockedOpenedPath": true,
+    "openLabel": "World 1: Understanding the human body",
+    "openLessonTitle": "How the body is organised"
   },
   "path-390": {
     "worlds": 12,
@@ -282,7 +359,7 @@
       "Where it happens in the body",
       "Causes and risk factors",
       "Signs and symptoms",
-      "Danger signs — act now",
+      "Danger signs ΓÇö act now",
       "What to do",
       "Never do this",
       "How professionals handle it",
@@ -294,6 +371,26 @@
     "toc": 14,
     "tabTerms": 16,
     "termPanel": "TissueA group of similar cells doing one job.",
+    "guide": "LifeyTake your time. Tap any highlighted word to see what it means, and read the danger signs twice.",
+    "guideMood": "teaching",
+    "prevNext": [
+      {
+        "text": "Back to the path",
+        "disabled": false
+      },
+      {
+        "text": "Previous chapter",
+        "disabled": false
+      },
+      {
+        "text": "Knowledge check",
+        "disabled": false
+      },
+      {
+        "text": "Next chapter",
+        "disabled": false
+      }
+    ],
     "emergency": 1,
     "sources": 2,
     "sourceHrefs": [
@@ -305,22 +402,23 @@
     "errors": []
   },
   "assessment-390": {
-    "score": "75% · 3/4 questions",
+    "score": "75% ┬╖ 3/4 questions",
     "chips": [
       "Passed",
       "+45 XP earned"
     ],
+    "resultMascot": "celebrating",
     "storedXp": 60,
     "storedStreak": 1,
     "goalMet": true,
     "completion": {
       "lessonId": "cells-tissues",
-      "completedAt": "2026-12-14T16:36:39.442Z",
+      "completedAt": "2026-12-15T12:50:17.488Z",
       "bestCorrect": 3,
       "totalQuestions": 4,
       "mastery": 75,
       "attempts": 1,
-      "lastAttemptAt": "2026-12-14T16:36:39.442Z"
+      "lastAttemptAt": "2026-12-15T12:50:17.488Z"
     },
     "xpEvents": 4,
     "attempts": 4,
@@ -338,26 +436,26 @@
     "lang": "hi-IN",
     "dir": "ltr",
     "stored": "hi",
-    "title": "कोशिकाएँ, ऊतक और अंग",
+    "title": "αñòαÑïαñ╢αñ┐αñòαñ╛αñÅαñü, αñèαññαñò αñöαñ░ αñàαñéαñù",
     "parts": [
-      "आप क्या सीखेंगे",
-      "यह क्यों ज़रूरी है",
-      "विज्ञान, सरल भाषा में"
+      "αñåαñ¬ αñòαÑìαñ»αñ╛ αñ╕αÑÇαñûαÑçαñéαñùαÑç",
+      "αñ»αñ╣ αñòαÑìαñ»αÑïαñé αñ£αñ╝αñ░αÑéαñ░αÑÇ αñ╣αÑê",
+      "αñ╡αñ┐αñ£αÑìαñ₧αñ╛αñ¿, αñ╕αñ░αñ▓ αñ¡αñ╛αñ╖αñ╛ αñ«αÑçαñé"
     ],
     "overflow": 0,
     "path": {
-      "world": "मानव शरीर को समझना",
-      "unit": "शरीर की व्यवस्था",
-      "lesson": "1शरीर कैसे व्यवस्थित हैकोशिकाएँ ऊतक बनाती हैं, ऊतक अंग बनाते"
+      "world": "αñ«αñ╛αñ¿αñ╡ αñ╢αñ░αÑÇαñ░ αñòαÑï αñ╕αñ«αñ¥αñ¿αñ╛",
+      "unit": "αñ╢αñ░αÑÇαñ░ αñòαÑÇ αñ╡αÑìαñ»αñ╡αñ╕αÑìαñÑαñ╛",
+      "lesson": "1αñ╢αñ░αÑÇαñ░ αñòαÑêαñ╕αÑç αñ╡αÑìαñ»αñ╡αñ╕αÑìαñÑαñ┐αññ αñ╣αÑêαñòαÑïαñ╢αñ┐αñòαñ╛αñÅαñü αñèαññαñò αñ¼αñ¿αñ╛αññαÑÇ αñ╣αÑêαñé, αñèαññαñò αñàαñéαñù αñ¼αñ¿αñ╛αññαÑç"
     },
     "anatomy": {
-      "title": "हृदय",
-      "section": "संरचना",
-      "organs": "हृदय"
+      "title": "αñ╣αÑâαñªαñ»",
+      "section": "αñ╕αñéαñ░αñÜαñ¿αñ╛",
+      "organs": "αñ╣αÑâαñªαñ»"
     },
     "glossary": {
-      "term": "प्रतिकूल प्रतिक्रिया",
-      "meaning": "दवा का अनचाहा हानिकारक असर।"
+      "term": "αñ¬αÑìαñ░αññαñ┐αñòαÑéαñ▓ αñ¬αÑìαñ░αññαñ┐αñòαÑìαñ░αñ┐αñ»αñ╛",
+      "meaning": "αñªαñ╡αñ╛ αñòαñ╛ αñàαñ¿αñÜαñ╛αñ╣αñ╛ αñ╣αñ╛αñ¿αñ┐αñòαñ╛αñ░αñò αñàαñ╕αñ░αÑñ"
     }
   },
   "search-390": {
@@ -415,7 +513,7 @@
     "errors": []
   },
   "exam-390": {
-    "requirement": "1 / 23 required lessons completed · 28 published in total",
+    "requirement": "1 / 23 required lessons completed ┬╖ 28 published in total",
     "startDisabled": 1,
     "passMark": true,
     "overflow": 0,
@@ -423,9 +521,9 @@
   },
   "certificate-390": {
     "mark": "LIFELINE ACADEMY",
-    "title": "LIFELINE ACADEMY — CERTIFICATE OF CIVILIAN MEDICAL LITERACY",
+    "title": "LIFELINE ACADEMY ΓÇö CERTIFICATE OF CIVILIAN MEDICAL LITERACY",
     "name": "Learner",
-    "onlyNote": "Education only — not a qualification.Educational record only. Lifeline Academy is not an accredited medical or first-aid training provider.",
+    "onlyNote": "Education only ΓÇö not a qualification.Educational record only. Lifeline Academy is not an accredited medical or first-aid training provider.",
     "download": 3,
     "overflow": 0,
     "errors": []
@@ -433,7 +531,7 @@
   "exam-run-390": {
     "unlocked": true,
     "questionsSeen": 20,
-    "result": "45% · 9/20 questions",
+    "result": "45% ┬╖ 9/20 questions",
     "chips": [
       "Not passed this time",
       "Pass mark: 80%"
@@ -449,11 +547,13 @@
     "sosControl": 1,
     "sosLabel": "Press and hold to start the SOS countdown",
     "academyLinks": 0,
+    "academyShell": 0,
+    "emergencyChrome": 1,
     "overflow": 0,
     "errors": []
   },
   "assistantEducation": {
-    "answer": "Breathing difficulty · low oxygen Help the person sit upright and breathe slowly. 1. Sit upright, leaning slightly forwa",
+    "answer": "Breathing difficulty ┬╖ low oxygen Help the person sit upright and breathe slowly. 1. Sit upright, leaning slightly forwa",
     "academyLinks": [
       {
         "text": "Asthma and severe breathing difficulty",

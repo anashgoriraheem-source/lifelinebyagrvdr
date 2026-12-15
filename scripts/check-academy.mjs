@@ -68,7 +68,21 @@ const ALL_LESSON_IDS = [
 
 async function openAcademy(page, query = "") {
   await page.goto(`${base}/academy${query}`, { waitUntil: "networkidle" });
-  await page.waitForSelector(".ac2-page");
+  await page.waitForSelector(".la-world");
+}
+
+/** Switch the shared locale from whichever control is visible at this width. */
+async function setLanguage(page, width, target) {
+  if (await page.locator(".la-lang").isVisible()) {
+    await page.locator(".la-lang button", { hasText: target === "hi" ? "हि" : "EN" }).click();
+  } else {
+    await page.locator(".la-mobile-link[aria-expanded]").click();
+    await page.waitForSelector(".la-sheet");
+    await page.locator(".la-sheet-lang button", { hasText: target === "hi" ? "हिन्दी" : "English" }).click();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(400);
 }
 
 /** Answer every question in the cells-tissues check, then finish. */
@@ -122,22 +136,80 @@ for (const width of [1265, 390]) {
     overflow: await overflow(page),
   };
 
-  // ---- Dashboard ----
+  // ---- Dashboard: shell, welcome, mascot, journey map, overview, quests ----
   await openAcademy(page);
+  const journeyStates = await page.$$eval(".la-map > li", (nodes) =>
+    nodes.reduce((acc, node) => {
+      const state = node.getAttribute("data-state") ?? "unknown";
+      acc[state] = (acc[state] ?? 0) + 1;
+      return acc;
+    }, {}),
+  );
   out[`dashboard-${width}`] = {
     mode: await page.getAttribute("html", "data-mode"),
-    h1: (await page.textContent("h1"))?.trim(),
-    welcome: (await page.textContent(".ac2-hero-body"))?.trim()?.slice(0, 120),
-    level: (await page.textContent(".ac2-level-number"))?.trim(),
-    stats: await page.$$eval(".ac2-stat", (nodes) => nodes.map((n) => n.textContent?.trim())),
-    missions: await page.locator(".ac2-missions li").count(),
-    recommended: (await page.textContent(".ac2-hero-actions .ac2-btn-primary"))?.trim(),
-    worlds: await page.locator(".ac2-size-line").textContent(),
+    h1: (await page.textContent(".la-welcome h1"))?.trim(),
+    welcome: (await page.textContent(".la-welcome-copy"))?.trim()?.slice(0, 160),
+    level: (await page.textContent('.la-hud-pill[data-kind="level"] strong'))?.trim(),
+    xp: (await page.textContent('.la-hud-pill[data-kind="xp"] strong'))?.trim(),
+    streak: (await page.textContent('.la-hud-pill[data-kind="streak"] strong'))?.trim(),
+    stats: await page.$$eval(".la-stat-grid .ac2-stat", (nodes) => nodes.map((n) => n.textContent?.trim())),
+    missions: await page.locator(".la-quest-list li").count(),
+    recommended: (await page.textContent(".la-welcome .la-btn-primary"))?.trim(),
+    journeyNodes: await page.locator(".la-map > li").count(),
+    journeyStates,
+    journeyStages: await page.locator(".la-stages li").count(),
+    journeyTitle: (await page.textContent(".la-journey h2"))?.trim(),
+    mascot: await page.locator(".la-lifey").count(),
+    mascotMood: await page.getAttribute(".la-welcome-lifey", "data-mood"),
+    showcaseBadges: await page.locator(".la-badge-showcase li").count(),
+    examCard: await page.locator(".la-exam").count(),
+    oldHeaderGone: (await page.locator(".ll-header").count()) === 0,
+    sidebarLinks: await page.locator(".la-sidebar .la-nav-link:visible").count(),
+    mobileNavVisible: await page.locator(".la-mobile-nav").isVisible(),
+    worlds: await page.locator(".la-size-line").textContent(),
     overflow: await overflow(page),
     errors: page.errors,
   };
   if (width === 1265) await page.screenshot({ path: "release-evidence/academy2-dashboard.png", fullPage: false });
   if (width === 390) await page.screenshot({ path: "release-evidence/academy2-dashboard-mobile.png", fullPage: false });
+
+  // ---- Mobile "More" sheet: opens, lists destinations, closes with Escape ----
+  if (width === 390) {
+    const moreButton = page.locator(".la-mobile-link[aria-expanded]");
+    await moreButton.click();
+    await page.waitForSelector(".la-sheet");
+    out[`sheet-${width}`] = {
+      sheetLinks: await page.locator(".la-sheet-link").count(),
+      langButtons: await page.locator(".la-sheet-lang button").count(),
+      scrollLocked: await page.evaluate(() => document.body.classList.contains("la-sheet-open")),
+      sheetOverflow: await overflow(page),
+    };
+    await page.screenshot({ path: "release-evidence/academy2-sheet-mobile.png", fullPage: false });
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    out[`sheet-${width}`].closed = (await page.locator(".la-sheet").count()) === 0;
+    out[`sheet-${width}`].scrollUnlocked = await page.evaluate(() => !document.body.classList.contains("la-sheet-open"));
+  }
+
+  // ---- Journey map nodes are real buttons: locked goes to path, open opens the lesson ----
+  {
+    const lockedNode = page.locator('.la-map > li[data-state="locked"] .la-node').first();
+    const lockedLabel = (await lockedNode.getAttribute("aria-label"))?.slice(0, 90);
+    await lockedNode.click();
+    await page.waitForSelector(".ac2-world");
+    const lockedOpenedPath = (await page.locator(".ac2-world").count()) > 0;
+    await openAcademy(page);
+    const openNode = page.locator('.la-map > li[data-state="open"] .la-node').first();
+    const openLabel = (await openNode.getAttribute("aria-label"))?.slice(0, 90);
+    await openNode.click();
+    await page.waitForSelector(".ac2-lesson");
+    out[`journey-click-${width}`] = {
+      lockedLabel,
+      lockedOpenedPath,
+      openLabel,
+      openLessonTitle: (await page.textContent(".ac2-lesson h1"))?.trim(),
+    };
+  }
 
   // ---- Learning path ----
   await openAcademy(page, "?view=path");
@@ -174,6 +246,12 @@ for (const width of [1265, 390]) {
     toc: await page.locator(".ac2-toc a").count(),
     tabTerms: termButtons,
     termPanel: (await page.textContent(".ac2-term-panel").catch(() => null))?.trim()?.slice(0, 100),
+    guide: (await page.textContent(".la-lesson-guide .la-bubble"))?.trim()?.slice(0, 100),
+    guideMood: await page.getAttribute(".la-lesson-guide .la-lifey", "data-mood"),
+    bodyLink: (await page.textContent(".la-body-link").catch(() => null))?.trim()?.slice(0, 80),
+    prevNext: await page.$$eval(".la-lesson-foot .la-btn", (nodes) =>
+      nodes.map((n) => ({ text: n.textContent?.trim(), disabled: n.disabled })),
+    ),
     emergency: await page.locator('.ac2-emergency-inline a[href="tel:112"]').count(),
     sources: await page.locator(".ac2-sources a").count(),
     sourceHrefs: await page.$$eval(".ac2-sources a", (nodes) => nodes.map((n) => n.getAttribute("href"))),
@@ -190,6 +268,7 @@ for (const width of [1265, 390]) {
   out[`assessment-${width}`] = {
     score: scoreText,
     chips: await page.$$eval(".ac2-result-chips .ac2-chip", (nodes) => nodes.map((n) => n.textContent?.trim())),
+    resultMascot: await page.getAttribute(".la-result-guide .la-lifey", "data-mood").catch(() => null),
     storedXp: stored.xp,
     storedStreak: stored.streak?.current,
     goalMet: stored.streak?.history?.[Object.keys(stored.streak.history ?? {})[0]]?.goalMet,
@@ -215,9 +294,8 @@ for (const width of [1265, 390]) {
     ),
   };
 
-  // ---- Hindi switch ----
-  await page.locator(".ac2-lang button", { hasText: "हिन्दी" }).click();
-  await page.waitForTimeout(400);
+  // ---- Hindi switch (desktop toggle or phone "More" sheet) ----
+  await setLanguage(page, width, "hi");
   const hindiLesson = {
     lang: await page.getAttribute("html", "lang"),
     dir: await page.getAttribute("html", "dir"),
@@ -246,8 +324,7 @@ for (const width of [1265, 390]) {
     meaning: (await page.textContent(".ac2-glossary-list p"))?.trim()?.slice(0, 60),
   };
   out[`hindi-${width}`] = { ...hindiLesson, path: hindiPath, anatomy: hindiAnatomy, glossary: hindiGlossary };
-  await page.locator(".ac2-lang button", { hasText: "English" }).click();
-  await page.waitForTimeout(300);
+  await setLanguage(page, width, "en");
 
   // ---- Search: real results, emergency escalation first ----
   await openAcademy(page, "?view=search&q=asthma");
@@ -477,6 +554,8 @@ for (const width of [1265, 390]) {
     sosControl: await page.locator(".ll-sos-button").count(),
     sosLabel: await page.getAttribute(".ll-sos-button", "aria-label"),
     academyLinks: await page.locator('a[href^="/academy"]').count(),
+    academyShell: await page.locator(".la-world, .la-shell, .la-lifey").count(),
+    emergencyChrome: await page.locator(".ll-em").count(),
     overflow: await overflow(page),
     errors: page.errors,
   };

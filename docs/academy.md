@@ -337,3 +337,64 @@ Not verified:
   device notifications.
 - Clinical or Hindi-language review of any lesson, glossary term, anatomy entry
   or exam question. None has been reviewed by a clinician or fluent reviewer.
+
+## Visual world and companion (redesign pass, 2026-12-15)
+
+- **Scope.** Only `/academy` was restyled. `src/styles/lifeline-academy.css`
+  is imported after `academy2.css` in `src/styles.css` and every rule is
+  scoped to `.la-world` (the academy `<main>`) or the new `.la-*` shell/home
+  classes; it re-points `--ll-*`/`--ac2-*` tokens inside `.la-world`. Emergency
+  mode, `/learn`, `/practice`, `/assistant` and the other learning routes keep
+  their existing appearance. `Nav.tsx` hides the site header/tab bar on
+  `/academy*` because the route now renders its own shell.
+- **Palette.** `#100609` base, `#1A0B10` panels, `#B91F35` crimson,
+  `#4A101D` burgundy, `#D9A441` gold, `#B98A46` antique gold, `#F5E6CD` ivory,
+  with restrained orange highlights, radial glows, gold hairline borders and a
+  subtle architectural arch/grain motif. No neon, flat white or glass panels.
+- **Shell** (`AcademyShell.tsx`): top bar with brand, Level / XP / Streak HUD,
+  EN·हि toggle (sheet on phones), notification bell -> Reminders with a
+  revision dot, and profile; desktop sidebar for the 8 academy views plus
+  Emergency and Back to Lifeline; fixed mobile bottom bar (Home, Learning path,
+  Revision, Achievements, More) with a More sheet (views, Emergency, Back to
+  Lifeline, English/हिन्दी). The sheet locks body scroll and closes on Escape
+  or scrim click.
+- **Lifey** (`Lifey.tsx`): inline SVG medical robot (white body, red cross,
+  headset, red cape, digital face), six moods with different eyes/mouth/pose
+  and CSS animation (`la-lifey-*`), plus `LifeySay` bubble. Moods appear on
+  home (happy welcome, encouraging quests), path (teaching), lesson (teaching,
+  then celebrating/encouraging on result), exam intro/result, achievements and
+  revision (empty/active/result). Animations stop under
+  `prefers-reduced-motion`.
+- **Home** (`Dashboard.tsx`): welcome banner "Welcome to Lifeline Academy,
+  [name]!" with the specified tagline, Lifey bubble, start/learning-path
+  actions and real level/XP/streak/today chips; interactive `JourneyMap`
+  (12 real worlds, 5 stages, open/done/locked states, per-world progress and
+  remaining XP, locked -> path, open -> next lesson); six-stat Level overview;
+  daily goal with range picker and optional freeze; practical challenges card
+  linking to `/practice`; recommended chapter; daily quests with claim buttons
+  and reset note; achievement showcase; weekly challenge; weekly streak strip;
+  revision; final exam/certificate. Every number comes from `dashboard`/
+  `profile`; there is no seeded or hardcoded progress.
+- **Copy.** New chrome/home/mascot strings are `{en, hi}` pairs in
+  `src/components/academy/v2/copy.ts` (`A2Key`), so the i18n catalogue
+  denominator is unchanged; dynamic titles from lessons/organs remain data.
+- **Verification.** `tsc --noEmit`, `npm test` (34 files / 462 tests),
+  `npm run build`, and `node scripts/check-academy.mjs` at 1265 px and 390 px.
+  The script now waits for `.la-world`, checks the HUD values, old header gone,
+  12 journey nodes (1 open / 11 locked), 5 stage labels, real node clicks
+  (locked -> path, open -> first lesson), sidebar visible at desktop / hidden
+  on phone, mobile nav and More sheet (opens, 6 links, 2 language buttons,
+  body scroll lock, Escape close, unlock), lesson guide mood, enabled
+  Previous/Next chapter, result mascot mood, and Hindi switching through the
+  desktop toggle or the phone sheet. All prior checks still pass; Emergency
+  mode reports `academyShell: 0`, one `.ll-em` chrome, one `.ll-sos-button`,
+  no academy links and zero overflow. No console errors; zero horizontal
+  overflow in every checked view at both widths. Evidence screenshots are in
+  `release-evidence/academy2-*` (script output) and
+  `release-evidence/redesign-*` (desktop/tablet/phone inspection).
+- **Not verified:** visual match to a reference image (none was available;
+  built from the written palette/atmosphere specification), signed-in learner
+  name (guest "Learner" only), screen-reader traversal, real reduced-motion
+  browser, physical touch devices/iOS Safari, and any clinical or Hindi
+  review. No curriculum, progress schema, migration or Emergency Mode file was
+  changed by this pass.

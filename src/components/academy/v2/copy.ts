@@ -216,7 +216,43 @@ export type A2Key =
   | "examTime"
   | "examNoTimer"
   | "retake"
-  | "backToExam";
+  | "backToExam"
+  | "welcomeTitlePrefix"
+  | "learnerFallback"
+  | "welcomeTagline"
+  | "journeyTitle"
+  | "journeyHint"
+  | "levelOverview"
+  | "chapters"
+  | "chapterQuizzes"
+  | "questionFormats"
+  | "nextReward"
+  | "levelProgress"
+  | "dailyQuests"
+  | "questsReset"
+  | "achievementShowcase"
+  | "earnedBadge"
+  | "lifeyName"
+  | "lifeyIntro"
+  | "lifeyLessonHint"
+  | "lifeyCelebrate"
+  | "lifeyEncourage"
+  | "lifeyExamHint"
+  | "lifeyStreakHint"
+  | "exploreInBody"
+  | "openFullPath"
+  | "baseXpHint"
+  | "xpLeft"
+  | "guestLearner"
+  | "menuLabel"
+  | "closeMenu"
+  | "moreLabel"
+  | "world"
+  | "chapterLabel"
+  | "lockedWorldHint"
+  | "notificationsLabel"
+  | "profileLabel"
+  | "streakHintShort";
 
 const COPY: Record<A2Key, Bi> = {
   academy: { en: "Lifeline Academy", hi: "लाइफलाइन अकादमी" },
@@ -470,6 +506,75 @@ const COPY: Record<A2Key, Bi> = {
   },
   retake: { en: "Take it again", hi: "फिर दें" },
   backToExam: { en: "Back to the examination", hi: "परीक्षा पर लौटें" },
+  welcomeTitlePrefix: { en: "Welcome to Lifeline Academy,", hi: "लाइफलाइन अकादमी में आपका स्वागत है," },
+  learnerFallback: { en: "learner", hi: "शिक्षार्थी" },
+  welcomeTagline: {
+    en: "Learn life-saving skills, build confidence, and be prepared when it matters most.",
+    hi: "जीवन बचाने वाले कौशल सीखें, आत्मविश्वास बनाएँ, और जब सबसे ज़्यादा ज़रूरत हो तब तैयार रहें।",
+  },
+  journeyTitle: { en: "Your learning journey", hi: "आपकी सीखने की यात्रा" },
+  journeyHint: {
+    en: "Follow the illuminated path. Each world opens as you complete the one before it.",
+    hi: "रोशन पथ पर चलें। हर दुनिया पिछली दुनिया पूरी होने पर खुलती है।",
+  },
+  levelOverview: { en: "Level overview", hi: "स्तर का अवलोकन" },
+  chapters: { en: "Chapters", hi: "अध्याय" },
+  chapterQuizzes: { en: "Chapter quizzes", hi: "अध्याय प्रश्नोत्तरी" },
+  questionFormats: { en: "Question formats", hi: "प्रश्न प्रकार" },
+  nextReward: { en: "Next reward", hi: "अगला पुरस्कार" },
+  levelProgress: { en: "Level progress", hi: "स्तर की प्रगति" },
+  dailyQuests: { en: "Daily quests", hi: "दैनिक अभियान" },
+  questsReset: {
+    en: "Quests follow your local day and reset at midnight.",
+    hi: "अभियान आपके स्थानीय दिन पर चलते हैं और आधी रात को फिर से शुरू होते हैं।",
+  },
+  achievementShowcase: { en: "Achievement showcase", hi: "उपलब्धि प्रदर्शनी" },
+  earnedBadge: { en: "Earned", hi: "अर्जित" },
+  lifeyName: { en: "Lifey", hi: "लाइफ़ी" },
+  lifeyIntro: {
+    en: "Hi, I'm Lifey, your academy guide. I'll point the way, explain what feels heavy, and celebrate the small wins with you.",
+    hi: "नमस्ते, मैं लाइफ़ी हूँ, आपकी अकादमी मार्गदर्शक। रास्ता दिखाऊँगी, कठिन बात समझाऊँगी, और छोटी जीत पर साथ खुश होऊँगी।",
+  },
+  lifeyLessonHint: {
+    en: "Take your time. Tap any highlighted word to see what it means, and read the danger signs twice.",
+    hi: "आराम से पढ़ें। किसी भी रेखांकित शब्द पर टैप करें और खतरे के संकेत दो बार पढ़ें।",
+  },
+  lifeyCelebrate: {
+    en: "You finished a chapter! That is real knowledge you can carry with you.",
+    hi: "आपने एक अध्याय पूरा किया! यह असली ज्ञान है जो आपके साथ रहेगा।",
+  },
+  lifeyEncourage: {
+    en: "A miss is a clue, not a failure. Read the explanation and try again — that is how understanding grows.",
+    hi: "गलती एक सुराग है, असफलता नहीं। व्याख्या पढ़ें और फिर कोशिश करें — समझ ऐसे ही बढ़ती है।",
+  },
+  lifeyExamHint: {
+    en: "You have built a real foundation. The final examination is education, not a licence — take all the time you need.",
+    hi: "आपने असली नींव बनाई है। अंतिम परीक्षा शिक्षा है, लाइसेंस नहीं — जितना समय चाहिए लें।",
+  },
+  lifeyStreakHint: {
+    en: "Your streak grows only when you meet your daily goal. A rest day is allowed, and a freeze can cover one.",
+    hi: "लय तभी बढ़ती है जब दैनिक लक्ष्य पूरा हो। आराम के दिन की छूट है, और एक दिन फ़्रीज़ से ढका जा सकता है।",
+  },
+  exploreInBody: { en: "Explore this in the body", hi: "इसे शरीर में देखें" },
+  openFullPath: { en: "Open the full path", hi: "पूरा पथ खोलें" },
+  baseXpHint: {
+    en: "Base XP per chapter: 25 for the lesson and 10 for a first quiz pass.",
+    hi: "प्रति अध्याय आधार XP: पाठ के 25 और पहली बार प्रश्नोत्तरी पास करने के 10।",
+  },
+  xpLeft: { en: "XP left", hi: "XP बाकी" },
+  guestLearner: { en: "Guest learner", hi: "अतिथि शिक्षार्थी" },
+  menuLabel: { en: "Menu", hi: "मेन्यू" },
+  closeMenu: { en: "Close menu", hi: "मेन्यू बंद करें" },
+  moreLabel: { en: "More", hi: "और" },
+  world: { en: "World", hi: "दुनिया" },
+  chapterLabel: { en: "Chapter", hi: "अध्याय" },
+  lockedWorldHint: {
+    en: "Locked until more of the previous world is complete.",
+    hi: "पिछली दुनिया अधिक पूरी होने तक बंद।",
+  },
+  notificationsLabel: { en: "Learning reminders", hi: "सीखने के अनुस्मारक" },
+  profileLabel: { en: "Learner profile", hi: "शिक्षार्थी प्रोफ़ाइल" },
+  streakHintShort: { en: "Streak", hi: "लय" },
 };
 
 export function t2(lang: "en" | "hi", key: A2Key): string {

@@ -12,6 +12,7 @@ import {
   type WorldCoverage,
 } from "@/data/academy/v2";
 import { Bar, Chip, Empty, MasteryChip, label, tx, type Lang } from "./ui";
+import { LifeySay } from "./Lifey";
 
 interface Props {
   lang: Lang;
@@ -36,6 +37,10 @@ export function LearningPath({ lang, profile, onOpenLesson }: Props) {
           {label(lang, "lockedUnit")}: {label(lang, "unlockHint")}
         </p>
       </header>
+
+      <div className="la-page-guide">
+        <LifeySay lang={lang} mood="teaching" size={108} text={label(lang, "journeyHint")} />
+      </div>
 
       {ACADEMY_STAGES.map((stage) => {
         const worlds = ACADEMY2_WORLD_COVERAGE.filter((row) => row.stage.id === stage.id);

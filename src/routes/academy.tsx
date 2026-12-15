@@ -1,19 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  Award,
   BookOpenCheck,
-  CalendarCheck,
-  ChevronLeft,
-  GitBranch,
-  GraduationCap,
-  HeartPulse,
-  House,
   Info,
-  Languages,
   RotateCcw,
-  Search,
   Sparkles,
 } from "lucide-react";
 import { useApp } from "@/hooks/useApp";
@@ -23,6 +14,7 @@ import {
   ACADEMY2_INVENTORY,
   nextLessonAfter,
   pathLessonFor,
+  previousPathLesson,
   unitForLesson,
   worldForLesson,
 } from "@/data/academy/v2";
@@ -37,6 +29,7 @@ import {
   notificationPermission,
   type DeliveryResult,
 } from "@/lib/academyNotifications";
+import { AcademyShell, type AcademyView } from "@/components/academy/v2/AcademyShell";
 import { Dashboard } from "@/components/academy/v2/Dashboard";
 import { LearningPath } from "@/components/academy/v2/LearningPath";
 import { LessonView } from "@/components/academy/v2/LessonView";
@@ -51,17 +44,7 @@ import { AcademySearchResults } from "@/components/academy/AcademySearchResults"
 import { useAcademy2 } from "@/components/academy/v2/useAcademy2";
 import { label, tx, type Lang } from "@/components/academy/v2/ui";
 
-type ViewName =
-  | "dashboard"
-  | "path"
-  | "revision"
-  | "glossary"
-  | "anatomy"
-  | "achievements"
-  | "exam"
-  | "certificate"
-  | "reminders"
-  | "search";
+type ViewName = AcademyView;
 
 const VIEWS: ViewName[] = [
   "dashboard",
@@ -211,30 +194,6 @@ function AcademyPage() {
     [],
   );
 
-  const navItems: Array<{ view: ViewName; icon: typeof House }> = [
-    { view: "dashboard", icon: House },
-    { view: "path", icon: GitBranch },
-    { view: "revision", icon: RotateCcw },
-    { view: "glossary", icon: Search },
-    { view: "anatomy", icon: HeartPulse },
-    { view: "achievements", icon: Award },
-    { view: "exam", icon: GraduationCap },
-    { view: "reminders", icon: CalendarCheck },
-  ];
-
-  const navLabel: Record<ViewName, string> = {
-    dashboard: label(lang, "dashboard"),
-    path: label(lang, "learningPath"),
-    revision: label(lang, "revision"),
-    glossary: label(lang, "glossary"),
-    anatomy: label(lang, "anatomy"),
-    achievements: label(lang, "achievements"),
-    exam: label(lang, "finalExam"),
-    certificate: label(lang, "certificate"),
-    reminders: label(lang, "reminders"),
-    search: label(lang, "glossary"),
-  };
-
   const handleReset = useCallback(async () => {
     if (!window.confirm(label(lang, "resetConfirm"))) return;
     const ok = await academy.reset();
@@ -246,49 +205,30 @@ function AcademyPage() {
   const world = lesson ? worldForLesson(lesson.id) : undefined;
   const unit = lesson ? unitForLesson(lesson.id) : undefined;
   const next = lesson ? nextLessonAfter(lesson.id) : undefined;
+  const previous = lesson ? previousPathLesson(lesson.id) : undefined;
   const pathLesson = lesson ? pathLessonFor(lesson.id) : undefined;
 
   return (
-    <main id="main-content" tabIndex={-1} className="ll-learn ac2-page">
-      <div className="ll-shell">
-        <div className="ac2-topbar">
-          <Link to="/learn" className="ac2-back-link">
-            <ArrowLeft aria-hidden="true" className="size-4" /> Lifeline
-          </Link>
-          <nav className="ac2-topnav" aria-label={label(lang, "academy")}>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.view}
-                  type="button"
-                  className="ac2-topnav-link"
-                  data-active={view === item.view || (item.view === "path" && Boolean(lesson)) ? "true" : undefined}
-                  aria-current={view === item.view ? "page" : undefined}
-                  onClick={() => go(item.view)}
-                >
-                  <Icon aria-hidden="true" className="size-4" /> {navLabel[item.view]}
-                </button>
-              );
-            })}
-          </nav>
-          <div className="ac2-lang" role="group" aria-label={lang === "hi" ? "भाषा" : "Language"}>
-            <Languages aria-hidden="true" className="size-4" />
-            <button type="button" aria-pressed={lang === "en"} onClick={() => setLanguage("en")}>
-              English
-            </button>
-            <button type="button" aria-pressed={lang === "hi"} onClick={() => setLanguage("hi")}>
-              हिन्दी
-            </button>
-          </div>
-        </div>
-
-        <p className="ac2-size-line">
-          {ACADEMY2_INVENTORY.worlds} {label(lang, "worlds")} · {ACADEMY2_INVENTORY.publishedUnits}{" "}
-          {label(lang, "units")} · {ACADEMY2_INVENTORY.lessons} {label(lang, "lessons")} ·{" "}
-          {ACADEMY2_INVENTORY.assessmentFormats} {lang === "hi" ? "प्रश्न प्रकार" : "question formats"} ·{" "}
-          {ACADEMY2_INVENTORY.contentVersion}
-        </p>
+    <main id="main-content" tabIndex={-1} className="ll-learn ac2-page la-world">
+      <AcademyShell
+        lang={lang}
+        view={view}
+        lessonOpen={Boolean(lesson)}
+        learnerName={learnerName}
+        level={academy.dashboard.level.level}
+        xp={academy.dashboard.xp}
+        streak={academy.dashboard.streak}
+        revisionDue={academy.dashboard.revisionDue}
+        onNavigate={go}
+        onLanguage={setLanguage}
+      >
+        <div className="la-view">
+          <p className="la-size-line">
+            {ACADEMY2_INVENTORY.worlds} {label(lang, "worlds")} · {ACADEMY2_INVENTORY.publishedUnits}{" "}
+            {label(lang, "units")} · {ACADEMY2_INVENTORY.lessons} {label(lang, "lessons")} ·{" "}
+            {ACADEMY2_INVENTORY.assessmentFormats} {lang === "hi" ? "प्रश्न प्रकार" : "question formats"} ·{" "}
+            {ACADEMY2_INVENTORY.contentVersion}
+          </p>
 
         {academy.status === "loading" && (
           <p className="ac2-loading" role="status">
@@ -308,9 +248,6 @@ function AcademyPage() {
 
         {lesson ? (
           <div className="ac2-lesson-shell">
-            <button type="button" className="ac2-link ac2-lesson-back" onClick={() => go("path")}>
-              <ChevronLeft aria-hidden="true" className="size-4" /> {label(lang, "backToPath")}
-            </button>
             <LessonView
               lang={lang}
               lesson={lesson}
@@ -318,6 +255,8 @@ function AcademyPage() {
               worldTitle={world ? tx(lang, world.title) : ""}
               unitTitle={unit ? tx(lang, unit.title) : ""}
               nextLessonId={next?.lesson.id}
+              previousLessonId={previous?.lesson.id}
+              onExploreBody={() => go("anatomy")}
               onFinish={(answers) => academy.complete(lesson, answers)}
               onBookmark={(bookmarked) => academy.bookmark(lesson.id, bookmarked)}
               onOpenLesson={openLesson}
@@ -391,6 +330,7 @@ function AcademyPage() {
         ) : (
           <Dashboard
             lang={lang}
+            learnerName={learnerName}
             dashboard={academy.dashboard}
             profile={academy.profile}
             onOpenLesson={openLesson}
@@ -401,6 +341,7 @@ function AcademyPage() {
             onFreeze={academy.freeze}
           />
         )}
+        </div>
 
         <footer className="ac2-footer">
           <p className="ac2-hint">
@@ -429,7 +370,7 @@ function AcademyPage() {
             </span>
           </div>
         </footer>
-      </div>
+      </AcademyShell>
     </main>
   );
 }
