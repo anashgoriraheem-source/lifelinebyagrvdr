@@ -15,8 +15,8 @@ export const UI = {
   academyShort: { en: "Medical literacy", hi: "चिकित्सा साक्षरता" },
   heroTitle: { en: "Understand the body. Act with confidence.", hi: "शरीर को समझें। आत्मविश्वास से काम करें।" },
   heroCopy: {
-    en: "Six levels, twenty-six modules and lessons you can read in either language. Every lesson explains the everyday idea first, then the medical one, with sources you can check.",
-    hi: "छह स्तर, छब्बीस मॉड्यूल और दोनों भाषाओं में पढ़ने योग्य पाठ। हर पाठ पहले रोज़मर्रा की बात, फिर चिकित्सकीय समझ, और जाँचने योग्य स्रोत देता है।",
+    en: "Seven levels, twenty-nine modules and lessons you can read in either language. Every lesson explains the everyday idea first, then the medical one, with sources you can check.",
+    hi: "सात स्तर, उनतीस मॉड्यूल और दोनों भाषाओं में पढ़ने योग्य पाठ। हर पाठ पहले रोज़मर्रा की बात, फिर चिकित्सकीय समझ, और जाँचने योग्य स्रोत देता है।",
   },
   language: { en: "Language", hi: "भाषा" },
   english: { en: "English", hi: "English" },

@@ -1,14 +1,17 @@
-import { b, type AcademyLevel, type AcademyModule } from "./types";
+import { b, type AcademyLevel, type AcademyLevelId, type AcademyModule } from "./types";
 
 /**
- * The curriculum spine: six levels and the twenty-six modules the academy is
- * being written against. Modules are always visible so a learner can see the
- * whole path; only modules with published lessons claim to have lessons.
+ * The curriculum spine: seven levels and the twenty-nine modules the academy is
+ * written against. Modules are always visible so a learner can see the whole
+ * path; only modules with published lessons claim to have lessons.
+ *
+ * Module ids stay stable (`m1`–`m29`) because lessons reference them; the
+ * exported order, level and display number are derived from `LEVEL_PLAN`.
  */
 export const ACADEMY_LEVELS: AcademyLevel[] = [
   {
     id: 1,
-    title: b("Foundations of human health", "मानव स्वास्थ्य की नींव"),
+    title: b("Foundations", "नींव"),
     subtitle: b("How the body works", "शरीर कैसे काम करता है"),
     description: b(
       "Start with the body itself: cells, organs, systems, and the measurements clinicians use every day.",
@@ -18,57 +21,67 @@ export const ACADEMY_LEVELS: AcademyLevel[] = [
   },
   {
     id: 2,
-    title: b("Common diseases and conditions", "सामान्य बीमारियाँ और स्थितियाँ"),
-    subtitle: b("What commonly goes wrong", "सामान्यतः क्या गड़बड़ होती है"),
+    title: b("First Aid Foundations", "प्राथमिक चिकित्सा की नींव"),
+    subtitle: b("Safe first actions while help is coming", "मदद आने तक सुरक्षित पहले कदम"),
     description: b(
-      "Understand everyday and long-term conditions, how they are recognised, and how they are managed.",
-      "रोज़मर्रा और दीर्घकालिक बीमारियों को समझें, उन्हें कैसे पहचाना और संभाला जाता है।",
+      "Scene safety, calling for help, CPR awareness, choking, bleeding, burns, seizures and the everyday injuries a bystander can help with.",
+      "जगह की सुरक्षा, मदद बुलाना, सीपीआर की जानकारी, दम घुटना, रक्तस्राव, जलन, दौरे और रोज़मर्रा की वे चोटें जिनमें पास का व्यक्ति मदद कर सकता है।",
     ),
-    audience: b("For adults and caregivers", "वयस्कों और देखभाल करने वालों के लिए"),
+    audience: b("For every household", "हर घर के लिए"),
   },
   {
     id: 3,
-    title: b("High-priority emergencies", "उच्च प्राथमिकता वाले आपातकाल"),
+    title: b("Emergency Recognition", "आपातकाल की पहचान"),
     subtitle: b("Recognise danger and act safely", "खतरे को पहचानें और सुरक्षित कदम उठाएँ"),
     description: b(
-      "Learn the warning signs that need help now, and the safe first actions while help is coming.",
-      "उन चेतावनी संकेतों को जानें जिनमें तुरंत मदद चाहिए, और मदद आने तक सुरक्षित पहला कदम।",
+      "Learn the warning signs that need help now, and how to tell a serious emergency from something that can wait.",
+      "उन चेतावनी संकेतों को जानें जिनमें तुरंत मदद चाहिए, और गंभीर आपातकाल को उस स्थिति से अलग पहचानें जो इंतज़ार कर सकती है।",
     ),
     audience: b("For every household", "हर घर के लिए"),
   },
   {
     id: 4,
-    title: b("Complex and critical situations", "जटिल और गंभीर स्थितियाँ"),
-    subtitle: b("Serious illness, explained plainly", "गंभीर बीमारी, सरल भाषा में"),
+    title: b("Practical Civilian Response", "व्यावहारिक नागरिक प्रतिक्रिया"),
+    subtitle: b("What a bystander can safely do", "पास का व्यक्ति सुरक्षित रूप से क्या कर सकता है"),
     description: b(
-      "Go beyond the basics: critical heart, lung, brain and whole-body events, poisoning and major injury.",
-      "बुनियादी बातों से आगे बढ़ें: गंभीर हृदय, फेफड़े, मस्तिष्क और पूरे शरीर की स्थितियाँ, ज़हर और बड़ी चोट।",
+      "Communication, handover to responders, psychological first aid and safe support for people in distress — without dangerous procedures.",
+      "संवाद, राहतकर्मियों को जानकारी सौंपना, मनोवैज्ञानिक प्राथमिक सहायता और मुश्किल में लोगों को सुरक्षित सहारा — बिना खतरनाक प्रक्रियाओं के।",
     ),
     audience: b("For confident learners and caregivers", "आत्मविश्वासी शिक्षार्थियों और देखभाल करने वालों के लिए"),
   },
   {
     id: 5,
-    title: b("Special populations", "विशेष समूह"),
-    subtitle: b("Children, women, older adults, mental health", "बच्चे, महिलाएँ, वरिष्ठ नागरिक, मानसिक स्वास्थ्य"),
+    title: b("Medical Knowledge", "चिकित्सा ज्ञान"),
+    subtitle: b("Common and serious conditions, explained plainly", "सामान्य और गंभीर स्थितियाँ, सरल भाषा में"),
     description: b(
-      "The same condition can look different at different ages and stages of life.",
-      "एक ही बीमारी अलग उम्र और जीवन-चरण में अलग दिख सकती है।",
+      "Heart, lung, brain, digestive, metabolic, infectious and critical conditions, plus children, women, older adults and mental health.",
+      "हृदय, फेफड़े, मस्तिष्क, पाचन, चयापचय, संक्रामक और गंभीर स्थितियाँ, साथ ही बच्चे, महिलाएँ, वरिष्ठ नागरिक और मानसिक स्वास्थ्य।",
     ),
-    audience: b("For families and carers", "परिवारों और देखभाल करने वालों के लिए"),
+    audience: b("For adults, caregivers and confident learners", "वयस्कों, देखभाल करने वालों और आत्मविश्वासी शिक्षार्थियों के लिए"),
   },
   {
     id: 6,
-    title: b("Prevention, tests and healthcare", "रोकथाम, जाँच और स्वास्थ्य सेवा"),
-    subtitle: b("Stay well and understand the system", "स्वस्थ रहें और व्यवस्था को समझें"),
+    title: b("Disaster Preparedness", "आपदा तैयारी"),
+    subtitle: b("Plan before a disruption", "व्यवधान से पहले योजना बनाएँ"),
     description: b(
-      "Prevention, medical tests, medication safety, and how to tell reliable health information from noise.",
-      "रोकथाम, जाँच, दवा सुरक्षा, और भरोसेमंद स्वास्थ्य जानकारी को शोर से अलग कैसे पहचानें।",
+      "Household plans, supplies, important documents and safe first actions for floods, fires, heatwaves and power cuts.",
+      "घर की योजना, आपूर्ति, ज़रूरी दस्तावेज़ और बाढ़, आग, लू तथा बिजली कटौती के लिए सुरक्षित पहले कदम।",
+    ),
+    audience: b("For every household", "हर घर के लिए"),
+  },
+  {
+    id: 7,
+    title: b("Advanced Medical Literacy", "उन्नत चिकित्सा साक्षरता"),
+    subtitle: b("Prevention, tests, healthcare and evidence", "रोकथाम, जाँच, स्वास्थ्य सेवा और साक्ष्य"),
+    description: b(
+      "Prevention, medical tests, medication safety, the health system, evidence and ethics, and how to tell reliable health information from noise.",
+      "रोकथाम, जाँच, दवा सुरक्षा, स्वास्थ्य व्यवस्था, साक्ष्य और नैतिकता, और भरोसेमंद स्वास्थ्य जानकारी को शोर से अलग कैसे पहचानें।",
     ),
     audience: b("For every learner", "हर शिक्षार्थी के लिए"),
   },
 ];
 
-export const ACADEMY_MODULES: AcademyModule[] = [
+const BASE_MODULES: AcademyModule[] = [
   {
     id: "m1",
     level: 1,
@@ -569,3 +582,112 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     ],
   },
 ];
+
+/** Modules added for the seven-level curriculum (levels 4, 6 and 7). */
+const NEW_MODULES: AcademyModule[] = [
+  {
+    id: "m27",
+    level: 4,
+    number: 27,
+    title: b("Practical civilian response", "व्यावहारिक नागरिक प्रतिक्रिया"),
+    description: b(
+      "What a bystander can safely do: scene safety, calling for help, handover, communication and psychological first aid.",
+      "पास का व्यक्ति सुरक्षित रूप से क्या कर सकता है: जगह की सुरक्षा, मदद बुलाना, जानकारी सौंपना, संवाद और मनोवैज्ञानिक प्राथमिक सहायता।",
+    ),
+    topics: [
+      b("Scene safety and hazards", "जगह की सुरक्षा और खतरे"),
+      b("Calling emergency services and what to say", "आपातकालीन सेवाओं को कॉल करना और क्या बताना है"),
+      b("Handover to responders", "राहतकर्मियों को जानकारी सौंपना"),
+      b("Consent and communication", "सहमति और संवाद"),
+      b("Psychological first aid", "मनोवैज्ञानिक प्राथमिक सहायता"),
+      b("Moving an injured person only when in danger", "चोटिल व्यक्ति को केवल खतरे में हिलाना"),
+    ],
+  },
+  {
+    id: "m28",
+    level: 6,
+    number: 28,
+    title: b("Disaster preparedness", "आपदा तैयारी"),
+    description: b(
+      "Household plans, supplies, documents and safe first actions for floods, fires, heatwaves and power cuts.",
+      "घर की योजना, आपूर्ति, दस्तावेज़ और बाढ़, आग, लू तथा बिजली कटौती के लिए सुरक्षित पहले कदम।",
+    ),
+    topics: [
+      b("Household emergency plan", "घर की आपात योजना"),
+      b("Go-bag and essential supplies", "गो-बैग और ज़रूरी आपूर्ति"),
+      b("Important documents and records", "ज़रूरी दस्तावेज़ और रिकॉर्ड"),
+      b("Communication and meeting points", "संवाद और मिलन स्थल"),
+      b("Flood and water safety", "बाढ़ और पानी की सुरक्षा"),
+      b("Fire, smoke and electrical hazards", "आग, धुआँ और बिजली के खतरे"),
+      b("Heatwaves, cold and power cuts", "लू, ठंड और बिजली कटौती"),
+    ],
+  },
+  {
+    id: "m29",
+    level: 7,
+    number: 29,
+    title: b("Advanced medical literacy", "उन्नत चिकित्सा साक्षरता"),
+    description: b(
+      "Evidence, ethics, consent, confidentiality and how to judge a health claim or system.",
+      "साक्ष्य, नैतिकता, सहमति, गोपनीयता और स्वास्थ्य दावे या व्यवस्था को कैसे परखें।",
+    ),
+    topics: [
+      b("Evidence and study design", "साक्ष्य और अध्ययन डिज़ाइन"),
+      b("Medical ethics and consent", "चिकित्सा नैतिकता और सहमति"),
+      b("Confidentiality and dignity", "गोपनीयता और गरिमा"),
+      b("Shared decision-making", "साझा निर्णय"),
+      b("Health misinformation", "स्वास्थ्य की गलत जानकारी"),
+      b("Healthcare systems and referral", "स्वास्थ्य व्यवस्था और रेफरल"),
+    ],
+  },
+];
+
+/** Module order and level assignment for the seven-level curriculum. */
+const LEVEL_PLAN: Array<{ level: AcademyLevelId; moduleIds: string[] }> = [
+  { level: 1, moduleIds: ["m1", "m2", "m3"] },
+  { level: 2, moduleIds: ["m13"] },
+  { level: 3, moduleIds: ["m12"] },
+  { level: 4, moduleIds: ["m27"] },
+  {
+    level: 5,
+    moduleIds: [
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9",
+      "m10",
+      "m11",
+      "m14",
+      "m15",
+      "m16",
+      "m17",
+      "m18",
+      "m19",
+      "m20",
+      "m21",
+      "m22",
+    ],
+  },
+  { level: 6, moduleIds: ["m28"] },
+  { level: 7, moduleIds: ["m23", "m24", "m25", "m26", "m29"] },
+];
+
+const ALL_MODULE_RECORDS = new Map(
+  [...BASE_MODULES, ...NEW_MODULES].map((module) => [module.id, module]),
+);
+
+let nextModuleNumber = 0;
+export const ACADEMY_MODULES: AcademyModule[] = LEVEL_PLAN.flatMap(({ level, moduleIds }) =>
+  moduleIds.map((id) => {
+    const base = ALL_MODULE_RECORDS.get(id);
+    if (!base) throw new Error(`Academy level plan references missing module ${id}`);
+    nextModuleNumber += 1;
+    return { ...base, level, number: nextModuleNumber };
+  }),
+);
+
+if (nextModuleNumber !== ALL_MODULE_RECORDS.size) {
+  throw new Error("Academy level plan must include every module exactly once");
+}

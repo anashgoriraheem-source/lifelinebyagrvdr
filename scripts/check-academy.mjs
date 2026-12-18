@@ -64,6 +64,12 @@ const ALL_LESSON_IDS = [
   "poisoning",
   "child-fever",
   "public-health",
+  "scene-safety-calling",
+  "supporting-distress",
+  "flood-water-safety",
+  "fire-smoke-safety",
+  "household-disaster-preparedness",
+  "ethics-consent",
 ];
 
 async function openAcademy(page, query = "") {

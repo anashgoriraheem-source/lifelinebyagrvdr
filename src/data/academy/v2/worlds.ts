@@ -182,9 +182,10 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
       unit("medical-science", 2, "ms-u2", b("Immunity and inflammation", "प्रतिरक्षा और सूजन"), b("Defence, allergy, autoimmunity and sepsis.", "रक्षा, एलर्जी, ऑटोइम्यून और सेप्सिस।"), [
         "immune-response",
       ]),
-      unit("medical-science", 3, "ms-u3", b("Tests and evidence", "जाँच और साक्ष्य"), b("What tests measure, what they miss, and how evidence is built.", "जाँच क्या मापती है, क्या छूट जाता है, और साक्ष्य कैसे बनता है।"), [
+      unit("medical-science", 3, "ms-u3", b("Tests, evidence and ethics", "जाँच, साक्ष्य और नैतिकता"), b("What tests measure, how evidence is built, and how consent and privacy protect people.", "जाँच क्या मापती है, साक्ष्य कैसे बनता है, और सहमति व निजता लोगों की रक्षा कैसे करती है।"), [
         "medical-tests",
         "evidence-literacy",
+        "ethics-consent",
       ]),
       unit("medical-science", 4, "ms-u4", b("Myths and misleading claims", "भ्रांतियाँ और भ्रामक दावे"), b("How to spot a dangerous health claim.", "खतरनाक स्वास्थ्य दावे को कैसे पहचानें।"), [
         "health-myths",
@@ -235,6 +236,7 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
     units: [
       unit("first-aid", 1, "fa-u1", b("First aid foundations", "प्राथमिक चिकित्सा की नींव"), b("Safety, consent, calling and handover.", "सुरक्षा, सहमति, कॉल और हैंडओवर।"), [
         "first-aid-foundations",
+        "scene-safety-calling",
       ]),
       unit("first-aid", 2, "fa-u2", b("CPR and choking", "सीपीआर और दम घुटना"), b("Cardiac arrest awareness and airway obstruction.", "हृदय रुकने की जागरूकता और वायुमार्ग में रुकावट।"), [
         "cpr-choking",
@@ -349,14 +351,14 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
       ], [
         b("Cold exposure and hypothermia", "ठंड लगना और हाइपोथर्मिया"),
       ]),
-      unit("environment-disaster", 2, "ed-u2", b("Water and flooding", "पानी और बाढ़"), b("Drowning, flood safety and contaminated water.", "डूबना, बाढ़ सुरक्षा और दूषित पानी।"), [], [
-        b("Drowning and flood safety", "डूबना और बाढ़ सुरक्षा"),
+      unit("environment-disaster", 2, "ed-u2", b("Water and flooding", "पानी और बाढ़"), b("Drowning, flood safety and contaminated water.", "डूबना, बाढ़ सुरक्षा और दूषित पानी।"), [
+        "flood-water-safety",
       ]),
-      unit("environment-disaster", 3, "ed-u3", b("Fire, smoke and electricity", "आग, धुआँ और बिजली"), b("Scene safety and smoke inhalation.", "जगह की सुरक्षा और धुआँ अंदर जाना।"), [], [
-        b("Fire, smoke and electrical injury", "आग, धुआँ और बिजली की चोट"),
+      unit("environment-disaster", 3, "ed-u3", b("Fire, smoke and electricity", "आग, धुआँ और बिजली"), b("Scene safety and smoke inhalation.", "जगह की सुरक्षा और धुआँ अंदर जाना।"), [
+        "fire-smoke-safety",
       ]),
-      unit("environment-disaster", 4, "ed-u4", b("Preparedness", "तैयारी"), b("What to keep ready and how to communicate.", "क्या तैयार रखें और संवाद कैसे करें।"), [], [
-        b("Household disaster preparedness", "घर की आपदा तैयारी"),
+      unit("environment-disaster", 4, "ed-u4", b("Preparedness", "तैयारी"), b("What to keep ready and how to communicate.", "क्या तैयार रखें और संवाद कैसे करें।"), [
+        "household-disaster-preparedness",
       ]),
     ],
   },
@@ -403,8 +405,8 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
       unit("mental-health", 2, "mh-u2", b("Mental health crises", "मानसिक स्वास्थ्य संकट"), b("When someone is not safe and needs urgent help.", "जब कोई सुरक्षित न हो और तुरंत मदद चाहिए।"), [], [
         b("Mental health crises and urgent help", "मानसिक स्वास्थ्य संकट और तुरंत मदद"),
       ]),
-      unit("mental-health", 3, "mh-u3", b("Psychological first aid", "मनोवैज्ञानिक प्राथमिक सहायता"), b("Listening, safety and professional support.", "सुनना, सुरक्षा और पेशेवर सहायता।"), [], [
-        b("Psychological first aid", "मनोवैज्ञानिक प्राथमिक सहायता"),
+      unit("mental-health", 3, "mh-u3", b("Psychological first aid", "मनोवैज्ञानिक प्राथमिक सहायता"), b("Listening, safety and professional support.", "सुनना, सुरक्षा और पेशेवर सहायता।"), [
+        "supporting-distress",
       ]),
     ],
   },
@@ -495,11 +497,9 @@ export const ACADEMY_SCHOLAR_TRACK: AcademyTrack[] = [
   ]),
   track("epidemiology", b("Epidemiology", "महामारी विज्ञान"), b("How disease is counted and controlled in populations.", "आबादी में बीमारी कैसे गिनी और नियंत्रित की जाती है।"), ["public-health"]),
   track("research-literacy", b("Clinical research literacy", "नैदानिक शोध साक्षरता"), b("Trials, bias, effect size and uncertainty.", "परीक्षण, पूर्वाग्रह, प्रभाव आकार और अनिश्चितता।"), ["evidence-literacy"]),
-  track("ethics", b("Medical ethics", "चिकित्सा नैतिकता"), b("Consent, confidentiality, equity and dignity.", "सहमति, गोपनीयता, समानता और गरिमा।"), [], [
-    b("Consent and confidentiality", "सहमति और गोपनीयता"),
-  ]),
+  track("ethics", b("Medical ethics", "चिकित्सा नैतिकता"), b("Consent, confidentiality, equity and dignity.", "सहमति, गोपनीयता, समानता और गरिमा।"), ["ethics-consent"]),
   track("evidence-based-medicine", b("Evidence-based medicine", "साक्ष्य-आधारित चिकित्सा"), b("Why guidelines change and how to read them.", "दिशानिर्देश क्यों बदलते हैं और उन्हें कैसे पढ़ें।"), ["evidence-literacy"]),
   track("healthcare-systems", b("Healthcare systems", "स्वास्थ्य सेवा व्यवस्था"), b("PHC, CHC, district hospitals and referral in India.", "भारत में पीएचसी, सीएचसी, जिला अस्पताल और रेफरल।"), ["public-health"]),
 ];
 
-export const ACADEMY_CONTENT_VERSION = "2026.12.2";
+export const ACADEMY_CONTENT_VERSION = "2026.12.3";

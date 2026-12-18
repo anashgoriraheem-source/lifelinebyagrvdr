@@ -1,10 +1,565 @@
 {
-  "reviewDate": "2026-11-21",
-  "status": "not-run",
-  "command": "npm run test:browser",
-  "error": "Playwright Chromium executable is not installed; no browser journeys or responsive matrix were executed.",
-  "connectedBrowser": "Could not reach the local Vite server at 127.0.0.1:8080.",
-  "hardware": "No physical motion sensor used.",
-  "externalRequests": [],
-  "screenReaderTesting": false
+  "browser": "159.0.8154.59",
+  "platform": "win32",
+  "hardware": "None; synthetic motion traces only",
+  "matrix": [
+    {
+      "route": "/",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 320,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 390,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 768,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 1280,
+      "locale": "en",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 320,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 390,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 768,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/learn",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/emergency",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/monitor",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/contacts",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/account",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/assistant",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/saath",
+      "width": 1280,
+      "locale": "hi",
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "journeys": [
+    {
+      "name": "Emergency page keeps SOS available and states motion-monitor limits",
+      "result": "passed"
+    },
+    {
+      "name": "Synthetic motion tests never open an alarm or contact anyone",
+      "result": "passed"
+    },
+    {
+      "name": "Keyboard opens emergency dialog; focus is contained; drafts exclude private data by default",
+      "result": "passed"
+    },
+    {
+      "name": "Missing translation provider stays unavailable; public-phrase consent required",
+      "result": "passed"
+    },
+    {
+      "name": "Local first aid works with provider requests blocked; urgent text does not wait for chat",
+      "result": "passed"
+    },
+    {
+      "name": "Language selection persists and changes document language",
+      "result": "passed"
+    },
+    {
+      "name": "Skip link receives keyboard focus and reaches main",
+      "result": "passed"
+    },
+    {
+      "name": "200% text resizing reflows monitor at 390px",
+      "result": "passed"
+    },
+    {
+      "name": "Offline page saves public content only and reopens without network",
+      "result": "passed"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org",
+    "https://tile.openstreetmap.org"
+  ],
+  "limitations": [
+    "No NVDA, JAWS, VoiceOver or TalkBack testing",
+    "No physical motion-sensor hardware",
+    "No live provider or backend testing"
+  ]
 }

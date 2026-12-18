@@ -433,7 +433,7 @@ export function ScenarioPlayer({
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <a
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-4 py-2 text-sm font-semibold text-destructive-foreground"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-4 py-2 text-sm font-semibold text-background"
                 href={`tel:${emergencyNumber.replace(/[^\d+]/g, "") || "112"}`}
               >
                 <Phone className="size-4" aria-hidden="true" />

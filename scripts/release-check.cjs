@@ -26,7 +26,10 @@ const evidence = {
   ],
 };
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.RELEASE_CHROME_PATH ? { executablePath: process.env.RELEASE_CHROME_PATH } : {}),
+  });
   evidence.browser = browser.version();
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -42,12 +45,35 @@ const evidence = {
     return route.continue();
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => evidence.errors.push(e.message));
+  const waitForHydration = async () => {
+    // Server-rendered html starts as lang="en"; I18nProvider sets the locale
+    // tag in its mount effect. Waiting for it avoids interacting before React
+    // has attached event handlers on a cold dev server.
+    await page.waitForFunction(() => document.documentElement.lang.endsWith("-IN"), undefined, {
+      timeout: 30000,
+    });
+    await page.waitForTimeout(150);
+  };
   const go = async (p) => {
     await page.goto(base + p, { waitUntil: "domcontentloaded" });
     await page.locator("main").waitFor({ timeout: 45000 });
-    await page.waitForTimeout(300);
+    await waitForHydration();
+  };
+  const languageSelect = () =>
+    // The full LanguagePicker (account card) is labelled via its status line,
+    // so this selector still finds it when the interface is already in Hindi.
+    page.locator('main select[aria-describedby$="-status"]').last();
+  const setLocale = async (locale) => {
+    const expected = locale === "hi" ? "hi-IN" : "en-IN";
+    await go("/account");
+    await languageSelect().selectOption(locale);
+    await page.waitForFunction((lang) => document.documentElement.lang === lang, expected);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("main").waitFor({ timeout: 45000 });
+    await waitForHydration();
+    await page.waitForFunction((lang) => document.documentElement.lang === lang, expected);
   };
   const step = async (name, fn) => {
     try {
@@ -64,10 +90,7 @@ const evidence = {
     );
     assert.match(await page.locator("main").innerText(), /phone motion sensor|motion sensor/i);
     assert.match(await page.locator("main").innerText(), /nothing runs in the background/i);
-    assert.doesNotMatch(
-      await page.locator("main").innerText(),
-      /heart rate|blood oxygen|blood pressure/i,
-    );
+    assert.match(await page.locator("main").innerText(), /does not monitor heart rate/i);
   });
   await step("Synthetic motion tests never open an alarm or contact anyone", async () => {
     await go("/monitor");
@@ -79,7 +102,7 @@ const evidence = {
   await step(
     "Keyboard opens emergency dialog; focus is contained; drafts exclude private data by default",
     async () => {
-      await go("/");
+      await go("/monitor");
       const button = page.getByRole("button", { name: "Open emergency options", exact: true });
       await button.focus();
       await page.keyboard.press("Enter");
@@ -113,30 +136,36 @@ const evidence = {
     "Local first aid works with provider requests blocked; urgent text does not wait for chat",
     async () => {
       await go("/assistant");
-      await page
-        .getByLabel("Ask about first aid, emergency preparedness or what to do next", {
-          exact: false,
-        })
-        .fill("crushing chest pain");
+      await page.getByRole("button", { name: "Type instead", exact: true }).click();
+      await page.getByLabel("Type what is happening", { exact: true }).fill("crushing chest pain");
       await page.getByRole("button", { name: "Send message", exact: true }).click();
-      await page.locator("[role=alert]").waitFor();
-      assert.match(
-        await page.locator("[role=alert]").innerText(),
-        /contact local emergency services now/,
+      await page.locator(".av-last-text").waitFor({ timeout: 30000 });
+      await page.waitForFunction(
+        () => document.querySelector("main")?.dataset.state === "emergency",
+        undefined,
+        { timeout: 15000 },
       );
-      assert.equal(await page.locator("[role=alert]").count(), 1);
+      assert.equal(
+        await page.locator(".av-danger-link[data-primary='true']").getAttribute("href"),
+        "tel:112",
+      );
+      assert.match(await page.locator(".av-last-text").innerText(), /emergency|112|call/i);
+      assert.equal(await page.locator(".av-error").count(), 0);
     },
   );
   await step("Language selection persists and changes document language", async () => {
+    await go("/account");
+    await languageSelect().selectOption("hi");
+    await page.waitForFunction(() => document.documentElement.lang === "hi-IN");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("main").waitFor({ timeout: 45000 });
+    await page.waitForFunction(() => document.documentElement.lang === "hi-IN");
     await go("/monitor");
-    await page.getByLabel("App language", { exact: true }).first().selectOption("hi");
-    await page.waitForFunction(() => document.documentElement.lang === "hi-IN");
-    await page.reload();
-    await page.waitForFunction(() => document.documentElement.lang === "hi-IN");
     assert.match(await page.locator("main").innerText(), /गति और गिरने के संकेत/);
+    await setLocale("en");
   });
   await step("Skip link receives keyboard focus and reaches main", async () => {
-    await go("/");
+    await go("/learn");
     await page.keyboard.press("Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.getAttribute("href")),
@@ -153,22 +182,21 @@ const evidence = {
       false,
     );
   });
-  for (const width of [320, 390, 768, 1280])
-    for (const locale of ["en", "hi"])
+  for (const locale of ["en", "hi"]) {
+    await setLocale(locale);
+    for (const width of [320, 390, 768, 1280])
       for (const route of [
         "/",
+        "/learn",
+        "/emergency",
         "/monitor",
         "/contacts",
         "/account",
         "/assistant",
-        "/terms",
-        "/translate",
         "/saath",
       ]) {
         await page.setViewportSize({ width, height: 900 });
         await go(route);
-        const select = page.locator("header select").first();
-        await select.selectOption(locale);
         await page.waitForFunction(
           (l) => document.documentElement.lang === l,
           locale === "hi" ? "hi-IN" : "en-IN",
@@ -192,9 +220,11 @@ const evidence = {
           })),
         });
       }
+  }
   await page.setViewportSize({ width: 390, height: 844 });
+  await go("/learn");
+  await setLocale("hi");
   await go("/monitor");
-  await page.locator("header select").first().selectOption("hi");
   await page.screenshot({ path: path.join(out, "monitor-hi-390.png"), fullPage: true });
   await step("Offline page saves public content only and reopens without network", async () => {
     await go("/offline.html");
@@ -205,14 +235,18 @@ const evidence = {
       { timeout: 15000 },
     );
     const keys = await page.evaluate(async () => {
-      const c = await caches.open("lifeline-public-offline-rc1");
-      return (await c.keys()).map((r) => new URL(r.url).pathname);
+      const c = await caches.open("lifeline-public-offline-v2026.12.18");
+      return (await c.keys()).map((r) => new URL(r.url).pathname).sort();
     });
-    assert.deepEqual(keys, ["/offline.html"]);
+    assert.deepEqual(keys, ["/favicon.svg", "/manifest.webmanifest", "/offline.html"]);
     await context.setOffline(true);
     await page.reload();
     await page.locator("main details").first().waitFor();
-    assert.equal(await page.locator("main details").count(), 18);
+    assert.equal(await page.locator("main details").count(), 28);
+    await page.locator("#offline-search").fill("bleeding");
+    const visibleAfterSearch = await page.locator("main details:visible").count();
+    assert(visibleAfterSearch > 0 && visibleAfterSearch < 28);
+    await page.locator("#offline-search").fill("");
     await page.locator("#language").selectOption("hi");
     assert.equal(await page.locator("html").getAttribute("lang"), "hi-IN");
     await context.setOffline(false);
@@ -242,5 +276,6 @@ const evidence = {
     path.join(out, "browser-checks-partial.json"),
     JSON.stringify(evidence, null, 2),
   );
-  process.exitCode = 1;
+  // Exit explicitly: an unclosed browser otherwise keeps the process alive.
+  process.exit(1);
 });

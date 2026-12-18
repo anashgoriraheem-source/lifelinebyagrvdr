@@ -329,7 +329,7 @@ function PracticePage() {
           </div>
           <div className="flex flex-col gap-2 sm:items-end">
             <a
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-4 py-2 text-sm font-semibold text-destructive-foreground"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-4 py-2 text-sm font-semibold text-background"
               href={`tel:${(emergency?.general ?? "112").replace(/[^\d+]/g, "")}`}
             >
               <Phone className="size-4" aria-hidden="true" />

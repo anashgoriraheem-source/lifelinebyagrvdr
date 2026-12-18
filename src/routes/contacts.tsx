@@ -17,6 +17,7 @@ import {
   Plus,
   Shield,
   Siren,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
@@ -53,6 +54,11 @@ const card = "border-t border-border py-6";
 function Contacts() {
   const { t, locale } = useI18n();
   const contacts = useApp((s) => s.contacts);
+  const primaryContactId = useApp((s) => s.primaryContactId);
+  const primaryId =
+    primaryContactId && contacts.some((c) => c.id === primaryContactId)
+      ? primaryContactId
+      : (contacts[0]?.id ?? null);
   const country = useApp((s) => s.countryCode);
   const countdown = useApp((s) => s.countdownSeconds);
   const fix = useApp((s) => s.location.fix);
@@ -203,7 +209,7 @@ function Contacts() {
               <div className="mr-auto min-w-0">
                 <p className="truncate font-semibold">
                   {c.name}
-                  {i === 0 && (
+                  {c.id === primaryId && (
                     <span className="ml-2 text-xs text-primary">{t("contacts.primary")}</span>
                   )}
                 </p>
@@ -235,6 +241,14 @@ function Contacts() {
                 label={t("contacts.channelEmail")}
               />
               <div className="flex">
+                {c.id !== primaryId && (
+                  <IconBtn
+                    label={t("contacts.makePrimary")}
+                    onClick={() => set({ primaryContactId: c.id })}
+                  >
+                    <Star className="size-4" />
+                  </IconBtn>
+                )}
                 <IconBtn
                   label={t("contacts.moveUp")}
                   onClick={() => move(i, -1)}
@@ -256,7 +270,11 @@ function Contacts() {
                   label={t("contacts.delete")}
                   onClick={() =>
                     confirm(t("contacts.removeConfirm", { name: c.name })) &&
-                    set((s) => ({ contacts: s.contacts.filter((x) => x.id !== c.id) }))
+                    set((s) => ({
+                      contacts: s.contacts.filter((x) => x.id !== c.id),
+                      primaryContactId:
+                        s.primaryContactId === c.id ? null : s.primaryContactId,
+                    }))
                   }
                 >
                   <Trash2 className="size-4" />

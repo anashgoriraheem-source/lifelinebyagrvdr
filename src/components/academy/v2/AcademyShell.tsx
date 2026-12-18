@@ -156,6 +156,14 @@ export function AcademyShell({
               हि
             </button>
           </div>
+          <Link
+            to="/emergency"
+            className="la-top-emergency"
+            aria-label={lang === "hi" ? "आपातकालीन मोड खोलें" : "Open Emergency Mode"}
+          >
+            <ShieldAlert aria-hidden="true" className="size-4" />
+            <span>SOS</span>
+          </Link>
           <button
             type="button"
             className="la-icon-btn la-bell"

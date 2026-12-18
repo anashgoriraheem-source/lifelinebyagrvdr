@@ -3598,7 +3598,34 @@ body.la-sheet-open {
   }
 }
 
+.la-top-emergency {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 68, 86, 0.65);
+  background: rgba(185, 31, 53, 0.22);
+  color: #ffd9d9 !important;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.la-top-emergency:hover {
+  background: rgba(185, 31, 53, 0.42);
+}
+
 @media (max-width: 760px) {
+  .la-top-emergency {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 0.68rem;
+  }
+
   .la-topbar {
     min-height: 60px;
     gap: 8px;

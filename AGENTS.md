@@ -745,13 +745,13 @@ and the publishable/service keys; all of them are supplied by compose.
 
 ## Medical Literacy Academy (`/academy`)
 
-- `src/data/academy/` is the curriculum. `levels.ts` is the fixed syllabus (6
-  levels, 26 modules); `lessons/*.ts` hold the published lessons; `index.ts`
+- `src/data/academy/` is the curriculum. `levels.ts` is the fixed syllabus (7
+  levels, 29 modules); `lessons/*.ts` hold the published lessons; `index.ts`
   assembles them and derives `ACADEMY_MODULE_COVERAGE` and `ACADEMY_INVENTORY`.
   A module is "published" only when a lesson points at it, so the 11 modules
   still unwritten render "In preparation" with their planned topics and are
   never shown as empty lessons. Do not hand-write the counts.
-- 18 lessons are published. All are `awaiting-clinical-review` with
+- 34 lessons are published. All are `awaiting-clinical-review` with
   `reviewedOn: null` and `ACADEMY_REVIEW.version` `2026.12.1`, and every surface
   repeats that. Do not change the status, remove the labels or add a reviewer
   name without a named clinician or recognised first-aid educator.
@@ -805,8 +805,8 @@ and the publishable/service keys; all of them are supplied by compose.
 ## Lifeline Academy 2.0 (`/academy`)
 
 - The learning path, gamification and server tables are an extension layer over
-  the v1 academy: `src/data/academy/v2/worlds.ts` (5 stages, 12 worlds, 44
-  units, `ACADEMY_CONTENT_VERSION` `2026.12.2`), `src/data/academy/v2/index.ts`
+  the v1 academy: `src/data/academy/v2/worlds.ts` (5 stages, 12 worlds, 45 unit
+  rows, `ACADEMY_CONTENT_VERSION` `2026.12.3`), `src/data/academy/v2/index.ts`
   (`ACADEMY2_PATH`, `unitIsUnlocked` at 60% of the previous unit,
   `academy2ContentIssues()`), `src/lib/academy2.ts` (pure engine),
   `src/lib/academy2Storage.ts`, `src/lib/academyAssessment.ts`,
@@ -814,7 +814,9 @@ and the publishable/service keys; all of them are supplied by compose.
   `src/lib/academy2.functions.ts`. Keep v1 lessons, search, assistant
   attachment and `academy_progress` working; `?view=home|curriculum|progress`
   still maps to dashboard/path.
-- 28 lessons are published (the original 18 plus `lessons/expanded-a…d.ts`).
+- 34 lessons are published (the original 18 plus `lessons/expanded-a…d.ts` and
+  `practical-response.ts`, `disaster-preparedness.ts`, `advanced-literacy.ts`),
+  filling 26 of the 45 unit rows; 19 remain in preparation.
   Unwritten subjects are `planned: Bi[]` on a unit and render "In preparation";
   never add a lesson id to `lessonIds` without a real lesson, and never list a
   published lesson outside exactly one unit. `academy.test.ts` and
@@ -849,8 +851,9 @@ and the publishable/service keys; all of them are supplied by compose.
   `20261214120000_academy2_learning_state.sql`, all removed by
   `clear_my_safety_data()`. `src/integrations/supabase/types.ts` is
   hand-maintained beside the migration.
-- Verified: `tsc --noEmit`, `npm test` (34 files / 461 tests, `academy2.test.ts`
-  50), `npm run build`, and `node scripts/check-academy.mjs` at 1265 px and
+- Verified (2.0 pass before the 7-level expansion): `tsc --noEmit`, `npm test`
+  (34 files / 461 tests, `academy2.test.ts` 50), `npm run build`, and
+  `node scripts/check-academy.mjs` at 1265 px and
   390 px — dashboard, 12-world path, 14-part lesson, assessment XP/streak/
   revision/badge persistence, bookmark reload, Hindi route/path/anatomy/glossary,
   lesson search and emergency escalation, glossary, anatomy list, achievements,
@@ -976,3 +979,91 @@ and the publishable/service keys; all of them are supplied by compose.
   touch/iOS Safari, screen-reader traversal, real reduced-motion browser, and
   any clinical or Hindi review. Emergency Mode, `/assistant`, `/practice`,
   curriculum and migrations are unchanged.
+
+## Unified emergency hub, offline reference and seven-level Academy (2026-12-18)
+
+- `/emergency` is the Emergency Mode hub with four anchored action groups:
+  `#help` (Get emergency help: SOS, `tel:` emergency call, share actions, live
+  status), `#first-aid` (offline guide search, guide links, honest caveat that
+  the guides are draft English awaiting clinical review), `#contacts` (saved
+  contacts summary, primary contact, link to `/contacts`) and `#info` (emergency
+  numbers, offline reference link, preparedness links, connectivity/storage
+  state). `EmergencyChrome.tsx` tabs point at `#first-aid`, `/contacts` and
+  `#info`; the hub still renders one `PressHoldSos` and never dials, texts or
+  notifies anyone automatically. Copy says a `tel:` link only opens the dialler
+  and that Lifeline cannot confirm a call connected.
+- `/contacts`: the Primary badge is derived from `primaryContactId` when it
+  still exists on the device, otherwise the first saved contact; "Make primary"
+  (`Star` icon) sets `primaryContactId`; deleting the primary clears it so the
+  badge falls back to the next contact. English and Hindi labels live in
+  `src/i18n/messages/contacts.ts`.
+- Offline reference: `src/lib/offlineSearch.ts` provides the shared search/ranking
+  and `OFFLINE_GUIDE_COUNT`; `scripts/build-offline.ts` generates
+  `public/offline.html` during `npm run build` with CSP hashes, all 20 first-aid
+  guides plus 8 preparedness topics (28 `<details>`), 112/India (ERSS 112)
+  guidance, a country picker (`IN|US|GB|EU|AU`) for emergency numbers, the
+  offline search, EN/HI toggle and locally stored contacts. `public/sw.js`
+  precaches only `/offline.html`, `/manifest.webmanifest` and `/favicon.svg` in
+  `lifeline-public-offline-v2026.12.18` (also referenced by
+  `scripts/release-check.cjs`); it never caches dynamic HTML, auth, readings,
+  location, contacts or server responses, cleans older `lifeline-public-offline-`
+  caches on activate and serves `/offline.html` as the navigation fallback.
+  `RuntimeNotices.tsx` registers `/sw.js` only in a secure non-DEV context, so
+  the dev server does not register a worker (the Playwright check loads
+  `/offline.html` directly, verifies the Cache Storage allowlist, offline reload
+  and search against the local server, and does not exercise service-worker
+  registration in DEV). Local contacts are read from `lifeline:settings:v1` at
+  runtime and rendered with `textContent`, never baked into the cached HTML.
+  First load of `/offline.html` needs a connection; later offline use works from
+  cache. AI answers, voice/STT, translation, automatic SMS/calls, map tiles and
+  signed-in sync remain online-only, and the page says so.
+- Academy now has seven levels and 29 modules: Foundations, First Aid
+  Foundations, Emergency Recognition, Practical Civilian Response, Medical
+  Knowledge, Disaster Preparedness and Advanced Medical Literacy. `levels.ts`
+  derives module order/level from `LEVEL_PLAN`; new modules are `m27`–`m29`.
+  Six new full 14-part bilingual lessons are in
+  `lessons/practical-response.ts` (`scene-safety-calling`,
+  `supporting-distress`), `lessons/disaster-preparedness.ts`
+  (`flood-water-safety`, `fire-smoke-safety`,
+  `household-disaster-preparedness`) and `lessons/advanced-literacy.ts`
+  (`ethics-consent`). They are placed on v2 units in `worlds.ts` (now 34
+  published lessons; 26 published unit rows, 19 in preparation) and
+  `ACADEMY_CONTENT_VERSION` is `2026.12.3`. All 34 lessons remain
+  `awaiting-clinical-review` with no reviewer name and `ACADEMY_REVIEW.version`
+  `2026.12.1` unchanged; no dose, brand, prescription or dangerous civilian
+  procedure was added. `QuestionCard.tsx` was fixed so `multiple-answer`
+  questions render their options (the exam run previously waited on a missing
+  `.ac2-option`). `AcademyShell.tsx` has an always-visible top-bar SOS link
+  (`la-top-emergency`) back to `/emergency`.
+- Verified in this pass: `npx tsc --noEmit`; `npm test` (35 files / 467 tests);
+  `npm run build` (regenerates `public/offline.html` and the server bundle);
+  `node scripts/check-academy.mjs` (exit 0) at 1265 px and 390 px with 7 levels,
+  29 modules, 34 lessons, 45 path unit rows (26 published / 19 in preparation),
+  the 14-part lessons, content version `2026.12.3`, the full 20-question exam
+  run and Emergency mode checks; and
+  `node scripts/check-emergency-offline.mjs` (exit 0): `/emergency` four groups
+  at 1265/390 px, `tel:112`, honest "cannot confirm"/"opens your dialler" copy,
+  offline search for bleeding/flood/unknown, contact primary badge/make
+  primary/delete-clear/emergency summary, cache allowlist exactly
+  `["/favicon.svg", "/manifest.webmanifest", "/offline.html"]`, saved contact
+  absent from cached HTML but visible from `lifeline:settings:v1`, country
+  number switching, 28 details, search filtering, offline reload and
+  navigation fallback to the offline page, real Devanagari Hindi title, no CSP
+  or page errors and zero horizontal overflow, plus the visible Academy top-bar
+  SOS link (`href="/emergency"`) at 1265 and 390 px. Evidence:
+  `release-evidence/emergency-offline-latest.json`,
+  `release-evidence/academy-check-latest.json` and
+  `release-evidence/academy2-*.png`. `scripts/release-check.cjs` was updated to
+  the redesigned shell (no header language select; `/` is the mode chooser) and
+  run with local Chrome: 9 journeys passed, 64 matrix rows (8 routes × 4 widths
+  × EN/HI), 0 horizontal overflow, 0 axe violation cases and 0 page errors;
+  see `release-evidence/browser-checks.json`. Emergency call buttons now use a
+  darker red (`#b91c1c`, hover `#c81e1e`) and emergency-link underlines beat the
+  `.ll-em a` reset; critical-background call links in assistant/practice use
+  dark `text-background` for readable contrast.
+- NOT verified here: a real browser served through the production service
+  worker (registration is skipped in DEV; the offline check reads
+  `caches`/reloads the direct page), physical Android/iOS browsers, any device
+  sensor/GPS/microphone, signed-in database persistence or RLS, live Twilio
+  SMS/calls, AI/STT/translation credentials (none exist), and clinical or
+  fluent-Hindi review of any guide, lesson or Hindi string.

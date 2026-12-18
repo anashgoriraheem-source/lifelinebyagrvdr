@@ -51,7 +51,7 @@ export function CertificateView({ lang, profile, learnerName, onBack }: Props) {
       "It is a record of educational effort, not a medical qualification, licence or first-aid certification.",
       "Lifeline Academy is not an accredited medical or first-aid training provider.",
       "",
-      `Content version: ${profile.contentVersionSeen ?? "2026.12.2"}`,
+      `Content version: ${profile.contentVersionSeen ?? "2026.12.3"}`,
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);

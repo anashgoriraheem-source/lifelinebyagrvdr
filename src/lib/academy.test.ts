@@ -42,11 +42,20 @@ describe("academy content integrity", () => {
     expect(academyContentIssues()).toEqual([]);
   });
 
-  it("keeps the six-level, twenty-six-module syllabus", () => {
-    expect(ACADEMY_LEVELS).toHaveLength(6);
-    expect(ACADEMY_MODULES).toHaveLength(26);
+  it("keeps the seven-level, twenty-nine-module syllabus", () => {
+    expect(ACADEMY_LEVELS).toHaveLength(7);
+    expect(ACADEMY_LEVELS.map((level) => level.title.en)).toEqual([
+      "Foundations",
+      "First Aid Foundations",
+      "Emergency Recognition",
+      "Practical Civilian Response",
+      "Medical Knowledge",
+      "Disaster Preparedness",
+      "Advanced Medical Literacy",
+    ]);
+    expect(ACADEMY_MODULES).toHaveLength(29);
     expect(ACADEMY_MODULES.map((module) => module.number).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 26 }, (_, index) => index + 1),
+      Array.from({ length: 29 }, (_, index) => index + 1),
     );
     for (const level of ACADEMY_LEVELS) {
       expect(ACADEMY_MODULES.filter((module) => module.level === level.id).length).toBeGreaterThan(0);
@@ -54,7 +63,7 @@ describe("academy content integrity", () => {
   });
 
   it("publishes only modules that actually have lessons", () => {
-    expect(ACADEMY_MODULE_COVERAGE).toHaveLength(26);
+    expect(ACADEMY_MODULE_COVERAGE).toHaveLength(29);
     for (const row of ACADEMY_MODULE_COVERAGE) {
       if (row.state === "published") expect(row.lessons.length).toBeGreaterThan(0);
       else expect(row.lessons).toHaveLength(0);
@@ -62,7 +71,7 @@ describe("academy content integrity", () => {
     expect(ACADEMY_INVENTORY.modulesWithLessons).toBe(
       ACADEMY_MODULE_COVERAGE.filter((row) => row.state === "published").length,
     );
-    expect(ACADEMY_INVENTORY.modulesWithLessons + ACADEMY_INVENTORY.modulesInPreparation).toBe(26);
+    expect(ACADEMY_INVENTORY.modulesWithLessons + ACADEMY_INVENTORY.modulesInPreparation).toBe(29);
     expect(ACADEMY_INVENTORY.modulesInPreparation).toBeGreaterThan(0);
   });
 
@@ -351,6 +360,9 @@ describe("academy progress", () => {
 
   it("counts published lessons per level", () => {
     expect(lessonsForLevel(1).length).toBeGreaterThan(0);
-    expect(lessonsForLevel(6).map((lesson) => lesson.id)).toContain("health-myths");
+    expect(lessonsForLevel(2).map((lesson) => lesson.id)).toContain("cpr-choking");
+    expect(lessonsForLevel(4).map((lesson) => lesson.id)).toContain("supporting-distress");
+    expect(lessonsForLevel(6).map((lesson) => lesson.id)).toContain("flood-water-safety");
+    expect(lessonsForLevel(7).map((lesson) => lesson.id)).toContain("health-myths");
   });
 });

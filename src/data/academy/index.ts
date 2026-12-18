@@ -10,6 +10,9 @@ import { EXPANDED_A_LESSONS } from "./lessons/expanded-a";
 import { EXPANDED_B_LESSONS } from "./lessons/expanded-b";
 import { EXPANDED_C_LESSONS } from "./lessons/expanded-c";
 import { PUBLIC_HEALTH_LESSONS } from "./lessons/expanded-d";
+import { PRACTICAL_RESPONSE_LESSONS } from "./lessons/practical-response";
+import { DISASTER_PREPAREDNESS_LESSONS } from "./lessons/disaster-preparedness";
+import { ETHICS_CONSENT_LESSON } from "./lessons/advanced-literacy";
 import { ACADEMY_REVIEW, ACADEMY_SOURCE_NOTE, type AcademyLevel, type AcademyModule, type Lesson } from "./types";
 import { HEALTH_SOURCES } from "../health-sources";
 
@@ -19,7 +22,7 @@ export { ACADEMY_LEVELS, ACADEMY_MODULES };
 /**
  * Academy assembly.
  *
- * The curriculum spine (six levels, twenty-six modules) is fixed; lessons are
+ * The curriculum spine (seven levels, twenty-nine modules) is fixed; lessons are
  * published in batches against it. A module with no lesson is shown as "in
  * preparation" and never as an empty lesson. `academyContentIssues()` is the
  * integrity check the test suite runs, so a broken cross-reference fails a
@@ -41,6 +44,9 @@ const unsortedLessons: Lesson[] = [
   ...EXPANDED_B_LESSONS,
   ...EXPANDED_C_LESSONS,
   ...PUBLIC_HEALTH_LESSONS,
+  ...PRACTICAL_RESPONSE_LESSONS,
+  ...DISASTER_PREPAREDNESS_LESSONS,
+  ETHICS_CONSENT_LESSON,
 ];
 
 export const ACADEMY_LESSONS: Lesson[] = [...unsortedLessons].sort((a, b) => {
@@ -148,8 +154,8 @@ export function academyContentIssues(): string[] {
   const seenLessonIds = new Set<string>();
   const seenQuestionIds = new Set<string>();
 
-  if (ACADEMY_LEVELS.length !== 6) issues.push(`expected 6 levels, found ${ACADEMY_LEVELS.length}`);
-  if (ACADEMY_MODULES.length !== 26) issues.push(`expected 26 modules, found ${ACADEMY_MODULES.length}`);
+  if (ACADEMY_LEVELS.length !== 7) issues.push(`expected 7 levels, found ${ACADEMY_LEVELS.length}`);
+  if (ACADEMY_MODULES.length !== 29) issues.push(`expected 29 modules, found ${ACADEMY_MODULES.length}`);
 
   for (const level of ACADEMY_LEVELS) {
     if (!LEVEL_ORDER.has(level.id)) issues.push(`level ${level.id} is not ordered`);

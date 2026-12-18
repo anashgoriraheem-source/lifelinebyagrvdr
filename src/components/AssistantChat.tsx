@@ -410,7 +410,7 @@ export function AssistantChat({ variant = "inline", className }: Props) {
             <a
               href={telHref(emergency.general)}
               onClick={() => emergencySession.dialPrompted()}
-              className="flex min-h-11 items-center gap-1 rounded-lg bg-critical px-3 text-xs font-bold text-destructive-foreground"
+              className="flex min-h-11 items-center gap-1 rounded-lg bg-critical px-3 text-xs font-bold text-background"
             >
               <Phone className="size-3.5" aria-hidden="true" /> {t("safety.callEmergency")} ·{" "}
               {emergency.general}
@@ -730,7 +730,7 @@ function AssistantBubble({
             <a
               href={telHref(emergencyNumber)}
               onClick={onDial}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-3 text-sm font-bold text-destructive-foreground"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-3 text-sm font-bold text-background"
             >
               <Phone className="size-4" aria-hidden="true" /> {labels.call} · {emergencyNumber}
             </a>

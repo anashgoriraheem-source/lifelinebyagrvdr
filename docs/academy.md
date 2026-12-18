@@ -16,7 +16,7 @@ All content lives in `src/data/academy/`:
 | file | holds |
 | --- | --- |
 | `types.ts` | `Bi`, `b()`, `Lesson`, `QuizQuestion`, `ModuleCoverage`, `AcademyReview` |
-| `levels.ts` | the fixed syllabus: 6 levels, 26 modules, bilingual titles, descriptions, audience and planned topics |
+| `levels.ts` | the fixed syllabus: 7 levels, 29 modules, bilingual titles, descriptions, audience and planned topics |
 | `lessons/foundations.ts` | `body-organisation`, `vital-signs`, `blood-pressure` |
 | `lessons/cardio-neuro.ts` | `heart-attack-angina`, `stroke`, `asthma` |
 | `lessons/common-conditions.ts` | `diabetes-hypoglycaemia`, `seizures`, `sepsis`, `dengue-malaria-fever` |
@@ -24,6 +24,9 @@ All content lives in `src/data/academy/`:
 | `lessons/poisoning-child.ts` | `poisoning`, `child-fever` |
 | `lessons/mental-tests.ts` | `depression-anxiety`, `medical-tests` |
 | `lessons/medicines-myths.ts` | `medication-safety`, `health-myths` |
+| `lessons/practical-response.ts` | `scene-safety-calling`, `supporting-distress` |
+| `lessons/disaster-preparedness.ts` | `flood-water-safety`, `fire-smoke-safety`, `household-disaster-preparedness` |
+| `lessons/advanced-literacy.ts` | `ethics-consent` |
 | `index.ts` | assembly, lookups, coverage/inventory, `academyContentIssues()` |
 
 A lesson has fourteen parts, and the route renders all of them in order:
@@ -59,10 +62,15 @@ rest of the app uses and it is remembered.
 `published` only when a lesson points at it, and the other modules render "In
 preparation" with their planned topics. The current batch:
 
-- 26 modules planned, 15 with lessons, 11 in preparation.
-- 28 lessons, all bilingual, all `awaiting-clinical-review`. Academy 2.0 added
-  ten of them (`lessons/expanded-a.ts` … `expanded-d.ts`) on top of the original
-  eighteen; the six-level syllabus and the 26-module coverage are unchanged.
+- 29 modules planned, 18 with lessons, 11 in preparation.
+- 34 lessons, all bilingual, all `awaiting-clinical-review`. Academy 2.0 added
+  ten (`lessons/expanded-a.ts` … `expanded-d.ts`) on top of the original
+  eighteen; the seven-level expansion added six more
+  (`practical-response.ts`, `disaster-preparedness.ts`,
+  `advanced-literacy.ts`) and moved the syllabus to seven levels
+  (Foundations, First Aid Foundations, Emergency Recognition, Practical Civilian
+  Response, Medical Knowledge, Disaster Preparedness, Advanced Medical
+  Literacy) with modules `m1`–`m29`.
 - 0 lessons clinically reviewed.
 
 The home page and the curriculum page state those numbers; nothing is presented
@@ -142,12 +150,13 @@ cannot ask a question on their behalf.
 
 ## Verification
 
-Verified:
+Verified (v1 pass; current counts are in the 2026-12-18 section below):
 
 - `npx tsc --noEmit`, `npm test` (33 files / 412 tests, including 32 in
   `src/lib/academy.test.ts`), `npm run build`.
 - `node scripts/check-academy.mjs` against the dev server at 1265 px and 390 px:
-  6 levels, 26 modules, 18 published lessons, 11 in preparation; the home,
+  6 levels, 26 modules, 18 published lessons, 11 in preparation (at that time);
+  the home,
   curriculum and progress pages; a lesson with all 14 parts, 4 symptom groups
   (one emergency), 3 external sources and the awaiting-review labels; a full
   quiz run scored and stored; bookmark surviving a reload; the Hindi switch
@@ -191,10 +200,11 @@ The v1 module catalogue, lessons, search, assistant attachment and
 
 - `src/data/academy/v2/worlds.ts` defines five difficulty stages (Foundation,
   Explorer, Practitioner, Advanced Learner, Medical Scholar — educational
-  labels only, never a qualification), twelve worlds and 44 units. A unit lists
-  only written lesson ids in `lessonIds`; unwritten subjects are `planned: Bi[]`
-  and render "In preparation". `ACADEMY_CONTENT_VERSION` is `2026.12.2`.
-- 28 lessons are published across 22 units; 23 units are in preparation and
+  labels only, never a qualification), twelve worlds and 45 unit rows. A unit
+  lists only written lesson ids in `lessonIds`; unwritten subjects are
+  `planned: Bi[]` and render "In preparation". `ACADEMY_CONTENT_VERSION` is
+  `2026.12.3`.
+- 34 lessons are published across 26 units; 19 unit rows are in preparation and
   show their planned topics. `unitForLesson()` is a lookup over the spine and
   `academy2ContentIssues()` fails the test suite if a published lesson is
   missing from a unit, appears twice, or cites an unknown source id.
@@ -445,7 +455,8 @@ Not verified:
   assessment and a ring on the result. Revision, Dictionary, Final examination
   and Reminders gained themed page-head plates/Lifey guides; revision and exam
   results use rings; achievements, anatomy and learning path keep real data
-  only. All 28 lessons remain `awaiting-clinical-review`.
+  only. All 34 lessons remain `awaiting-clinical-review` (the 28 lessons of
+  that pass plus the six added in the 2026-12-18 seven-level expansion).
 - **Verified.** `npx tsc --noEmit`; `npm test` (34 files / 462 tests, exit code
   1 is the known Vitest Vite-config warning artefact); `npm run build`;
   `node scripts/check-academy.mjs` (exit 0) at 1265 px and 390 px with the new
@@ -467,3 +478,37 @@ Not verified:
   screen-reader traversal, real reduced-motion browser, and any clinical or
   Hindi review. Emergency Mode, `/assistant`, `/practice`, curriculum data,
   migrations and progress schema were not changed.
+
+## Seven-level expansion (2026-12-18)
+
+- `levels.ts` now has seven levels and 29 modules: Foundations, First Aid
+  Foundations, Emergency Recognition, Practical Civilian Response, Medical
+  Knowledge, Disaster Preparedness and Advanced Medical Literacy. Module order
+  and level are derived from `LEVEL_PLAN`; `m27` (practical civilian response),
+  `m28` (disaster preparedness) and `m29` (advanced medical literacy) are new.
+- Six new full 14-part bilingual lessons were added:
+  `lessons/practical-response.ts` (`scene-safety-calling`,
+  `supporting-distress`), `lessons/disaster-preparedness.ts`
+  (`flood-water-safety`, `fire-smoke-safety`,
+  `household-disaster-preparedness`) and `lessons/advanced-literacy.ts`
+  (`ethics-consent`). Each carries its own sources, scenario, quiz, do/avoid
+  lists and emergency lines; no dose, brand, prescription or dangerous civilian
+  procedure is presented as an action.
+- The curriculum is now 29 modules (18 with lessons, 11 in preparation) and 34
+  lessons, all `awaiting-clinical-review` with no reviewer name and
+  `ACADEMY_REVIEW.version` `2026.12.1` unchanged. `ACADEMY_CONTENT_VERSION` is
+  `2026.12.3`; the six lessons fill v2 unit rows, leaving 26 published units and
+  19 in preparation out of 45 rows. `QuestionCard.tsx` now renders options for
+  `multiple-answer` questions as well, fixing the exam run that stalled with no
+  `.ac2-option`.
+- `AcademyShell.tsx` keeps the fixed top-bar SOS link (`la-top-emergency`) back
+  to `/emergency` on every view and width, so Emergency Mode is one tap away
+  without going through lessons or game menus.
+- **Verified:** `npx tsc --noEmit`; `npm test` (35 files / 467 tests); `npm run
+  build`; `node scripts/check-academy.mjs` (exit 0) at 1265 px and 390 px with 7
+  levels, 29 modules, 34 lessons, all six new lesson ids, the 14 parts, sources,
+  the 20-question exam run, emergency mode and zero overflow/console errors.
+  Evidence: `release-evidence/academy-check-latest.json`.
+- **Not verified:** no clinical or fluent-Hindi review of the new lessons or
+  their Hindi strings, no signed-in save/server regrade (no Supabase session or
+  database here), and no screen-reader or physical-device pass.

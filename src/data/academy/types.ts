@@ -17,7 +17,7 @@ export interface Bi {
 /** One teaching point, in both languages. */
 export const b = (en: string, hi: string): Bi => ({ en, hi });
 
-export type AcademyLevelId = 1 | 2 | 3 | 4 | 5 | 6;
+export type AcademyLevelId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface AcademyLevel {
   id: AcademyLevelId;
@@ -31,7 +31,7 @@ export interface AcademyLevel {
 export interface AcademyModule {
   id: string;
   level: AcademyLevelId;
-  /** Display number within the whole curriculum (1–26). */
+  /** Display number within the whole curriculum (1–29). */
   number: number;
   title: Bi;
   description: Bi;

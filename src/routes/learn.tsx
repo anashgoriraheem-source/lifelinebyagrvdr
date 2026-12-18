@@ -98,7 +98,7 @@ function LearnHome() {
             <span className="ll-tile-name">
               Academy <ArrowRight aria-hidden="true" />
             </span>
-            <span className="ll-tile-sub">6 levels · English + हिन्दी</span>
+            <span className="ll-tile-sub">7 levels · English + हिन्दी</span>
           </Link>
           <Link to="/assistant" className="ll-tile">
             <span className="ll-tile-icon">

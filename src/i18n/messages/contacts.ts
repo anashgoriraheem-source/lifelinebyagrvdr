@@ -35,6 +35,7 @@ export const contactsEn = {
   "contacts.empty":
     "No contacts yet. Add at least one person who should hear from you in an emergency.",
   "contacts.primary": "Primary",
+  "contacts.makePrimary": "Make primary",
   "contacts.confirmed": "Details self-confirmed",
   "contacts.unconfirmed": "Not confirmed — automatic contact will skip this person",
   "contacts.testDestination": "test destination",
@@ -166,6 +167,7 @@ export const contactsHi: Record<ContactsKey, string> = {
   "contacts.empty":
     "अभी कोई संपर्क नहीं। कम से कम एक व्यक्ति जोड़ें जिसे आपात स्थिति में आपकी खबर मिलनी चाहिए।",
   "contacts.primary": "प्राथमिक",
+  "contacts.makePrimary": "प्राथमिक बनाएँ",
   "contacts.confirmed": "विवरण की स्वयं पुष्टि की गई",
   "contacts.unconfirmed": "पुष्ट नहीं — स्वतः संपर्क इस व्यक्ति को छोड़ देगा",
   "contacts.testDestination": "परीक्षण गंतव्य",

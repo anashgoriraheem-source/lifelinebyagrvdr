@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, MapPin, Phone, Settings, ShieldAlert, Users } from "lucide-react";
+import { BookOpen, Info, MapPin, Phone, Settings, ShieldAlert, Users } from "lucide-react";
 
 /** High-contrast emergency navigation. Deliberately plain: no gold decoration. */
 export function EmergencyChrome() {
@@ -21,6 +21,10 @@ export function EmergencyChrome() {
           <ShieldAlert aria-hidden="true" />
           SOS
         </Link>
+        <Link to="/emergency" hash="first-aid" className="ll-em-tab">
+          <Phone aria-hidden="true" />
+          First aid
+        </Link>
         <Link to="/contacts" className="ll-em-tab">
           <Users aria-hidden="true" />
           Contacts
@@ -29,13 +33,13 @@ export function EmergencyChrome() {
           <MapPin aria-hidden="true" />
           Location
         </Link>
+        <Link to="/emergency" hash="info" className="ll-em-tab">
+          <Info aria-hidden="true" />
+          Info
+        </Link>
         <Link to="/settings" className="ll-em-tab">
           <Settings aria-hidden="true" />
           Settings
-        </Link>
-        <Link to="/assistant" className="ll-em-tab">
-          <Phone aria-hidden="true" />
-          First aid
         </Link>
       </nav>
     </>

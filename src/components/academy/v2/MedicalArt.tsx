@@ -60,6 +60,12 @@ const LESSON_TOPICS: Record<string, ArtTopic> = {
   "medical-tests": "lab",
   poisoning: "poison",
   "child-fever": "child",
+  "scene-safety-calling": "emergency",
+  "supporting-distress": "mental",
+  "flood-water-safety": "environment",
+  "fire-smoke-safety": "environment",
+  "household-disaster-preparedness": "publichealth",
+  "ethics-consent": "evidence",
 };
 
 const WORLD_TOPICS: Record<string, ArtTopic> = {

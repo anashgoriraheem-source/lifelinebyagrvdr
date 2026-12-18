@@ -79,7 +79,14 @@ export function QuestionCard({ lang, question, onAnswered, onNext, nextLabel, in
     setOrder(next);
   };
 
-  const optionKinds = ["multiple-choice", "true-false", "scenario", "image", "rapid-check"];
+  const optionKinds = [
+    "multiple-choice",
+    "multiple-answer",
+    "true-false",
+    "scenario",
+    "image",
+    "rapid-check",
+  ];
   const isOption = optionKinds.includes(question.kind);
   const chosen = Array.isArray(answer) ? answer : typeof answer === "number" ? [answer] : [];
 

@@ -215,7 +215,7 @@ export function MedicationGuidance({ className }: { className?: string }) {
             <p className="mt-1 text-sm leading-relaxed text-foreground">{decision.message}</p>
             <a
               href={telHref(emergency.general)}
-              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-3 text-sm font-bold text-destructive-foreground"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-3 text-sm font-bold text-background"
             >
               <Phone className="size-4" aria-hidden="true" />
               {t("safety.callEmergency")} · {emergency.general}
