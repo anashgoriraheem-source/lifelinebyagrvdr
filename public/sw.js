@@ -5,7 +5,7 @@
  * accounts, health readings, location or contacts are ever written to Cache
  * Storage: those stay in the network and, where the app chooses, in storage
  * owned by the page. Bump CACHE when offline.html or its assets change. */
-const CACHE = "lifeline-public-offline-v2026.12.18";
+const CACHE = "lifeline-public-offline-v2026.12.20";
 const PRECACHE = ["/offline.html", "/manifest.webmanifest", "/favicon.svg"];
 const PUBLIC_ASSETS = new Set(PRECACHE);
 const OFFLINE_FALLBACK = "/offline.html";

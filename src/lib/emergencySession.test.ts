@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   callCandidates,
+  callStateUpdate,
   clampCountdown,
   countdownProgress,
   describeSession,
@@ -108,6 +109,7 @@ describe("call candidates and escalation", () => {
     };
     expect(escalationDue({ ...base, lastStatus: "ended" })).toBe(true);
     expect(escalationDue({ ...base, lastStatus: "dialing" })).toBe(false);
+    expect(escalationDue({ ...base, lastStatus: "ringing" })).toBe(false);
     expect(escalationDue({ ...base, lastStatus: "connected" })).toBe(false);
     expect(escalationDue({ ...base, callStateAvailable: false, lastStatus: "ended" })).toBe(false);
     expect(escalationDue({ ...base, hasNextContact: false, lastStatus: "ended" })).toBe(false);
@@ -162,6 +164,27 @@ describe("readiness is honest", () => {
   });
 });
 
+describe("native phone-state callbacks", () => {
+  it("never treats offhook or ringing as a confirmed connected call", () => {
+    expect(callStateUpdate("offhook")).toMatchObject({ status: "dialing" });
+    expect(callStateUpdate("offhook")?.detail).toMatch(/not confirmed/i);
+    expect(callStateUpdate("ringing")).toMatchObject({ status: "ringing" });
+    expect(callStateUpdate("ringing")?.detail).toMatch(/not confirmed/i);
+    expect(callStateUpdate("connected")).toMatchObject({ status: "connected" });
+    expect(callStateUpdate("idle")).toMatchObject({ status: "ended" });
+    expect(callStateUpdate("something-else")).toBeNull();
+  });
+
+  it("describes ringing without claiming the call connected", () => {
+    const ringing = describeSession(
+      session({ phase: "calling", attempts: [attempt("a", "ringing")] }),
+    );
+    expect(ringing).toMatch(/ringing/i);
+    expect(ringing).not.toMatch(/active call/i);
+    expect(ringing).toMatch(/not confirmed/i);
+  });
+});
+
 describe("session descriptions never overstate", () => {
   it("does not call an accepted request a connected call", () => {
     const dialling = describeSession(
@@ -169,11 +192,24 @@ describe("session descriptions never overstate", () => {
     );
     expect(dialling).toMatch(/Dialling/i);
     expect(dialling).not.toMatch(/active call/i);
+    expect(dialling).toMatch(/not confirmed/i);
 
     const connected = describeSession(
       session({ phase: "calling", attempts: [attempt("a", "connected")] }),
     );
     expect(connected).toMatch(/reports an active call/i);
+  });
+
+  it("shows why no call was placed when there is no callable contact", () => {
+    const text = describeSession(
+      session({
+        phase: "calling",
+        error: "No trusted contact with a valid number is saved. Call someone directly.",
+      }),
+    );
+    expect(text).toMatch(/No call was placed/i);
+    expect(text).toMatch(/No trusted contact/i);
+    expect(text).not.toMatch(/Preparing the call/i);
   });
 
   it("labels a simulated call as not placed", () => {

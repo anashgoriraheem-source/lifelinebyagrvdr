@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { saveSafetyContacts, saveSafetyPreferences } from "@/lib/account.functions";
 import { getProviderStatus } from "@/lib/dispatch.functions";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -461,6 +461,51 @@ function ContactForm({
     },
   );
   const [touched, setTouched] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  // Modal behaviour: focus the first field, keep Tab inside the dialog, close
+  // with Escape, lock page scroll and restore focus to the row that opened it.
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusTimer = window.setTimeout(() => nameRef.current?.focus(), 0);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (event.key !== "Tab" || !formRef.current) return;
+      const focusable = Array.from(
+        formRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !formRef.current.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !formRef.current.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, []);
+
   const phoneOk = isValidPhone(f.phone, country);
   const nameOk = f.name.trim().length > 1;
   const emailOk = !f.emailAlerts || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email ?? "");
@@ -479,9 +524,9 @@ function ContactForm({
     <div
       className="fixed inset-0 z-50 grid place-items-end bg-secondary/40 p-2  sm:place-items-center"
       onClick={onClose}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
       <form
+        ref={formRef}
         onSubmit={save}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -507,6 +552,7 @@ function ContactForm({
         <label className="mt-4 block text-sm font-medium">
           {t("contacts.formName")}
           <input
+            ref={nameRef}
             aria-label={t("contacts.formName")}
             aria-invalid={touched && !nameOk}
             aria-describedby={touched && !nameOk ? "contact-name-error" : undefined}
@@ -554,6 +600,7 @@ function ContactForm({
           <input
             aria-label={t("contacts.formEmail")}
             aria-invalid={touched && !emailOk}
+            aria-describedby={touched && !emailOk ? "contact-email-error" : undefined}
             className={input}
             inputMode="email"
             autoComplete="off"
@@ -561,7 +608,7 @@ function ContactForm({
             onChange={(e) => setF({ ...f, email: e.target.value })}
           />
           {touched && !emailOk && (
-            <span role="alert" className="text-xs text-critical">
+            <span id="contact-email-error" role="alert" className="text-xs text-critical">
               {t("contacts.formEmailError")}
             </span>
           )}

@@ -390,6 +390,60 @@ for (const width of [1265, 390]) {
     errors: page.errors,
   };
 
+  // ---- Academy tutor: separate from emergency assistant, sourced from lessons, no XP change ----
+  {
+    await openAcademy(page, "?view=tutor");
+    await page.waitForSelector(".ac2-tutor");
+    const xpBefore = await page.evaluate(() => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").xp ?? 0);
+    const navTag = await page.$eval(".la-nav-ai", (el) => el.tagName);
+    const assistantLinks = await page.locator('.ac2-tutor a[href^="/assistant"]').count();
+    await page.fill("#academy-tutor-question", "what is the heart");
+    await page.click(".ac2-tutor-form button[type='submit']");
+    await page.waitForSelector(".ac2-tutor-answer");
+    const lessonTitle = (await page.textContent(".ac2-tutor-lesson strong").catch(() => null))?.trim();
+    const answerText = (await page.textContent(".ac2-tutor-answer"))?.trim()?.slice(0, 120);
+    const followUps = await page.locator(".ac2-tutor-followups .ac2-tutor-chip").count();
+    await page.locator(".ac2-tutor-lesson").first().click();
+    await page.waitForSelector(".ac2-lesson");
+    const openedLesson = (await page.textContent(".ac2-lesson h1"))?.trim();
+
+    await openAcademy(page, "?view=tutor");
+    await page.fill("#academy-tutor-question", "I have chest pain right now");
+    await page.click(".ac2-tutor-form button[type='submit']");
+    await page.waitForSelector(".ac2-tutor-answer--emergency");
+    const emergencyHref = await page.getAttribute(".ac2-tutor-answer--emergency a[href='/emergency']", "href");
+    const emergencyTel = await page.getAttribute(".ac2-tutor-answer--emergency a[href^='tel:']", "href");
+    const emergencyLessons = await page.locator(".ac2-tutor-answer--emergency .ac2-tutor-lesson").count();
+
+    await openAcademy(page, "?view=tutor");
+    await page.fill("#academy-tutor-question", "what is a heart attack");
+    await page.click(".ac2-tutor-form button[type='submit']");
+    await page.waitForSelector(".ac2-tutor-answer");
+    const educationalNotice = await page.getAttribute(".ac2-tutor-answer .ac2-tutor-emergency", "role");
+    const educationalLessons = await page.locator(".ac2-tutor-answer .ac2-tutor-lesson").count();
+    const xpAfter = await page.evaluate(() => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").xp ?? 0);
+
+    out[`tutor-${width}`] = {
+      title: (await page.textContent(".ac2-tutor h1"))?.trim(),
+      navTag,
+      assistantLinks,
+      lessonTitle,
+      answerText,
+      followUps,
+      openedLesson,
+      emergencyHref,
+      emergencyTel,
+      emergencyLessons,
+      educationalNotice,
+      educationalLessons,
+      xpBefore,
+      xpAfter,
+      overflow: await overflow(page),
+      errors: page.errors,
+    };
+    if (width === 390) await page.screenshot({ path: "release-evidence/academy2-tutor-mobile.png", fullPage: false });
+  }
+
   // ---- Glossary ----
   await openAcademy(page, "?view=glossary");
   const glossaryCount = await page.locator(".ac2-glossary-list > li").count();

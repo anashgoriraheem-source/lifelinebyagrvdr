@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n";
 import { useApp } from "@/hooks/useApp";
-import { loadSettings } from "@/lib/store";
+import { appStore, loadSettings } from "@/lib/store";
 import { stopTracking } from "@/lib/location";
 import { Button } from "@/components/ui/button";
 export function RuntimeNotices() {
@@ -17,6 +17,11 @@ export function RuntimeNotices() {
     window.addEventListener("offline", online);
     const visibility = () => {
       if (document.visibilityState === "hidden") {
+        // An active SOS session keeps its location watch alive and reports its
+        // own state; only an ordinary background view pauses tracking and shows
+        // the "monitoring paused" notice.
+        const phase = appStore.state.sos?.phase;
+        if (phase === "countdown" || phase === "calling") return;
         stopTracking();
         setPaused(true);
       }

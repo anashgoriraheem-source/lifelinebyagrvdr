@@ -195,3 +195,79 @@ confirmed the gold/black shell and no horizontal overflow.
 - The generic sensor alarm overlay is suppressed while the SOS screen is open,
   so there is exactly one emergency screen at a time.
 - Deleting device-local data clears the SOS session with the rest of the store.
+
+## Comprehensive audit and hardening pass (2026-12-20)
+
+- **SOS call-state honesty.** `src/lib/emergencySession.ts` adds a `ringing`
+  call status and `callStateUpdate()`. Only an explicit native `connected`
+  callback sets a call to `connected`; Android `offhook` stays `dialing` with
+  detail saying the network has not confirmed an answer, and `ringing` stays
+  unconfirmed. Escalation is paused for `ringing` as well as `dialing` and
+  `connected`. `SosSessionScreen.tsx` shows "connection not confirmed" copy,
+  and if the call cannot start it shows "No call was placed", the underlying
+  error, and a direct `tel:` action to the configured public emergency number.
+  Unit tests cover these mappings and the escalation pause.
+- **Active SOS keeps location updates alive.** `RuntimeNotices.tsx` no longer
+  calls `stopTracking()` or shows the paused notice while an SOS session is in
+  `countdown` or `calling`. For ordinary background views the notice copy now
+  names both monitoring and location updates as paused and still says no
+  background alerts are guaranteed.
+- **Contacts modal accessibility.** The add/edit dialog in
+  `src/routes/contacts.tsx` now receives initial focus, closes on Escape, traps
+  Tab/Shift+Tab inside the dialog, locks body scroll while open, restores focus
+  to the opener on close, and links the email error with `aria-describedby`.
+- **PWA/offline versioning.** `public/manifest.webmanifest` now starts at `/`
+  and describes both emergency support and medical literacy. The offline cache
+  is `lifeline-public-offline-v2026.12.20` in `public/sw.js`,
+  `scripts/build-offline.ts`, `scripts/check-emergency-offline.mjs` and
+  `scripts/release-check.cjs`; the allowlist is still exactly
+  `["/favicon.svg", "/manifest.webmanifest", "/offline.html"]`.
+- **Separate Academy learning tutor.** See `docs/academy.md` ("Academy learning
+  tutor (2026-12-20)") and `docs/voice-assistant.md`. It is deterministic,
+  sourced from lesson/glossary/profile data, never writes progress/XP, has no
+  `/assistant` link, and takes an emergency-only path for acute/personal
+  emergency wording.
+
+### Verified in this pass
+
+- `npx tsc --noEmit` clean.
+- `npm test` 36 files / 477 tests pass (including 8 new tutor tests and the
+  updated SOS call-state tests).
+- `npm run build` succeeds, regenerating `public/offline.html` with 20 guides
+  and 8 preparedness topics and cache `lifeline-public-offline-v2026.12.20`.
+- `node scripts/check-emergency-offline.mjs` (exit 0): four emergency hub
+  groups at 1265/390 px, `tel:112`, SOS control, contacts primary/delete
+  behaviour, cache allowlist, local contact rendered from storage but absent
+  from cached HTML, 28 offline details, offline reload and navigation fallback,
+  Devanagari Hindi title, no page/CSP errors, zero overflow; Academy SOS link
+  visible at both widths. Evidence:
+  `release-evidence/emergency-offline-latest.json`.
+- `node scripts/check-academy.mjs` (exit 0) at 1265 px and 390 px: 7 levels,
+  29 modules, 34 lessons, 45 path rows (26 published), 14-part lessons, Hindi
+  switch, search escalation, glossary, anatomy, achievements, revision,
+  reminders, locked/unlocked exam and 20-question exam run, plus the new tutor
+  journey (learn from lessons, open a cited lesson, emergency-only answer with
+  `/emergency` + `tel:112`, educational notice for "what is a heart attack",
+  XP unchanged 60->60, no `/assistant` link, zero overflow/console errors).
+  Emergency mode still has SOS present, no Academy shell/links. Evidence:
+  `release-evidence/academy-check-latest.json` and
+  `release-evidence/academy2-tutor-mobile.png`.
+- `node scripts/release-check.cjs` with local Chrome (exit 0): 10 journeys
+  passed (including the new 390 px Academy tutor journey and offline reload),
+  64 route x width x locale matrix rows, 0 horizontal overflow, 0 axe violation
+  cases, 0 page errors. Evidence: `release-evidence/browser-checks.json`.
+
+### Not verified in this pass
+
+- No clinical or fluent-Hindi review exists for any guide, lesson, tutor
+  string or safety copy.
+- No signed-in Supabase session, database migration, RLS or server regrade was
+  exercised (no local Supabase/Docker session in this workspace).
+- No Twilio/SMS/voice credentials, AI/STT/translation provider keys,
+  microphone, device voices, physical sensors/GPS, or Android JDK/Gradle build
+  exist here; real calls, SMS delivery, native call-state callbacks, background
+  service, and real speech/model answers were not exercised.
+- Production service-worker registration/cache behaviour was not exercised in
+  DEV; the offline page, cache allowlist, direct reload/search and navigation
+  fallback were tested against the local server.
+- The live deployment URL was not remotely verified.

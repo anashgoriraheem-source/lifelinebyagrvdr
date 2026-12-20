@@ -512,3 +512,41 @@ Not verified:
 - **Not verified:** no clinical or fluent-Hindi review of the new lessons or
   their Hindi strings, no signed-in save/server regrade (no Supabase session or
   database here), and no screen-reader or physical-device pass.
+
+## Academy learning tutor (2026-12-20)
+
+- `src/lib/academyTutor.ts` is the on-device learning-only tutor engine and
+  `src/components/academy/v2/TutorView.tsx` is its view inside `/academy`
+  (`?view=tutor`). It answers only from published Academy lesson text
+  (`searchAcademy`), the existing `GLOSSARY` and the learner's real
+  revision/weak-area profile (`dueRevisionItems`, `weakAreas`). It makes no
+  network request, needs no model provider and never writes XP, streaks,
+  completions, revision rows or any other progress; `academyTutor.test.ts`
+  pins the no-mutation and source-separation rules.
+- It is deliberately separate from the Lifeline emergency assistant
+  (`/assistant`): the sidebar and mobile-sheet "Academy Tutor" controls are
+  buttons that open the Academy view, and the tutor view has no link to
+  `/assistant`, so emergency workflows are not mixed with education.
+- When the question wording is acute or personal (`I have chest pain`,
+  `my father has chest pain right now`, `I am having a heart attack`, Hindi
+  `मुझे अभी सीने में दर्द है`), the tutor returns an emergency-only answer with
+  no lessons or follow-ups, and the UI shows the emergency call panel
+  (`/emergency`, `/saath`, `tel:` to the configured emergency number). A
+  learning question about an emergency topic (`what is a heart attack`,
+  `I am learning about a heart attack`) still gets the educational lesson
+  answer plus a non-alarming emergency notice panel. When wording is
+  ambiguous, the emergency path wins.
+- Copy for the tutor lives as `{en, hi}` pairs in
+  `src/components/academy/v2/copy.ts`; styling is scoped `.ac2-tutor-*` in
+  `src/styles/lifeline-academy.css`.
+- Verified: `npx tsc --noEmit`; `npm test` (36 files / 477 tests, including the
+  8 tutor tests); `npm run build`; and the updated `scripts/check-academy.mjs`
+  (1265 px and 390 px) driving the tutor view: ask "what is the heart", open a
+  cited lesson, ask "I have chest pain right now" and see the emergency answer
+  with `/emergency` and `tel:112`, ask "what is a heart attack" and see the
+  lesson plus notice panel, XP unchanged, no `/assistant` link, zero console
+  errors and zero horizontal overflow. `scripts/release-check.cjs` adds the
+  same 390 px tutor journey.
+- Not verified: any live model answer (none exists here), signed-in progress
+  context beyond the local profile, screen-reader traversal in the tutor view,
+  and fluent-Hindi/clinical review of the tutor strings.

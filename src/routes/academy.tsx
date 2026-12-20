@@ -41,6 +41,7 @@ import { ExamView } from "@/components/academy/v2/ExamView";
 import { CertificateView } from "@/components/academy/v2/CertificateView";
 import { RemindersView } from "@/components/academy/v2/RemindersView";
 import { AcademySearchResults } from "@/components/academy/AcademySearchResults";
+import { TutorView } from "@/components/academy/v2/TutorView";
 import { useAcademy2 } from "@/components/academy/v2/useAcademy2";
 import { label, tx, type Lang } from "@/components/academy/v2/ui";
 
@@ -57,6 +58,7 @@ const VIEWS: ViewName[] = [
   "certificate",
   "reminders",
   "search",
+  "tutor",
 ];
 
 interface AcademySearch {
@@ -83,7 +85,7 @@ export const Route = createFileRoute("/academy")({
     const view = normaliseView(search.view);
     const q = typeof search.q === "string" ? search.q.trim().slice(0, 120) : undefined;
     return {
-      level: Number.isInteger(level) && level >= 1 && level <= 6 ? level : undefined,
+      level: Number.isInteger(level) && level >= 1 && level <= 7 ? level : undefined,
       lesson,
       view,
       q: q ? q : undefined,
@@ -296,6 +298,13 @@ function AcademyPage() {
           />
         ) : view === "certificate" ? (
           <CertificateView lang={lang} profile={academy.profile} learnerName={learnerName} onBack={() => go("exam")} />
+        ) : view === "tutor" ? (
+          <TutorView
+            lang={lang}
+            profile={academy.profile}
+            onOpenLesson={openLesson}
+            onBack={() => go("dashboard")}
+          />
         ) : view === "reminders" ? (
           <RemindersView
             lang={lang}

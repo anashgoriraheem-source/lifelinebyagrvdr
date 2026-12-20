@@ -226,6 +226,40 @@ const evidence = {
   await setLocale("hi");
   await go("/monitor");
   await page.screenshot({ path: path.join(out, "monitor-hi-390.png"), fullPage: true });
+  await step(
+    "Academy tutor answers from lessons, escalates emergency wording, stays out of XP and emergency assistant",
+    async () => {
+      await setLocale("en");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await go("/academy?view=tutor");
+      await page.locator(".ac2-tutor").waitFor();
+      assert.equal(await page.locator('.ac2-tutor a[href^="/assistant"]').count(), 0);
+      assert.equal(await page.locator(".la-nav-ai").evaluate((el) => el.tagName), "BUTTON");
+      const xpBefore = await page.evaluate(
+        () => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").xp ?? 0,
+      );
+      await page.getByLabel("Your question for the Academy tutor", { exact: true }).fill("what is the heart");
+      await page.getByRole("button", { name: "Ask tutor", exact: true }).click();
+      await page.locator(".ac2-tutor-answer").waitFor();
+      assert(await page.locator(".ac2-tutor-answer .ac2-tutor-lesson").count());
+      const xpAfter = await page.evaluate(
+        () => JSON.parse(localStorage.getItem("lifeline:academy2:v1") || "{}").xp ?? 0,
+      );
+      assert.equal(xpAfter, xpBefore);
+      await page.getByLabel("Your question for the Academy tutor", { exact: true }).fill("I have chest pain right now");
+      await page.getByRole("button", { name: "Ask tutor", exact: true }).click();
+      await page.locator(".ac2-tutor-answer--emergency").waitFor();
+      assert.equal(
+        await page.locator(".ac2-tutor-answer--emergency a[href='/emergency']").getAttribute("href"),
+        "/emergency",
+      );
+      assert.equal(
+        await page.locator(".ac2-tutor-answer--emergency a[href^='tel:']").first().getAttribute("href"),
+        "tel:112",
+      );
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    },
+  );
   await step("Offline page saves public content only and reopens without network", async () => {
     await go("/offline.html");
     await page.waitForFunction(
@@ -235,7 +269,7 @@ const evidence = {
       { timeout: 15000 },
     );
     const keys = await page.evaluate(async () => {
-      const c = await caches.open("lifeline-public-offline-v2026.12.18");
+      const c = await caches.open("lifeline-public-offline-v2026.12.20");
       return (await c.keys()).map((r) => new URL(r.url).pathname).sort();
     });
     assert.deepEqual(keys, ["/favicon.svg", "/manifest.webmanifest", "/offline.html"]);

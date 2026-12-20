@@ -90,8 +90,9 @@ export function AcademySearchResults({ lang, result, onSearch }: Props) {
               <Link to="/academy" search={{ view: "curriculum" }} className="ll-viewall">
                 {uiText(lang, "browseCurriculum")} <ArrowRight aria-hidden="true" className="size-3.5" />
               </Link>
-              <Link to="/assistant" className="ll-viewall">
-                <CircleHelp aria-hidden="true" className="size-3.5" /> Assistant
+              <Link to="/academy" search={{ view: "tutor" }} className="ll-viewall">
+                <CircleHelp aria-hidden="true" className="size-3.5" />{" "}
+                {lang === "hi" ? "अकादमी ट्यूटर से पूछें" : "Ask the Academy Tutor"}
               </Link>
             </div>
           </div>

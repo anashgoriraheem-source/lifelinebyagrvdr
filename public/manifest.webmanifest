@@ -1,8 +1,8 @@
 {
-  "name": "Lifeline — emergency support",
+  "name": "Lifeline — emergency support and medical literacy",
   "short_name": "Lifeline",
-  "description": "Readings from compatible Bluetooth health devices, emergency contacts and first-aid guidance. Nothing is sent automatically.",
-  "start_url": "/monitor",
+  "description": "Emergency help, trusted contacts, offline first aid and medical literacy education. Nothing is sent automatically.",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#101114",
   "theme_color": "#101114",

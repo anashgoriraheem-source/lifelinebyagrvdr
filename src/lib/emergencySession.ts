@@ -20,12 +20,49 @@ export type SosPhase = "countdown" | "calling" | "completed" | "cancelled";
 
 export type SosCallStatus =
   | "dialing"
+  | "ringing"
   | "connected"
   | "ended"
   | "failed"
   | "unavailable"
   | "manual"
   | "simulated";
+
+/**
+ * Interpret a phone-state callback from the Android receiver. Only an explicit
+ * `connected` event may claim an active call. Android's `offhook` state starts
+ * while an outgoing call is still dialling or ringing, so it is kept as
+ * "dialling" with an explicit unconfirmed note rather than treated as answered.
+ */
+export function callStateUpdate(
+  state: string,
+): { status: SosCallStatus; detail: string } | null {
+  switch (state) {
+    case "ringing":
+      return {
+        status: "ringing",
+        detail:
+          "The phone reports the call is ringing. The phone network has not confirmed that it was answered.",
+      };
+    case "offhook":
+      return {
+        status: "dialing",
+        detail:
+          "The phone reports the line is off the hook. The phone network has not confirmed that the call was answered.",
+      };
+    case "connected":
+      return {
+        status: "connected",
+        detail: "A native call-state callback reported an active call.",
+      };
+    case "ended":
+    case "idle":
+    case "disconnected":
+      return { status: "ended", detail: "Call ended." };
+    default:
+      return null;
+  }
+}
 
 export interface SosCallAttempt {
   /** Stable id for React keys and log rows. */
@@ -150,7 +187,12 @@ export function escalationDue(input: {
 }) {
   if (!input.callStateAvailable || !input.hasNextContact) return false;
   if (input.lastAttemptAt === null) return false;
-  if (input.lastStatus === "dialing" || input.lastStatus === "connected") return false;
+  if (
+    input.lastStatus === "dialing" ||
+    input.lastStatus === "ringing" ||
+    input.lastStatus === "connected"
+  )
+    return false;
   return input.now - input.lastAttemptAt >= Math.max(5, input.delaySeconds) * 1000;
 }
 
@@ -218,10 +260,16 @@ export function describeSession(session: SosSessionState) {
     case "countdown":
       return `Counting down. ${remainingSeconds(session.deadline, Date.now())} seconds left.`;
     case "calling":
-      if (!last) return "Countdown finished. Preparing the call.";
+      if (!last) {
+        return session.error
+          ? `No call was placed. ${session.error}`
+          : "Countdown finished. Preparing the call.";
+      }
       switch (last.status) {
         case "dialing":
-          return `Dialling ${last.name} through the phone app.`;
+          return `Dialling ${last.name} through the phone app. Connection is not confirmed.`;
+        case "ringing":
+          return `The phone reports the call to ${last.name} is ringing. Connection is not confirmed.`;
         case "connected":
           return `The phone reports an active call with ${last.name}.`;
         case "ended":
@@ -245,7 +293,9 @@ export function describeSession(session: SosSessionState) {
 
 /** Session summary for the device-local activity log (no free text, no location). */
 export function sessionLogLine(session: SosSessionState) {
-  const placed = session.attempts.filter((a) => a.status === "dialing" || a.status === "connected");
+  const placed = session.attempts.filter(
+    (a) => a.status === "dialing" || a.status === "ringing" || a.status === "connected",
+  );
   const simulated = session.attempts.some((a) => a.status === "simulated");
   const outcome =
     session.phase === "cancelled"

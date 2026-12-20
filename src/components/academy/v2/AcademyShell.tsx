@@ -43,7 +43,8 @@ export type AcademyView =
   | "exam"
   | "certificate"
   | "reminders"
-  | "search";
+  | "search"
+  | "tutor";
 
 interface NavItem {
   view: AcademyView;
@@ -209,10 +210,16 @@ export function AcademyShell({
                 </button>
               );
             })}
-            <Link to="/assistant" className="la-nav-link la-nav-ai">
+            <button
+              type="button"
+              className="la-nav-link la-nav-ai"
+              data-active={view === "tutor" || undefined}
+              aria-current={view === "tutor" ? "page" : undefined}
+              onClick={() => go("tutor")}
+            >
               <Stethoscope aria-hidden="true" className="size-4" />
-              <span>{label(lang, "openAi")}</span>
-            </Link>
+              <span>{label(lang, "academyTutor")}</span>
+            </button>
           </nav>
 
           <div className="la-sidebar-quote">
@@ -303,10 +310,10 @@ export function AcademyShell({
                   </button>
                 );
               })}
-              <Link to="/assistant" className="la-sheet-link" onClick={() => setMoreOpen(false)}>
+              <button type="button" className="la-sheet-link" onClick={() => go("tutor")}>
                 <Stethoscope aria-hidden="true" className="size-5" />
-                <span>{label(lang, "openAi")}</span>
-              </Link>
+                <span>{label(lang, "academyTutor")}</span>
+              </button>
               <Link to="/emergency" className="la-sheet-link" data-tone="danger" onClick={() => setMoreOpen(false)}>
                 <ShieldAlert aria-hidden="true" className="size-5" />
                 <span>{label(lang, "emergencyNow")}</span>

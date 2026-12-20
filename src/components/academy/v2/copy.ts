@@ -286,7 +286,26 @@ export type A2Key =
   | "correctLabel"
   | "pathQuickHint"
   | "currentLabel"
-  | "openAi";
+  | "openAi"
+  | "academyTutor"
+  | "tutorTitle"
+  | "tutorIntro"
+  | "tutorSeparateNote"
+  | "tutorPlaceholder"
+  | "tutorAsk"
+  | "tutorAskLabel"
+  | "tutorClear"
+  | "tutorSuggested"
+  | "tutorOpenLesson"
+  | "tutorBestMatch"
+  | "tutorRelatedLesson"
+  | "tutorNeedsRevision"
+  | "tutorTerms"
+  | "tutorNotSaved"
+  | "tutorEmergencyOpen"
+  | "tutorEmergencyNumbers"
+  | "tutorEmergencyCall"
+  | "tutorYou";
 
 const COPY: Record<A2Key, Bi> = {
   academy: { en: "Lifeline Academy", hi: "लाइफलाइन अकादमी" },
@@ -673,6 +692,37 @@ const COPY: Record<A2Key, Bi> = {
   },
   currentLabel: { en: "Current", hi: "वर्तमान" },
   openAi: { en: "Lifeline AI (Saathi)", hi: "लाइफलाइन AI (साथी)" },
+  academyTutor: { en: "Academy Tutor", hi: "अकादमी ट्यूटर" },
+  tutorTitle: { en: "Academy learning tutor", hi: "अकादमी शिक्षण ट्यूटर" },
+  tutorIntro: {
+    en: "Ask about a lesson, a medical word, or what to revise. Answers come only from your written Academy lessons and dictionary on this device — no model, no diagnosis, no prescriptions.",
+    hi: "किसी पाठ, चिकित्सा शब्द या दोहराने योग्य बात के बारे में पूछें। उत्तर केवल इसी डिवाइस पर लिखे अकादमी पाठों और शब्दकोश से आते हैं — कोई मॉडल नहीं, कोई निदान नहीं, कोई दवा नहीं।",
+  },
+  tutorSeparateNote: {
+    en: "This tutor is for learning only. It is separate from the emergency assistant and cannot assess an emergency. If someone is in danger now, open Emergency Mode or call your local emergency number.",
+    hi: "यह ट्यूटर केवल सीखने के लिए है। यह आपातकालीन सहायक से अलग है और आपातकालीन स्थिति का मूल्यांकन नहीं कर सकता। अगर किसी को अभी खतरा है, तो आपातकालीन मोड खोलें या अपने स्थानीय आपातकालीन नंबर पर कॉल करें।",
+  },
+  tutorPlaceholder: {
+    en: "Ask about a topic, a word, or what to revise…",
+    hi: "किसी विषय, शब्द या दोहराव के बारे में पूछें…",
+  },
+  tutorAsk: { en: "Ask tutor", hi: "ट्यूटर से पूछें" },
+  tutorAskLabel: { en: "Your question for the Academy tutor", hi: "अकादमी ट्यूटर के लिए आपका प्रश्न" },
+  tutorClear: { en: "Clear conversation", hi: "बातचीत साफ़ करें" },
+  tutorSuggested: { en: "Try asking", hi: "यह पूछकर देखें" },
+  tutorOpenLesson: { en: "Open lesson", hi: "पाठ खोलें" },
+  tutorBestMatch: { en: "Best match", hi: "सबसे अच्छा मेल" },
+  tutorRelatedLesson: { en: "Related lesson", hi: "संबंधित पाठ" },
+  tutorNeedsRevision: { en: "Needs revision", hi: "दोहराव चाहिए" },
+  tutorTerms: { en: "Terms in this answer", hi: "इस उत्तर के शब्द" },
+  tutorNotSaved: {
+    en: "The tutor does not change your XP, streak or saved progress.",
+    hi: "ट्यूटर आपका XP, स्ट्रीक या सहेजी गई प्रगति नहीं बदलता।",
+  },
+  tutorEmergencyOpen: { en: "Open Emergency Mode", hi: "आपातकालीन मोड खोलें" },
+  tutorEmergencyNumbers: { en: "Verified helplines", hi: "सत्यापित हेल्पलाइन" },
+  tutorEmergencyCall: { en: "Call", hi: "कॉल करें" },
+  tutorYou: { en: "You", hi: "आप" },
 };
 
 export function t2(lang: "en" | "hi", key: A2Key): string {

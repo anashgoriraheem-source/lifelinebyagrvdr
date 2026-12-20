@@ -1004,7 +1004,7 @@ and the publishable/service keys; all of them are supplied by compose.
   guidance, a country picker (`IN|US|GB|EU|AU`) for emergency numbers, the
   offline search, EN/HI toggle and locally stored contacts. `public/sw.js`
   precaches only `/offline.html`, `/manifest.webmanifest` and `/favicon.svg` in
-  `lifeline-public-offline-v2026.12.18` (also referenced by
+  `lifeline-public-offline-v2026.12.20` (also referenced by
   `scripts/release-check.cjs`); it never caches dynamic HTML, auth, readings,
   location, contacts or server responses, cleans older `lifeline-public-offline-`
   caches on activate and serves `/offline.html` as the navigation fallback.
@@ -1067,3 +1067,43 @@ and the publishable/service keys; all of them are supplied by compose.
   sensor/GPS/microphone, signed-in database persistence or RLS, live Twilio
   SMS/calls, AI/STT/translation credentials (none exist), and clinical or
   fluent-Hindi review of any guide, lesson or Hindi string.
+
+## Comprehensive audit and hardening pass (2026-12-20)
+
+- Literal status honesty: `ringing` and Android `offhook` are unconfirmed call
+  states, never `connected`. Only an explicit native `connected` callback maps
+  to `connected` through `callStateUpdate()` in `src/lib/emergencySession.ts`;
+  escalation pauses for `ringing` too, and a missing contact surfaces a clear
+  "No call was placed" error plus a public emergency `tel:` action.
+- `RuntimeNotices.tsx` keeps location tracking alive while an SOS session is
+  in `countdown` or `calling`; ordinary hidden tabs pause it and show the
+  updated monitoring-and-location paused notice.
+- `src/routes/contacts.tsx` contact dialog now has initial focus, Escape close,
+  Tab focus trap, body scroll lock, focus restore, and an `aria-describedby`
+  email error.
+- `public/manifest.webmanifest` starts at `/` and names both emergency support
+  and medical literacy; offline cache is `lifeline-public-offline-v2026.12.20`.
+- The Academy has a separate on-device learning tutor at
+  `/academy?view=tutor` (`src/lib/academyTutor.ts`,
+  `src/components/academy/v2/TutorView.tsx`, `src/lib/academyTutor.test.ts`).
+  It answers from published lessons, `GLOSSARY` and the learner profile only,
+  never writes XP/progress, has no link into `/assistant`, and uses an
+  emergency-only answer for acute/personal emergency wording while still
+  teaching emergency topics asked as learning questions (with a notice panel).
+  See `docs/academy.md` and `docs/voice-assistant.md`.
+- Verified: `npx tsc --noEmit`; `npm test` (36 files / 477 tests);
+  `npm run build`; `node scripts/check-academy.mjs` (exit 0, 1265/390 px,
+  including the tutor journey and unchanged XP); `node
+  scripts/check-emergency-offline.mjs` (exit 0); `node
+  scripts/release-check.cjs` with local Chrome (exit 0, 10 journeys, 64 matrix
+  rows, 0 overflow, 0 axe violations, 0 page errors). Evidence:
+  `release-evidence/academy-check-latest.json`,
+  `release-evidence/emergency-offline-latest.json`,
+  `release-evidence/browser-checks.json` and
+  `release-evidence/academy2-tutor-mobile.png`; full notes in
+  `docs/testing-report.md`.
+- NOT verified here: signed-in Supabase/server/RLS persistence, live
+  SMS/calls or native call-state callbacks, AI/STT/translation providers,
+  microphone/voices, physical sensors/GPS, Android build, production
+  service-worker registration, live deployment, and clinical or fluent-Hindi
+  review.

@@ -18,11 +18,13 @@ import {
   cancelSos,
   closeSos,
   completeSos,
+  emergencyNumbers,
   setSosMuted,
   updateLastSosAttempt,
   updateSos,
 } from "@/lib/store";
 import {
+  callStateUpdate,
   countdownProgress,
   describeSession,
   escalationDue,
@@ -48,8 +50,9 @@ import {
 import type { Contact } from "@/lib/types";
 
 const statusCopy: Record<SosCallStatus, string> = {
-  dialing: "Call request sent to the phone app",
-  connected: "The phone reports this call is active",
+  dialing: "Call requested — connection not confirmed",
+  ringing: "Ringing — answer not confirmed",
+  connected: "A native call-state callback reported this call is active",
   ended: "Call ended",
   failed: "Call could not be started",
   unavailable: "This device cannot place the call",
@@ -95,6 +98,7 @@ export function SosSessionScreen() {
   const shareLocation = useApp((s) => s.shareLocation);
   const locationStatus = useApp((s) => s.location.status);
   const fix = useApp((s) => s.location.fix);
+  const emergency = useApp(emergencyNumbers);
   const now = useNow(200);
   const [caps, setCaps] = useState<NativeCapabilities>(WEB_CAPABILITIES);
   const [nativeNote, setNativeNote] = useState<string | null>(null);
@@ -191,11 +195,9 @@ export function SosSessionScreen() {
       const last = session.attempts[session.attempts.length - 1];
       if (!last) return;
       if (event.contactId && last.contactId && event.contactId !== last.contactId) return;
-      if (event.state === "connected" || event.state === "offhook" || event.state === "ringing") {
-        updateLastSosAttempt({ status: "connected", detail: statusCopy.connected });
-      } else if (event.state === "ended" || event.state === "idle" || event.state === "disconnected") {
-        updateLastSosAttempt({ status: "ended", detail: statusCopy.ended });
-      }
+      const update = callStateUpdate(event.state);
+      if (!update) return;
+      updateLastSosAttempt({ status: update.status, detail: update.detail });
     });
   }, []);
 
@@ -471,11 +473,20 @@ export function SosSessionScreen() {
                 <Phone aria-hidden="true" />
               )}
             </div>
-            <p className="ll-call-name">{last?.name ?? primary?.name ?? "No contact"}</p>
+            <p className="ll-call-name">{last?.name ?? primary?.name ?? "No contact called"}</p>
             <p className="ll-call-state" role="status">
-              {last ? statusCopy[last.status] : "Preparing the call."}
+              {last
+                ? statusCopy[last.status]
+                : sos.error
+                  ? "No call was placed"
+                  : "Preparing the call."}
             </p>
             {last?.detail && <p className="ll-call-detail">{last.detail}</p>}
+            {!last && sos.error && (
+              <p className="ll-sos-warning" role="alert">
+                {sos.error}
+              </p>
+            )}
             {last?.status === "failed" && (
               <p className="ll-sos-warning" role="alert">
                 The call was not placed. Use the dial button below or call the public emergency
@@ -486,6 +497,11 @@ export function SosSessionScreen() {
               {last?.phone && (
                 <a className="ll-btn ll-btn-call" href={telHref(last.phone)}>
                   <Phone aria-hidden="true" /> Open phone dialer
+                </a>
+              )}
+              {emergency.general && (
+                <a className="ll-btn ll-btn-call" href={telHref(emergency.general)}>
+                  <Phone aria-hidden="true" /> Call {emergency.general} · emergency services
                 </a>
               )}
               {remainingContacts && (

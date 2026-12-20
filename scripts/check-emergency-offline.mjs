@@ -13,7 +13,7 @@ import { chromium } from "playwright-core";
 
 const chrome = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const base = "http://localhost:8080";
-const CACHE = "lifeline-public-offline-v2026.12.18";
+const CACHE = "lifeline-public-offline-v2026.12.20";
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
 const out = {};
 

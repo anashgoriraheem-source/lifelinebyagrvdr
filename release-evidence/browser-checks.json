@@ -1,5 +1,5 @@
 {
-  "browser": "159.0.8154.59",
+  "browser": "159.0.8154.110",
   "platform": "win32",
   "hardware": "None; synthetic motion traces only",
   "matrix": [
@@ -483,6 +483,10 @@
     },
     {
       "name": "200% text resizing reflows monitor at 390px",
+      "result": "passed"
+    },
+    {
+      "name": "Academy tutor answers from lessons, escalates emergency wording, stays out of XP and emergency assistant",
       "result": "passed"
     },
     {

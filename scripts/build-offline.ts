@@ -12,7 +12,7 @@ import { PREPAREDNESS_TOPICS } from "../src/data/preparedness.ts";
  * `lifeline:settings:v1` in the browser at view time and rendered with
  * `textContent`; they are not part of the cached HTML.
  */
-export const OFFLINE_CACHE = "lifeline-public-offline-v2026.12.18";
+export const OFFLINE_CACHE = "lifeline-public-offline-v2026.12.20";
 
 const escape = (s: string) =>
   s.replace(

@@ -225,3 +225,19 @@ from a real browser event, and no console errors occurred.
   112" opens the dialler link; the screen cannot know whether a call connected.
 - Screen-reader traversal and iOS Safari layout (dynamic toolbar, keyboard) were
   not tested on hardware.
+
+## Academy tutor is a separate learning surface (2026-12-20)
+
+- `/assistant` remains the Lifeline emergency assistant described above. The
+  Academy now has its own on-device learning tutor at `/academy?view=tutor`
+  (`src/lib/academyTutor.ts`, `src/components/academy/v2/TutorView.tsx`). It
+  answers only from published Academy lessons and the medical dictionary, never
+  calls an alarm/dispatch/geolocation/share path, and never writes progress or
+  XP. Its sidebar and mobile-sheet entry is a button inside the Academy shell,
+  not a link into `/assistant`.
+- Wording that suggests an emergency happening now stops the lesson answer and
+  points the learner to `/emergency`, `/saath` and a real `tel:` emergency
+  number. A learning question that merely names an emergency topic still gets
+  the lesson summary plus a visible emergency notice panel.
+- There is no model provider in the tutor either; every answer is deterministic
+  and comes from the curated bilingual curriculum.

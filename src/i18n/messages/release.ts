@@ -89,7 +89,7 @@ export const releaseEn = {
   "release.storageInvalid":
     "Saved settings could not be read. They have not been overwritten. Export or delete local data in Account before saving new settings.",
   "release.suspended":
-    "Monitoring was paused while this page was hidden. Check the device and take a fresh measurement. No background alerts are guaranteed.",
+    "Monitoring and location updates were paused while this page was hidden. Check the device and take a fresh measurement. No background alerts are guaranteed.",
   "release.resume": "I have checked the device",
 } as const;
 export const releaseHi: Record<keyof typeof releaseEn, string> = {
@@ -180,6 +180,6 @@ export const releaseHi: Record<keyof typeof releaseEn, string> = {
   "release.storageInvalid":
     "सहेजी सेटिंग पढ़ी नहीं जा सकीं। उन्हें बदला नहीं गया है। नई सेटिंग सहेजने से पहले खाता पेज से पुराना डेटा डाउनलोड करें या मिटाएँ।",
   "release.suspended":
-    "पेज छिपा रहने पर निगरानी रुकी थी। डिवाइस जाँचें और फिर माप लें। पृष्ठभूमि के अलर्ट की गारंटी नहीं है।",
+    "पेज छिपा रहने पर निगरानी और स्थान अपडेट रुक गए थे। डिवाइस जाँचें और फिर माप लें। पृष्ठभूमि के अलर्ट की गारंटी नहीं है।",
   "release.resume": "मैंने डिवाइस जाँच लिया है",
 };
