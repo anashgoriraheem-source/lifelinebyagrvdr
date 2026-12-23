@@ -46,6 +46,9 @@ import { LibraryView } from "@/components/academy/v2/LibraryView";
 import { MedicalLab } from "@/components/academy/v2/MedicalLab";
 import { CaseLab } from "@/components/academy/v2/CaseLab";
 import { EmergencyView } from "@/components/academy/v2/EmergencyView";
+import { LifeyStageProvider } from "@/components/academy/v2/lifey/LifeyStage";
+import { AcademyLifeyCues } from "@/components/academy/v2/lifey/AcademyLifeyCues";
+import { LifeyCompanion } from "@/components/academy/v2/LifeyCompanion";
 import { ACADEMY_DOMAINS } from "@/data/academy/v3/domains";
 import { useAcademy2 } from "@/components/academy/v2/useAcademy2";
 import { label, tx, type Lang } from "@/components/academy/v2/ui";
@@ -220,7 +223,14 @@ function AcademyPage() {
   const pathLesson = lesson ? pathLessonFor(lesson.id) : undefined;
 
   return (
-    <main id="main-content" tabIndex={-1} className="ll-learn ac2-page la-world">
+    <LifeyStageProvider tone={!lesson && view === "emergency" ? "instructional" : "academy"}>
+      <AcademyLifeyCues
+        lessonId={lesson?.id}
+        hardTopic={Boolean(lesson?.emergencyTopic)}
+        level={academy.dashboard.level.level}
+        streak={academy.dashboard.streak}
+      />
+      <main id="main-content" tabIndex={-1} className="ll-learn ac2-page la-world">
       <AcademyShell
         lang={lang}
         view={view}
@@ -436,6 +446,8 @@ function AcademyPage() {
           />
         </svg>
       </div>
-    </main>
+      <LifeyCompanion lang={lang} />
+      </main>
+    </LifeyStageProvider>
   );
 }

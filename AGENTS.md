@@ -1175,37 +1175,44 @@ and the publishable/service keys; all of them are supplied by compose.
 
 ## Lifey character reconstruction (2026-12-23)
 
-- `src/components/academy/v2/Lifey.tsx` was rebuilt as a bust-proportioned
-  (200×272) layered SVG young doctor matching `design/reference/`: tousled
-  layered dark hair with strand highlights and side locks, detailed amber
-  eyes (sclera, iris gradient, pupil, double highlights, lash + lid lines),
-  open white coat over black shirt with crimson tie, stethoscope, pocket
-  pen and red-cross badge. One character everywhere; do not fork variants.
-- Expressions (14, incl. legacy `teaching`): neutral, happy, excited,
-  curious, confused, thinking, surprised, proud, encouraging, concerned,
-  focused, celebrating, disappointed — brows/eyes/mouth/head-tilt/arms/props
-  change together. Behavioural states (`LifeyState`: idle, greeting,
-  listening, explaining, thinking, encouraging, celebrating,
-  reacting_correct, reacting_incorrect, achievement_unlocked,
-  level_unlocked, farewell) map via `STATE_TO_EXPRESSION`/`moodForState`
-  (`src/lib/lifey.test.ts` pins the map). `state` wins over `mood`;
-  `data-mood` carries the resolved expression.
-- Life systems: CSS blink/bob/breath/hair-sway (all off under
-  `prefers-reduced-motion`), JS pointer gaze tracking (clamped, reset on
-  leave, skipped under reduced motion), and opt-in tap reactions
-  (`interactive` prop: cycles excited/curious/happy/surprised/proud with a
-  1.2 s cooldown and 2.2 s hold, cleanup on unmount). Dashboard welcome is
-  interactive (`state="greeting"`); emergency-topic lessons use `focused`;
-  results keep pass→celebrating / fail→encouraging; achievements use
-  proud. Lifey renders only in Academy (learning) routes — verified zero
-  instances on `/emergency` by `scripts/check-lifey.mjs`.
-- Verified: `tsc --noEmit`, `npm test` (39 files / 513 tests), production
-  build, and `scripts/check-lifey.mjs` at 1265/390px (tap → excited,
-  focused guide mood, reduced-motion breath off, Emergency separation)
-  plus `check-academy3.mjs`/`check-academy-responsive.mjs` unchanged.
-  NOT a painted-anime match: hand-built SVG approximates the reference
-  identity (hair reads as a dark bob at small sizes); no raster/3D assets
-  were introduced, per the no-stock-art rule.
+- `src/components/academy/v2/Lifey.tsx` is a bust-proportioned (240×340)
+  layered SVG of the supplied reference character: a young male anime doctor
+  with dark espresso-brown layered hair (side-swept fringe, side locks,
+  highlight strands), thin black rectangular glasses, amber-hazel eyes with a
+  real clip-path eyelid, a small smirk, a white open lab coat over a white
+  shirt with a teal tie, a black stethoscope with a teal chestpiece and a
+  round teal badge. One character everywhere; do not fork variants.
+- `lifey/spec.ts` is the identity record: 16 expressions (neutral, attentive,
+  happy, excited, curious, confused, thinking, surprised, proud, encouraging,
+  concerned, focused, celebrating, disappointed, teaching, reassuring), each
+  a tuple of brow / eye / mouth / tilt / lean / gesture plus gaze and optional
+  props, so a new expression is data, not drawing code. `CALM_EXPRESSION`
+  swaps playful faces for instructional ones. Behavioural states map via
+  `STATE_TO_EXPRESSION`/`moodForState`; `state` wins over `mood`, `data-mood`
+  carries the resolved expression and `data-gesture` the arm pose.
+- `lifey/engine.ts` (pure) resolves cues to reactions with priority, duration
+  and one bilingual line; `nextStage()` refuses lower-priority interruptions
+  and equal-priority repeats inside `CUE_COOLDOWN_MS`, then lets the reaction
+  expire. `lifey/LifeyStage.tsx` owns the single running reaction for the
+  whole Academy (`LifeyStageProvider`, `useLifeyCue`), and
+  `LifeyCompanion.tsx` shows the contextual line. A direct tap outranks both.
+- Cues: entrance and return-after-30-minutes (provider), chapter open and
+  close (`AcademyLifeyCues`), level up, streak growth, every graded quiz
+  answer (`AssessmentRunner`, `GameZone`), chapter completion and new badges
+  (`LessonView`), tap and hover.
+- Idle life is CSS (`la-lifey-*`: blink, breath, two hair-sway layers, slow
+  float, head tilt/lean transitions, gesture rotations, prop loops), all off
+  under `prefers-reduced-motion`; gaze tracks the pointer (clamped, skipped
+  under reduced motion). The hero character is a real button: `.lah-guide`
+  restores `pointer-events: auto` and `.lah-hero-actors` is no longer
+  `aria-hidden` (before, the mascot could not be tapped or read).
+- Lifey renders only in Academy (learning) routes. Verified: `tsc --noEmit`,
+  `npm test` (39 files / 524 tests), `npm run build`, preview at 1265/390 px
+  (idle animations, tap → excited, cooldown repeat ignored, return to base,
+  quiz correct → excited with its line, zero overflow) and `/emergency` with
+  zero Lifey elements and its press-and-hold SOS. NOT verified: physical
+  devices, iOS Safari, screen-reader traversal. No raster or 3D assets were
+  introduced, per the no-stock-art rule.
 ## Academy reference layout (2026-12-23, `lifeline-academy-ui`)
 
 - The Academy, Lesson and Emergency views now follow the supplied reference

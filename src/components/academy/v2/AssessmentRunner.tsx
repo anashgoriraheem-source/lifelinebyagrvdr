@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { Lesson, QuizAnswer } from "@/data/academy";
 import { label, tx, type Lang } from "./ui";
 import { QuestionCard } from "./QuestionCard";
+import { useLifeyCue } from "./lifey/LifeyStage";
 
 /**
  * The full lesson assessment: every question once, in order, with feedback
@@ -20,6 +21,7 @@ export function AssessmentRunner({ lang, lesson, onFinish, startAt = 0 }: Props)
   const answersRef = useRef<Record<string, QuizAnswer | undefined>>({});
   const question = lesson.quiz[index];
   const last = index >= lesson.quiz.length - 1;
+  const emitLifey = useLifeyCue();
 
   return (
     <div className="ac2-runner">
@@ -41,8 +43,10 @@ export function AssessmentRunner({ lang, lesson, onFinish, startAt = 0 }: Props)
         index={index}
         total={lesson.quiz.length}
         nextLabel={last ? label(lang, "seeResults") : label(lang, "nextQuestion")}
-        onAnswered={(answer) => {
+        onAnswered={(answer, correct) => {
           answersRef.current = { ...answersRef.current, [question.id]: answer };
+          if (correct === true) emitLifey("correct");
+          else if (correct === false) emitLifey("incorrect");
         }}
         onNext={() => {
           if (last) {

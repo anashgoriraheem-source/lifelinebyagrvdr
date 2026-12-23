@@ -613,7 +613,7 @@ const COPY: Record<A2Key, Bi> = {
   lifeyName: { en: "Lifey", hi: "लाइफ़ी" },
   lifeyIntro: {
     en: "Hi, I'm Lifey, your academy guide. I'll point the way, explain what feels heavy, and celebrate the small wins with you.",
-    hi: "नमस्ते, मैं लाइफ़ी हूँ, आपकी अकादमी मार्गदर्शक। रास्ता दिखाऊँगी, कठिन बात समझाऊँगी, और छोटी जीत पर साथ खुश होऊँगी।",
+    hi: "नमस्ते, मैं लाइफ़ी हूँ, आपका अकादमी मार्गदर्शक। रास्ता दिखाऊँगा, कठिन बात समझाऊँगा, और छोटी जीत पर साथ खुश होऊँगा।",
   },
   lifeyLessonHint: {
     en: "Take your time. Tap any highlighted word to see what it means, and read the danger signs twice.",
