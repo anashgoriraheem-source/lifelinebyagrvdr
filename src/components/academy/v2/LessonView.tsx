@@ -153,7 +153,7 @@ export function LessonView({
       <ReviewNote lang={lang} />
 
       <div className="la-lesson-guide">
-        <LifeySay lang={lang} mood="teaching" size={112} text={label(lang, "lifeyLessonHint")} />
+        <LifeySay lang={lang} mood={lesson.emergencyTopic ? "focused" : "teaching"} size={112} text={label(lang, "lifeyLessonHint")} />
         {bodyOrgans.length > 0 && onExploreBody && (
           <button type="button" className="la-btn la-btn-ghost la-body-link" onClick={onExploreBody}>
             <Stethoscope aria-hidden="true" className="size-4" /> {label(lang, "exploreInBody")}

@@ -67,7 +67,7 @@ export function AchievementsView({ lang, profile, dashboard }: Props) {
       <div className="la-page-guide">
         <LifeySay
           lang={lang}
-          mood={unlocked.length > 0 ? "celebrating" : "encouraging"}
+          state={unlocked.length > 0 ? "achievement_unlocked" : "encouraging"}
           size={112}
           text={label(lang, unlocked.length > 0 ? "lifeyCelebrate" : "lifeyEncourage")}
         />

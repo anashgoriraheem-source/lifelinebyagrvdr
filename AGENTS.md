@@ -1172,3 +1172,37 @@ and the publishable/service keys; all of them are supplied by compose.
   model completion (no credentials here), semantic/vector retrieval
   (lexical + Hinglish aliases only), per-user progress tailoring in the
   assistant, and clinical/fluent-Hindi review. See `docs/lifeline-ai.md`.
+
+## Lifey character reconstruction (2026-12-23)
+
+- `src/components/academy/v2/Lifey.tsx` was rebuilt as a bust-proportioned
+  (200×272) layered SVG young doctor matching `design/reference/`: tousled
+  layered dark hair with strand highlights and side locks, detailed amber
+  eyes (sclera, iris gradient, pupil, double highlights, lash + lid lines),
+  open white coat over black shirt with crimson tie, stethoscope, pocket
+  pen and red-cross badge. One character everywhere; do not fork variants.
+- Expressions (14, incl. legacy `teaching`): neutral, happy, excited,
+  curious, confused, thinking, surprised, proud, encouraging, concerned,
+  focused, celebrating, disappointed — brows/eyes/mouth/head-tilt/arms/props
+  change together. Behavioural states (`LifeyState`: idle, greeting,
+  listening, explaining, thinking, encouraging, celebrating,
+  reacting_correct, reacting_incorrect, achievement_unlocked,
+  level_unlocked, farewell) map via `STATE_TO_EXPRESSION`/`moodForState`
+  (`src/lib/lifey.test.ts` pins the map). `state` wins over `mood`;
+  `data-mood` carries the resolved expression.
+- Life systems: CSS blink/bob/breath/hair-sway (all off under
+  `prefers-reduced-motion`), JS pointer gaze tracking (clamped, reset on
+  leave, skipped under reduced motion), and opt-in tap reactions
+  (`interactive` prop: cycles excited/curious/happy/surprised/proud with a
+  1.2 s cooldown and 2.2 s hold, cleanup on unmount). Dashboard welcome is
+  interactive (`state="greeting"`); emergency-topic lessons use `focused`;
+  results keep pass→celebrating / fail→encouraging; achievements use
+  proud. Lifey renders only in Academy (learning) routes — verified zero
+  instances on `/emergency` by `scripts/check-lifey.mjs`.
+- Verified: `tsc --noEmit`, `npm test` (39 files / 513 tests), production
+  build, and `scripts/check-lifey.mjs` at 1265/390px (tap → excited,
+  focused guide mood, reduced-motion breath off, Emergency separation)
+  plus `check-academy3.mjs`/`check-academy-responsive.mjs` unchanged.
+  NOT a painted-anime match: hand-built SVG approximates the reference
+  identity (hair reads as a dark bob at small sizes); no raster/3D assets
+  were introduced, per the no-stock-art rule.

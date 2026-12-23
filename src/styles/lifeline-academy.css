@@ -6672,3 +6672,72 @@ html[lang^="hi"] .la-brand strong {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---- Lifey reconstruction: breathing, hair secondary motion, tap ---- */
+
+.la-world .la-lifey-breath {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: la-lifey-breath 4.6s ease-in-out infinite;
+}
+
+@keyframes la-lifey-breath {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.012) translateY(-0.6px); }
+}
+
+.la-world .la-lifey-hair {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: la-lifey-hair-sway 5.2s ease-in-out infinite;
+}
+
+@keyframes la-lifey-hair-sway {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(0.7deg); }
+  62% { transform: rotate(-0.5deg); }
+}
+
+.la-world .la-lifey[data-mood="excited"] .la-lifey-bob,
+.la-world .la-lifey[data-mood="surprised"] .la-lifey-bob {
+  animation: la-lifey-cheer 0.9s ease-in-out infinite;
+}
+
+.la-world .la-lifey[data-mood="proud"] .la-lifey-bob {
+  animation: la-lifey-nod 3.2s ease-in-out infinite;
+}
+
+.la-world .la-lifey-tap {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 16px;
+  transition: transform 0.18s ease;
+}
+
+.la-world .la-lifey-tap:hover {
+  transform: translateY(-2px) rotate(-0.6deg);
+}
+
+.la-world .la-lifey-tap:focus-visible {
+  outline: 2px solid var(--la-amber);
+  outline-offset: 3px;
+}
+
+.la-world .la-lifey-tap:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .la-world .la-lifey-breath,
+  .la-world .la-lifey-hair {
+    animation: none;
+  }
+
+  .la-world .la-lifey-tap,
+  .la-world .la-lifey-tap:hover {
+    transition: none;
+    transform: none;
+  }
+}
