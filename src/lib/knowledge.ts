@@ -1,6 +1,8 @@
 import { GUIDES, guideById, matchGuide, type Guide } from "./firstAid";
 import { HEALTH_SOURCES, type HealthSource } from "@/data/health-sources";
 import { academyLessonsForQuery } from "./academy";
+import { academyLessonById } from "@/data/academy";
+import { groundedAnswerText, knowledgeReferenceText } from "./medicalKnowledge";
 import { normaliseAssistantRequest } from "./assistantLanguages";
 import type { Consultation } from "./consultation";
 import type { FollowUp, MissingId, SpeechCorrection } from "./understanding";
@@ -103,6 +105,8 @@ export const retrieveKnowledge = (question: string, triage?: TriageResult) => {
   return {
     guide,
     sources: HEALTH_SOURCES.filter((source) => sourceIds.includes(source.id)),
+    /** Academy/handbook-grounded reference for the model prompt. */
+    knowledgeText: knowledgeReferenceText(question),
   };
 };
 
@@ -167,6 +171,22 @@ export function answerFromLibrary(
     ? guideText(guide)
     : "I am software, not a clinician. I cannot diagnose or confirm that you are safe. For a health concern, contact a qualified clinician. Use the emergency call controls for urgent symptoms.";
 
+  // Academy-grounded adaptive section: full explanations for education,
+  // a short danger line in emergencies, and dedicated safe answers for
+  // stop-medicine, detox-cure, diagnosis-demand and report questions.
+  // Language follows the requested reply language exactly, so Hindi is
+  // answered from the Hindi lesson text when Hindi was requested.
+  const groundedLang: "en" | "hi" = options.language === "hi" ? "hi" : "en";
+  const grounded = groundedAnswerText(search, groundedLang, { level: triage.level });
+  const specialIntent = grounded.intent !== "general" && grounded.intent !== "learned-about";
+  const groundedSection = grounded.used && (specialIntent || !guide || triage.level >= 2) ? grounded.text : "";
+  const effectiveBody = guide ? body : groundedSection || body;
+  const mergedSources = [...retrieved.sources];
+  for (const source of grounded.sources) {
+    if (!mergedSources.some((existing) => existing.id === source.id)) mergedSources.push(source);
+  }
+  const textLanguage: "en" | "hi" = !guide && grounded.used && groundedLang === "hi" ? "hi" : "en";
+
   return {
     status: "answered",
     provider: "library",
@@ -176,19 +196,39 @@ export function answerFromLibrary(
       saath.text,
       understood,
       warningSigns,
-      directoryAsk ? "" : body,
+      guide && groundedSection ? groundedSection : "",
+      directoryAsk ? "" : effectiveBody,
       consultation?.followUp?.text ?? "",
     ]
       .filter(Boolean)
       .join("\n\n"),
-    sources: retrieved.sources,
+    sources: mergedSources,
     groundedIn: [],
-    languageFallback: options.language !== "en",
-    textLanguage: "en",
+    languageFallback: options.language !== "en" && textLanguage === "en",
+    textLanguage,
     contacts: saath.contacts,
     contactIntent: saath.intent.id,
     contactQuestion: saath.clarification,
-    academyLessons: academy.map((lesson) => ({ id: lesson.id, title: lesson.title })),
+    academyLessons: (() => {
+      const merged =
+        triage.level <= 1
+          ? [
+              ...grounded.lessonIds
+                .map((id) => academyLessonById(id))
+                .filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson)),
+              ...academy,
+            ]
+          : [];
+      const seen = new Set<string>();
+      return merged
+        .filter((lesson) => {
+          if (seen.has(lesson.id)) return false;
+          seen.add(lesson.id);
+          return true;
+        })
+        .slice(0, 3)
+        .map((lesson) => ({ id: lesson.id, title: lesson.title }));
+    })(),
     understanding: consultation
       ? {
           summary: consultation.summary,
@@ -201,7 +241,10 @@ export function answerFromLibrary(
     guideId: guide?.id,
     triage,
     limitation:
-      "Rule-based safety check and draft English first-aid information; clinical and jurisdiction review not completed. This is not a diagnosis or a validated risk score. Hindi safety translations have not been approved. No AI provider or help delivery is configured.",
+      "Rule-based safety check and draft English first-aid information; clinical and jurisdiction review not completed. This is not a diagnosis or a validated risk score. Hindi safety translations have not been approved. No AI provider or help delivery is configured." +
+      (grounded.used
+        ? " Academy-grounded explanation retrieved from published Lifeline lessons (awaiting clinical review) where shown."
+        : ""),
   };
 }
 
@@ -225,6 +268,7 @@ Hard rules:
 - A deterministic triage level is supplied below. You may raise the urgency if the words justify it. You must never lower it. Start your answer with exactly "TRIAGE: n" on its own first line, where n is 0, 1, 2 or 3.
 - If the triage level is 2 or 3, or the question suggests an emergency (chest pain, difficulty breathing, unconsciousness, severe bleeding, overdose, poisoning, suicidal thoughts, throat swelling), start by telling the person to call their local emergency number now and to follow the operator's instructions.
 - Use only the curated reference text below and general first-aid literacy. If it does not cover the question, say so plainly and suggest asking a qualified clinician.
+- Academy-grounded reference, when supplied below, is primary teaching material from Lifeline's published lessons and handbook: explain it in simpler words in the person's language, preserve its accuracy, name its sources when useful, and never add doses or diagnoses beyond it. If the person is describing symptoms right now, keep the answer short and urgent-first regardless of how much reference text exists.
 - Do not invent sources, statistics, phone numbers or local laws.
 - Never invent, alter, shorten or guess a phone number. If verified Saath contacts are supplied below, they are the only numbers you may mention, and only for the service they belong to. Lifeline shows the calling controls itself; do not disguise a number as your own finding.
 - Do not ask for personal identifiers or medical records.
@@ -234,6 +278,8 @@ Hard rules:
 interface Retrieved {
   guide: { title: string; intro: string; steps: string[]; avoid?: string[] } | null;
   sources: HealthSource[];
+  /** Academy/handbook-grounded reference retrieved for this question. */
+  knowledgeText?: string;
 }
 
 const ONSET_TEXT: Record<string, string> = {
@@ -356,6 +402,9 @@ export function buildModelContext(
       ? `The person shared these self-reported details. Treat them as unverified and do not repeat them unless directly relevant:\n${personal}`
       : "No personal health details were provided. Do not ask for any.",
     `Curated reference (the only clinical material you may use):\n${reference}`,
+    retrieved.knowledgeText
+      ? `Academy-grounded reference retrieved for this question (published Lifeline lessons, anatomy, glossary, cases and handbook; awaiting clinical review):\n${retrieved.knowledgeText}`
+      : "",
     sources ? `Curated sources:\n${sources}` : "",
     options.contacts?.length
       ? [

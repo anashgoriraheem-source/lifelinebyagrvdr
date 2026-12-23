@@ -334,6 +334,16 @@ export const HEALTH_SOURCES: HealthSource[] = [
     rights: "Linked only; summary written in our own words.",
   },
   {
+    id: "lifeline-handbook-m1",
+    title: "Complete Civilian Medical Literacy Encyclopedia — Release 1, Module 1: Foundations of medical literacy",
+    publisher: "Lifeline (supplied handbook, research checked 23 December 2026)",
+    url: "https://lifelinebyagrvdr.vercel.app",
+    jurisdiction: "India",
+    published: "2026",
+    reviewed: "2026-12-23",
+    rights: "Supplied Release 1 only (Module 1 written; Modules 2–26 not yet written). Not clinician reviewed. Linked only; handbook wording paraphrased in Lifeline's own words.",
+  },
+  {
     id: "nhs-antibiotics",
     title: "Antibiotics — uses and resistance",
     publisher: "National Health Service (UK)",

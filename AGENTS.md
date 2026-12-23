@@ -1107,3 +1107,68 @@ and the publishable/service keys; all of them are supplied by compose.
   microphone/voices, physical sensors/GPS, Android build, production
   service-worker registration, live deployment, and clinical or fluent-Hindi
   review.
+
+## Lifeline Academy 3.0 domain expansion (2026-12-23)
+
+- The pinned spine is unchanged: 7 levels / 29 modules (`src/data/academy/levels.ts`),
+  12 worlds / 5 stages (`v2/worlds.ts`), `ACADEMY_REVIEW` `2026.12.1`
+  awaiting-clinical-review with no reviewer. The 3.0 layer is additive only:
+  `src/data/academy/v3/domains.ts` maps all 34 master domains onto the
+  existing lessons (each lesson in exactly one domain; `academy3DomainIssues()`),
+  `src/data/academy/v3/cases.ts` holds 8 branching case studies, and
+  `src/lib/academyMastery.ts` rolls the existing profile up per domain.
+  Emergency Mode, auth, SOS and all server tables are untouched.
+- 30 new full 14-part bilingual lessons (`v3/lessons-a.ts`, `v3/lessons-b.ts`
+  via `v3/lessonBuilder.ts`) bring the published total to 64, on 35 of 46
+  published unit rows (one new unit, `body-u5`). `ACADEMY_CONTENT_VERSION`
+  is `2026.12.4`. No dose, brand, prescription or personal prognosis appears
+  in any lesson; `academy3.test.ts` scans for dose units (blood-glucose
+  `mg/dL` thresholds excepted).
+- New views in the academy shell: `?view=library` (34 domains, search with
+  emergency escalation, planned topics labelled in preparation),
+  `?view=lab` (8 interactive physiology models: heart, breathing, kidney,
+  glucose, nerve, muscle, immune, plaque — illustrative values only,
+  reduced-motion safe) and `?view=cases` (practice-only branching cases;
+  no XP/progress writes, emergency debriefs link `tel:112` and `/emergency`).
+  Anatomy gained skin, eyes, ears, bladder and gallbladder organs, each
+  linked to a published lesson. Lesson headers show the domain chip.
+- Domains d23 (fitness/sleep), d30 (specialties), d32 (technology) and d33
+  (terminology) have no published lesson yet and render "In preparation"
+  with named planned topics — the glossary view already serves d33 lookups.
+  Never list a lesson id in a domain or unit without a real lesson record.
+- Verified: `tsc --noEmit`, `npm test` (37 files / 488 tests, `academy3.test.ts`
+  11), `npm run build`, and browser checks for the library/lab/cases views
+  plus Emergency Mode unchanged (see `docs/academy.md`). NOT verified:
+  signed-in saves for new lessons (same server grading path as v2, no
+  session created), clinical or fluent-Hindi review, and the four
+  in-preparation domains have no lessons by design.
+
+## Lifeline AI grounded retrieval over the Academy (2026-12-23)
+
+- `src/lib/medicalKnowledge.ts` is the retrieval layer: a deterministic
+  in-process index (~600 chunks, no network/storage) over all 64 lessons
+  (summary/science/symptoms/care/terms/scenario chunks), the 34 domains,
+  anatomy organs, the glossary, the 8 case studies, the 20 first-aid
+  guides, and the supplied handbook's Module 1 (6 paraphrased chunks,
+  source id `lifeline-handbook-m1`; the handbook's Modules 2–26 are
+  explicitly not written and are never claimed). Every chunk carries
+  source ids resolved in `HEALTH_SOURCES`, emergency/professional flags,
+  review status and version.
+- `answerFromLibrary` composes adaptive grounded sections
+  (`groundedAnswerText`): full explanations at triage ≤ 1, a short danger
+  line at ≥ 2, plus dedicated safe answers for stop-medicine,
+  detox-cure-claim, diagnosis-demand and report-explain intents
+  (`detectMedicalIntent`). Language follows the requested reply language:
+  Hindi requests use Hindi lesson text (`textLanguage: "hi"`); first-aid
+  guide text stays labelled English-draft. `buildModelContext` now also
+  receives the retrieved Academy reference (`retrieveKnowledge().knowledgeText`);
+  triage floor, output filter, Saath-only numbers, rate limits and
+  personal-context/image opt-ins are unchanged. No model is configured in
+  this workspace, so the library path is the tested live path.
+- Verified: `tsc --noEmit`, `npm test` (38 files / 511 tests,
+  `medicalKnowledge.test.ts` 23 pinning retrieval and the Phase-13
+  examples, existing assistant suites unchanged), `npm run build`, and
+  browser checks of the assistant/voice screen. NOT verified: any live
+  model completion (no credentials here), semantic/vector retrieval
+  (lexical + Hinglish aliases only), per-user progress tailoring in the
+  assistant, and clinical/fluent-Hindi review. See `docs/lifeline-ai.md`.
