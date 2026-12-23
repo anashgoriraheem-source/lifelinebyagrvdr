@@ -1,399 +1,326 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { label, type Lang } from "./ui";
 
 /**
- * Lifey — the Academy companion: an anime-inspired young doctor.
+ * Lifey, the academy's companion — an anime-inspired young doctor with
+ * tousled dark hair, warm hazel eyes, a white coat, crimson tie and a
+ * stethoscope, reconstructed from the supplied reference composites
+ * (see `design/reference/`).
  *
- * Reconstructed from the reference composites (design/reference/): tousled
- * dark hair with layered strands, amber eyes, white open coat over a black
- * shirt with crimson tie, stethoscope and red-cross badge. Drawn as layered
- * inline SVG (no raster, no network) at bust proportions so every screen
- * shows the same character.
- *
- * Animation is a small state machine, not per-screen hacks:
- *  - expressions (neutral, happy, excited, curious, confused, thinking,
- *    surprised, proud, encouraging, concerned, focused, celebrating,
- *    disappointed, teaching) change brows, eyes, mouth, head tilt, arms and
- *    props together;
- *  - states (idle, greeting, listening, explaining, thinking, encouraging,
- *    celebrating, reacting_correct, reacting_incorrect,
- *    achievement_unlocked, level_unlocked, farewell) map to expressions;
- *  - idle life comes from CSS (blink, breathing, hair sway, bob) plus JS eye
- *    gaze tracking; taps cycle contextual reactions with a cooldown and
- *    always return to the base expression.
- * All motion is disabled under `prefers-reduced-motion`. Lifey is rendered
- * only inside the Academy (learning mode) — never in Emergency Mode.
+ * One consistent character everywhere: the same face, hair, eyes, coat and
+ * props in every mood and on every screen. Drawn as layered inline SVG (no
+ * raster assets, no network), with:
+ *  - a genuine expression table (brows, eye shape/openness, gaze, mouth,
+ *    blush, head tilt and pose all change per mood — never colour swaps),
+ *  - idle life: blinking, breathing, hair sway and micro head movement,
+ *  - pointer eye-tracking when hovered (disabled under reduced motion),
+ *  - an interaction state machine: taps cycle contextual reactions with a
+ *    cooldown and no immediate repeats, transient moods override the base
+ *    mood briefly and then release, so animations never stack or fight.
+ * All motion is CSS/JS-light and disabled under `prefers-reduced-motion`.
+ * Lifey appears only in Academy (learning) surfaces — never in Emergency Mode.
  */
 
-export type LifeyExpression =
-  | "neutral"
+export type LifeyMood =
   | "happy"
-  | "excited"
+  | "greeting"
+  | "teaching"
+  | "listening"
+  | "thinking"
   | "curious"
   | "confused"
-  | "thinking"
   | "surprised"
+  | "focused"
+  | "celebrating"
+  | "excited"
   | "proud"
   | "encouraging"
   | "concerned"
-  | "focused"
-  | "celebrating"
   | "disappointed"
-  | "teaching";
-
-/** Legacy mood names remain valid; "teaching" is the explaining expression. */
-export type LifeyMood = LifeyExpression;
-
-export type LifeyState =
-  | "idle"
-  | "greeting"
-  | "listening"
-  | "explaining"
-  | "thinking"
-  | "encouraging"
-  | "celebrating"
-  | "reacting_correct"
-  | "reacting_incorrect"
-  | "achievement_unlocked"
-  | "level_unlocked"
   | "farewell";
-
-export const STATE_TO_EXPRESSION: Record<LifeyState, LifeyExpression> = {
-  idle: "neutral",
-  greeting: "happy",
-  listening: "curious",
-  explaining: "teaching",
-  thinking: "thinking",
-  encouraging: "encouraging",
-  celebrating: "celebrating",
-  reacting_correct: "excited",
-  reacting_incorrect: "encouraging",
-  achievement_unlocked: "proud",
-  level_unlocked: "celebrating",
-  farewell: "happy",
-};
-
-export function moodForState(state: LifeyState): LifeyExpression {
-  return STATE_TO_EXPRESSION[state];
-}
 
 interface LifeyProps {
   mood?: LifeyMood;
-  /** Behavioural state; wins over `mood` when both are supplied. */
-  state?: LifeyState;
   size?: number;
   className?: string;
   /** Decorative by default; the speech bubble carries the words. */
   title?: string;
-  /** Make Lifey a button: taps cycle contextual reactions (with cooldown). */
+  /** Called when the learner taps Lifey, with the reaction mood that fired. */
+  onReact?: (mood: LifeyMood) => void;
+  /** Tap reactions on/off. Default on; decorative instances can opt out. */
   interactive?: boolean;
-  onTapReact?: (expression: LifeyExpression) => void;
 }
 
 const INK = "#33141c";
-const TAP_CYCLE: LifeyExpression[] = ["excited", "curious", "happy", "surprised", "proud"];
-const TAP_COOLDOWN_MS = 1200;
-const TAP_HOLD_MS = 2200;
 
-type ArmPose = "wave" | "down" | "pointer" | "thinkChin" | "bothUp" | "thumbs" | "chest" | "handsUp" | "clasped" | "droop";
+type BrowKind = "soft" | "raised" | "flat" | "worried" | "arched" | "stern" | "droop";
+type EyeKind = "open" | "closedHappy" | "wide" | "half" | "downcast" | "sparkle";
+type MouthKind = "smile" | "grin" | "open" | "smallO" | "flat" | "frown" | "wavy" | "teach";
 
-const ARM_POSES: Record<ArmPose, { left: [string, number, number]; right: [string, number, number] }> = {
-  wave: { left: ["M66 168 C56 182 54 196 58 208", 59, 210], right: ["M134 168 C148 154 158 138 162 122", 164, 115] },
-  down: { left: ["M66 168 C58 184 56 202 60 218", 61, 220], right: ["M134 168 C142 184 144 202 140 218", 139, 220] },
-  pointer: { left: ["M66 168 C56 178 58 190 72 192", 76, 192], right: ["M134 168 C150 172 160 180 168 182", 172, 182] },
-  thinkChin: { left: ["M66 168 C56 182 60 198 76 198", 80, 196], right: ["M134 168 C146 174 148 160 134 144", 131, 141] },
-  bothUp: { left: ["M66 168 C52 154 42 138 40 122", 40, 115], right: ["M134 168 C148 154 158 138 160 122", 160, 115] },
-  thumbs: { left: ["M66 168 C56 180 62 194 80 194", 84, 193], right: ["M134 168 C146 170 152 162 153 150", 153, 144] },
-  chest: { left: ["M66 168 C60 178 72 186 88 184", 91, 183], right: ["M134 168 C142 184 144 202 140 218", 139, 220] },
-  handsUp: { left: ["M66 168 C54 160 46 148 44 134", 44, 128], right: ["M134 168 C146 160 154 148 156 134", 156, 128] },
-  clasped: { left: ["M66 168 C58 180 60 192 76 196", 80, 195], right: ["M134 168 C126 180 116 184 104 182", 101, 181] },
-  droop: { left: ["M66 168 C56 186 54 206 58 224", 59, 226], right: ["M134 168 C144 186 146 206 142 224", 141, 226] },
+interface FaceSpec {
+  brow: BrowKind;
+  eyes: EyeKind;
+  mouth: MouthKind;
+  blush: number;
+  look: { dx: number; dy: number };
+  tilt: number;
+}
+
+const FACES: Record<LifeyMood, FaceSpec> = {
+  happy: { brow: "soft", eyes: "open", mouth: "smile", blush: 0.3, look: { dx: 0, dy: 0 }, tilt: 0 },
+  greeting: { brow: "arched", eyes: "open", mouth: "grin", blush: 0.42, look: { dx: 0, dy: -0.4 }, tilt: -2 },
+  teaching: { brow: "soft", eyes: "open", mouth: "teach", blush: 0.22, look: { dx: 1.8, dy: -0.6 }, tilt: -1 },
+  listening: { brow: "raised", eyes: "open", mouth: "smallO", blush: 0.2, look: { dx: -1.2, dy: 0.4 }, tilt: 3 },
+  thinking: { brow: "flat", eyes: "half", mouth: "smallO", blush: 0.12, look: { dx: 2.4, dy: -2 }, tilt: -4 },
+  curious: { brow: "raised", eyes: "wide", mouth: "smile", blush: 0.26, look: { dx: 0, dy: -1 }, tilt: 4 },
+  confused: { brow: "worried", eyes: "open", mouth: "wavy", blush: 0.18, look: { dx: 0, dy: -1.6 }, tilt: -3 },
+  surprised: { brow: "arched", eyes: "wide", mouth: "smallO", blush: 0.3, look: { dx: 0, dy: -1.2 }, tilt: 0 },
+  focused: { brow: "stern", eyes: "half", mouth: "flat", blush: 0.1, look: { dx: 0, dy: 0.8 }, tilt: -1 },
+  celebrating: { brow: "arched", eyes: "closedHappy", mouth: "grin", blush: 0.5, look: { dx: 0, dy: 0 }, tilt: 0 },
+  excited: { brow: "arched", eyes: "sparkle", mouth: "grin", blush: 0.48, look: { dx: 0, dy: -0.8 }, tilt: -2 },
+  proud: { brow: "soft", eyes: "half", mouth: "smile", blush: 0.34, look: { dx: 0, dy: -1.4 }, tilt: -2 },
+  encouraging: { brow: "soft", eyes: "open", mouth: "teach", blush: 0.36, look: { dx: 0, dy: 0 }, tilt: 2 },
+  concerned: { brow: "worried", eyes: "open", mouth: "wavy", blush: 0.16, look: { dx: 0, dy: 1.2 }, tilt: 3 },
+  disappointed: { brow: "droop", eyes: "downcast", mouth: "frown", blush: 0.08, look: { dx: 0, dy: 2 }, tilt: 2 },
+  farewell: { brow: "soft", eyes: "closedHappy", mouth: "smile", blush: 0.38, look: { dx: 0, dy: 0 }, tilt: 2 },
 };
 
-function armPoseFor(expression: LifeyExpression): ArmPose {
-  switch (expression) {
-    case "happy": return "wave";
-    case "teaching": return "pointer";
-    case "thinking": return "thinkChin";
-    case "celebrating":
-    case "excited": return "bothUp";
-    case "encouraging": return "thumbs";
-    case "proud": return "chest";
-    case "surprised": return "handsUp";
-    case "concerned": return "clasped";
-    case "focused": return "pointer";
-    case "disappointed": return "droop";
-    default: return "down";
-  }
+const BROWS: Record<BrowKind, [string, string]> = {
+  soft: ["M76 63q8-3 15-1", "M109 62q7-2 15 1"],
+  raised: ["M75 58q8-5 16-3", "M109 55q8-2 16 3"],
+  flat: ["M76 62q8-1 15 1", "M109 63q7-2 15-1"],
+  worried: ["M76 59q8 3 15-1", "M109 58q7-4 15 1"],
+  arched: ["M75 60q8-6 16-3", "M109 57q8-3 16 3"],
+  stern: ["M76 60q8 1 15 3", "M109 63q7-2 15-3"],
+  droop: ["M76 58q8 5 15 4", "M109 62q7 1 15-4"],
+};
+
+type ArmPose = [string, number, number];
+const ARM_POSES: Record<LifeyMood, { left: ArmPose; right: ArmPose }> = {
+  happy: { left: ["M72 134 C64 148 62 160 64 172", 64, 174], right: ["M128 134 C140 122 150 108 154 94", 156, 88] },
+  greeting: { left: ["M72 134 C64 146 62 158 64 170", 64, 172], right: ["M128 134 C142 120 152 104 156 88", 158, 82] },
+  teaching: { left: ["M72 134 C62 144 64 154 76 156", 80, 156], right: ["M128 134 C142 138 152 144 160 146", 164, 146] },
+  listening: { left: ["M72 134 C62 146 66 158 80 158", 84, 157], right: ["M128 134 C140 126 146 112 142 100", 141, 96] },
+  thinking: { left: ["M72 134 C62 148 66 160 80 160", 84, 158], right: ["M128 134 C140 140 142 124 128 108", 124, 104] },
+  curious: { left: ["M72 134 C64 146 62 158 64 170", 64, 172], right: ["M128 134 C142 132 154 130 162 126", 166, 124] },
+  confused: { left: ["M72 134 C64 146 62 158 64 170", 64, 172], right: ["M128 134 C142 116 138 96 122 86", 119, 82] },
+  surprised: { left: ["M72 134 C60 126 52 114 50 102", 50, 96], right: ["M128 134 C140 126 148 114 150 102", 150, 96] },
+  focused: { left: ["M72 134 C64 146 64 158 76 160", 80, 159], right: ["M128 134 C142 136 154 138 162 140", 166, 140] },
+  celebrating: { left: ["M72 134 C58 122 48 108 46 94", 46, 88], right: ["M128 134 C142 122 152 108 154 94", 154, 88] },
+  excited: { left: ["M72 134 C58 120 47 104 44 88", 44, 82], right: ["M128 134 C142 120 153 104 156 88", 158, 82] },
+  proud: { left: ["M72 134 C60 140 58 152 68 158", 72, 157], right: ["M128 134 C140 140 142 152 132 158", 128, 157] },
+  encouraging: { left: ["M72 134 C62 146 68 158 84 158", 88, 157], right: ["M128 134 C140 136 146 128 147 116", 148, 110] },
+  concerned: { left: ["M72 134 C62 140 58 130 62 120", 63, 115], right: ["M128 134 C118 144 108 144 102 136", 99, 133] },
+  disappointed: { left: ["M72 134 C64 150 62 164 64 176", 64, 178], right: ["M128 134 C136 150 138 164 136 176", 136, 178] },
+  farewell: { left: ["M72 134 C64 146 62 158 64 170", 64, 172], right: ["M128 134 C142 120 152 104 156 88", 158, 82] },
+};
+
+/** Reaction pool for taps: varied, never the same twice in a row. */
+const REACTION_POOL: LifeyMood[] = ["greeting", "curious", "proud", "encouraging", "excited", "teaching"];
+
+const REACTION_COOLDOWN_MS = 1500;
+const REACTION_HOLD_MS = 2200;
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function headTiltFor(expression: LifeyExpression): string | undefined {
-  switch (expression) {
-    case "thinking": return "rotate(-4 100 120)";
-    case "curious": return "rotate(-5 100 120)";
-    case "confused": return "rotate(-6 100 120)";
-    case "concerned":
-    case "disappointed": return "rotate(2.5 100 120)";
-    case "proud": return "translate(0 -1.5)";
-    default: return undefined;
-  }
-}
-
-function baseLookFor(expression: LifeyExpression): { dx: number; dy: number } {
-  switch (expression) {
-    case "thinking": return { dx: 2.4, dy: -2 };
-    case "concerned": return { dx: 0, dy: 1.4 };
-    case "curious": return { dx: 1.4, dy: -1 };
-    case "focused": return { dx: 0, dy: 0.6 };
-    default: return { dx: 0, dy: 0 };
-  }
-}
-
-export function Lifey({
-  mood = "happy",
-  state,
-  size = 160,
-  className,
-  title,
-  interactive = false,
-  onTapReact,
-}: LifeyProps) {
+export function Lifey({ mood = "happy", size = 160, className, title, onReact, interactive = true }: LifeyProps) {
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const id = (name: string) => `lifey-${name}-${uid}`;
   const url = (name: string) => `url(#${id(name)})`;
 
-  const baseExpression: LifeyExpression = state ? STATE_TO_EXPRESSION[state] : mood;
-  const [tapExpression, setTapExpression] = useState<LifeyExpression | null>(null);
-  const [gaze, setGaze] = useState({ dx: 0, dy: 0 });
-  const cooldownRef = useRef(0);
-  const tapIndexRef = useRef(0);
-  const timerRef = useRef<number | undefined>(undefined);
-  const svgRef = useRef<SVGSVGElement>(null);
+  const [transient, setTransient] = useState<LifeyMood | null>(null);
+  const [gaze, setGaze] = useState<{ dx: number; dy: number } | null>(null);
+  const lastReactRef = useRef(0);
+  const lastMoodRef = useRef<LifeyMood | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const reducedMotion = useRef(prefersReducedMotion());
 
-  const expression = tapExpression ?? baseExpression;
+  const effectiveMood = transient ?? mood;
+  const face = FACES[effectiveMood];
+  const look = gaze ?? face.look;
 
-  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
-  const handlePointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const react = useCallback(() => {
+    if (!interactive || reducedMotion.current) {
+      if (!interactive) return;
+    }
+    const now = Date.now();
+    if (now - lastReactRef.current < REACTION_COOLDOWN_MS) return;
+    lastReactRef.current = now;
+    const pool = REACTION_POOL.filter((candidate) => candidate !== lastMoodRef.current && candidate !== mood);
+    const nextMood = pool[Math.floor(Math.random() * pool.length)] ?? "happy";
+    lastMoodRef.current = nextMood;
+    setTransient(nextMood);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setTransient(null), REACTION_HOLD_MS);
+    onReact?.(nextMood);
+  }, [interactive, mood, onReact]);
+
+  const trackPointer = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
+    if (reducedMotion.current || event.pointerType === "touch") return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width === 0) return;
-    const relativeX = (event.clientX - rect.left) / rect.width - 0.5;
-    const relativeY = (event.clientY - rect.top) / rect.height - 0.5;
-    const dx = Math.max(-2.6, Math.min(2.6, relativeX * 5.2));
-    const dy = Math.max(-1.8, Math.min(1.8, relativeY * 3.6));
-    setGaze((previous) =>
-      Math.abs(previous.dx - dx) < 0.15 && Math.abs(previous.dy - dy) < 0.15 ? previous : { dx, dy },
-    );
-  };
+    const relX = (event.clientX - rect.left) / rect.width - 0.5;
+    const relY = (event.clientY - rect.top) / rect.height - 0.5;
+    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = window.requestAnimationFrame(() => {
+      setGaze({
+        dx: Math.max(-2.6, Math.min(2.6, relX * 6)),
+        dy: Math.max(-1.8, Math.min(1.8, relY * 5)),
+      });
+    });
+  }, []);
 
-  const handleTap = () => {
-    const now = Date.now();
-    if (now - cooldownRef.current < TAP_COOLDOWN_MS) return;
-    cooldownRef.current = now;
-    const next = TAP_CYCLE[tapIndexRef.current % TAP_CYCLE.length];
-    tapIndexRef.current += 1;
-    setTapExpression(next);
-    onTapReact?.(next);
-    window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setTapExpression(null), TAP_HOLD_MS);
-  };
+  const brows = (
+    <>
+      <path d={BROWS[face.brow][0]} className="la-lifey-brow" />
+      <path d={BROWS[face.brow][1]} className="la-lifey-brow" />
+    </>
+  );
 
-  const look = (() => {
-    const base = baseLookFor(expression);
-    return {
-      dx: Math.max(-3, Math.min(3, base.dx + gaze.dx)),
-      dy: Math.max(-2.4, Math.min(2.4, base.dy + gaze.dy)),
-    };
-  })();
-
-  const pose = armPoseFor(expression);
-  const brows = (() => {
-    const kind = expression;
-    const pair = (leftD: string, rightD: string) => (
-      <>
-        <path d={leftD} className="la-lifey-brow" />
-        <path d={rightD} className="la-lifey-brow" />
-      </>
-    );
-    switch (kind) {
-      case "thinking":
-      case "focused":
-        return pair("M74 74q8-3 15 0", "M112 73q7-2 14 1");
-      case "concerned":
-      case "disappointed":
-        return pair("M74 72q8 4 15-1", "M112 71q7 4 14-1");
-      case "confused":
-        return pair("M74 71q8 3 15-1", "M112 74q7-3 14 0");
-      case "surprised":
-        return pair("M74 70q8-6 15-3", "M112 67q7-4 14 2");
-      case "proud":
-        return pair("M74 75q8-2 15 2", "M112 75q7-3 14-1");
-      case "celebrating":
-      case "excited":
-        return pair("M74 71q8-6 15-2", "M112 69q7-5 14 0");
-      case "curious":
-        return pair("M74 71q8-5 15-1", "M112 72q7-4 14-1");
-      default:
-        return pair("M74 74q8-4 15-1", "M112 73q7-3 14 0");
-    }
-  })();
-
-  const eyeVariant: "open" | "arcs" | "dots" | "narrow" =
-    expression === "celebrating" || expression === "excited" || expression === "happy"
-      ? expression === "happy"
-        ? "open"
-        : "arcs"
-      : expression === "surprised"
-        ? "dots"
-        : expression === "focused" || expression === "thinking"
-          ? "narrow"
-          : "open";
-
+  const eyeScale = face.eyes === "wide" || face.eyes === "sparkle" ? 1.14 : face.eyes === "half" ? 0.82 : face.eyes === "downcast" ? 0.78 : 1;
   const eyes =
-    eyeVariant === "arcs" ? (
+    face.eyes === "closedHappy" ? (
       <>
-        <path d="M74 92q9-11 18 0" className="la-lifey-eye-line" />
-        <path d="M109 92q9-11 18 0" className="la-lifey-eye-line" />
+        <path d="M74 82q10-11 20 0" className="la-lifey-eye-line" />
+        <path d="M106 82q10-11 20 0" className="la-lifey-eye-line" />
       </>
     ) : (
       <g className="la-lifey-blink">
-        {[83, 117].map((cx) => (
-          <g key={cx} transform={eyeVariant === "narrow" ? `translate(0 90) scale(1 0.74) translate(0 -90)` : undefined}>
-            {/* sclera */}
+        {[84, 116].map((cx) => (
+          <g key={cx} transform={`translate(${cx} 80) scale(1 ${eyeScale}) translate(${-cx} -80)`}>
             <path
-              d={`M${cx - 10} 90 C${cx - 9.4} 78 ${cx + 9.4} 78 ${cx + 10} 90 C${cx + 8} 101 ${cx - 8} 101 ${cx - 10} 90 Z`}
+              d={`M${cx - 10.5} 80 C${cx - 9} 65 ${cx + 9} 65 ${cx + 10.5} 80 C${cx + 8.5} 93 ${cx - 8.5} 93 ${cx - 10.5} 80 Z`}
               fill="#fffaf2"
             />
             <g transform={`translate(${look.dx} ${look.dy})`}>
-              <ellipse cx={cx} cy="90.4" rx={eyeVariant === "dots" ? 4.6 : 6.4} ry={eyeVariant === "dots" ? 5.2 : 7.6} fill={url("iris")} />
-              <ellipse cx={cx} cy="91" rx="2.9" ry="4" fill="#241016" />
-              <circle cx={cx - 2.3} cy="86.8" r="2.1" fill="#fffaf2" />
-              <circle cx={cx + 2.5} cy="93.6" r="1.05" fill="#fffaf2" opacity="0.85" />
+              <ellipse cx={cx} cy="80.5" rx="6.4" ry="8" fill={url("iris")} />
+              <ellipse cx={cx} cy="80.5" rx="6.4" ry="8" fill="none" stroke="#2a1408" strokeWidth="1.5" opacity="0.55" />
+              <ellipse cx={cx} cy="81.5" rx="3" ry="4.6" fill="#241016" />
+              <circle cx={cx - 2.3} cy="77" r="2.2" fill="#fffaf2" />
+              <circle cx={cx + 2.5} cy="84" r="1.1" fill="#fffaf2" opacity="0.85" />
+              {face.eyes === "sparkle" && <circle cx={cx + 0.5} cy="74.5" r="0.9" fill="#fffaf2" opacity="0.9" />}
             </g>
-            {/* upper lash line (thick) + lower lid + lid fold */}
             <path
-              d={`M${cx - 10.8} 90 C${cx - 9.4} 77.2 ${cx + 9.4} 77.2 ${cx + 10.8} 90`}
+              d={`M${cx - 11} 80 C${cx - 9.5} 64 ${cx + 9.5} 64 ${cx + 11} 80`}
               fill="none"
-              stroke="#241016"
+              stroke="#26121a"
               strokeWidth="3"
               strokeLinecap="round"
             />
-            <path d={`M${cx - 7} 99.4 Q${cx} 102.4 ${cx + 7} 99.4`} fill="none" stroke="#8a5a4a" strokeWidth="1.3" strokeLinecap="round" opacity="0.75" />
-            <path d={`M${cx - 9} 80.4 Q${cx} 76.4 ${cx + 8} 80`} fill="none" stroke="#a97a68" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+            <path d={`M${cx + 10.5} 78 l3.4 -2.6`} stroke="#26121a" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            <path
+              d={`M${cx - 8} 90.5 C${cx - 3} 93 ${cx + 3} 93 ${cx + 8} 90.5`}
+              fill="none"
+              stroke="#9a6a4a"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              opacity="0.55"
+            />
           </g>
         ))}
-        {(expression === "thinking" || expression === "focused") && (
-          <>
-            <path d="M76 100q4-1 7 0" className="la-lifey-cheek-line" />
-            <path d="M117 100q4-1 7 0" className="la-lifey-cheek-line" />
-          </>
-        )}
       </g>
     );
 
   const mouth = (() => {
-    switch (expression) {
-      case "celebrating":
-      case "excited":
+    switch (face.mouth) {
+      case "grin":
         return (
           <>
-            <path d="M89 106 Q100 120 111 106 Q100 112 89 106 Z" fill="#8a2a34" />
-            <path d="M92 108.5 Q100 115 108 108.5" fill="none" stroke="#fff5e6" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M88 99 Q100 113 112 99 Q100 105 88 99 Z" fill="#7c2430" />
+            <path d="M91.5 100.5 Q100 107 108.5 100.5" fill="none" stroke="#fff5e6" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M95 103.5 Q100 106 105 103.5 Q100 108 95 103.5 Z" fill="#c45a66" opacity="0.9" />
           </>
         );
-      case "surprised":
-        return <ellipse cx="100" cy="110" rx="4.4" ry="5.2" fill="#7a2a32" stroke={INK} strokeWidth="1.4" />;
-      case "teaching":
+      case "open":
+        return <ellipse cx="100" cy="103" rx="4.6" ry="5.4" fill="#7c2430" stroke="#7a2a32" strokeWidth="1.6" />;
+      case "smallO":
+        return <ellipse cx="100" cy="103" rx="3.6" ry="3" fill="none" stroke="#7a2a32" strokeWidth="2.2" />;
+      case "flat":
+        return <path d="M93 103 H107" stroke="#7a2a32" strokeWidth="2.4" strokeLinecap="round" />;
+      case "frown":
+        return <path d="M92 106 Q100 101 108 106" fill="none" stroke="#7a2a32" strokeWidth="2.4" strokeLinecap="round" />;
+      case "wavy":
+        return <path d="M91 103 q3-2.4 5.5 0 q3 2.4 5.5 0 q3-2.4 5.5 0" fill="none" stroke="#7a2a32" strokeWidth="2.2" strokeLinecap="round" />;
+      case "teach":
         return (
           <>
-            <path d="M90 107 Q100 116 110 106" fill="none" stroke="#7a2a32" strokeWidth="2.6" strokeLinecap="round" />
-            <path d="M95 112.5 Q100 116 105 112.5" fill="none" stroke="#c46a6c" strokeWidth="2" strokeLinecap="round" />
+            <path d="M90 100 Q100 108 110 100" fill="none" stroke="#7a2a32" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M95 105 Q100 109 105 105" fill="none" stroke="#c46a6c" strokeWidth="1.8" strokeLinecap="round" />
           </>
         );
-      case "thinking":
-        return <ellipse cx="103" cy="110" rx="3.6" ry="3" fill="none" stroke="#7a2a32" strokeWidth="2.2" />;
-      case "confused":
-        return <path d="M89 110 q3.5-3 7 0 q3.5 3 7 0 q3.5-3 7 0" fill="none" stroke="#7a2a32" strokeWidth="2.2" strokeLinecap="round" />;
-      case "concerned":
-        return <path d="M93 111 Q100 108 107 111" fill="none" stroke="#7a2a32" strokeWidth="2.4" strokeLinecap="round" />;
-      case "disappointed":
-        return <path d="M92 112 Q100 107 108 112" fill="none" stroke="#7a2a32" strokeWidth="2.4" strokeLinecap="round" />;
-      case "proud":
-        return <path d="M93 108 Q101 113 110 106" fill="none" stroke="#7a2a32" strokeWidth="2.5" strokeLinecap="round" />;
-      case "curious":
-        return <path d="M91 108 Q100 114 109 107" fill="none" stroke="#7a2a32" strokeWidth="2.4" strokeLinecap="round" />;
-      case "focused":
-        return <path d="M93 110 H107" stroke="#7a2a32" strokeWidth="2.4" strokeLinecap="round" />;
-      case "encouraging":
-        return (
-          <>
-            <path d="M89 106 Q100 117 111 106" fill="none" stroke="#7a2a32" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M96 112.5 Q100 115.5 104 112.5" fill="none" stroke="#c46a6c" strokeWidth="2" strokeLinecap="round" />
-          </>
-        );
-      case "happy":
-        return <path d="M90 107 Q100 116 110 107" fill="none" stroke="#7a2a32" strokeWidth="2.6" strokeLinecap="round" />;
       default:
-        return <path d="M93 109 Q100 112 107 109" fill="none" stroke="#7a2a32" strokeWidth="2.2" strokeLinecap="round" />;
+        return <path d="M91 100 Q100 108 109 100" fill="none" stroke="#7a2a32" strokeWidth="2.6" strokeLinecap="round" />;
     }
   })();
 
   const arm = (side: "left" | "right") => {
     const isLeft = side === "left";
-    const [d, hx, hy] = ARM_POSES[pose][side];
+    const [d, hx, hy] = ARM_POSES[effectiveMood][side];
     return (
       <g className={`la-lifey-arm la-lifey-arm-${side}`}>
-        <path d={d} fill="none" stroke={INK} strokeWidth="19" strokeLinecap="round" opacity="0.28" />
-        <path d={d} fill="none" stroke={url("coat")} strokeWidth="14.5" strokeLinecap="round" />
-        <circle cx={hx} cy={hy} r="7.2" fill={url("skin")} stroke={INK} strokeWidth="1.8" />
-        {pose === "wave" && !isLeft && (
-          <path d={`M${hx - 4} ${hy - 4} l-2 -6 M${hx} ${hy - 6} l0 -7 M${hx + 4} ${hy - 4} l3 -6`} stroke={INK} strokeWidth="2.3" strokeLinecap="round" fill="none" />
+        <path d={d} fill="none" stroke={INK} strokeWidth="17" strokeLinecap="round" opacity="0.3" />
+        <path d={d} fill="none" stroke={url("coat")} strokeWidth="12" strokeLinecap="round" />
+        <circle cx={hx} cy={hy} r="6.8" fill={url("skin")} stroke={INK} strokeWidth="1.8" />
+        {(effectiveMood === "greeting" || effectiveMood === "farewell" || effectiveMood === "happy") && !isLeft && (
+          <path d={`M${hx - 3.6} ${hy - 3.6} l-1.8 -5.4 M${hx} ${hy - 5.4} l0 -6.4 M${hx + 3.6} ${hy - 3.6} l2.6 -5.4`} stroke={INK} strokeWidth="2.2" strokeLinecap="round" fill="none" />
         )}
-        {pose === "thumbs" && !isLeft && (
-          <path d={`M${hx + 5} ${hy - 6} q4 -3 3 -8 q-4 1 -6 5`} fill={url("skin")} stroke={INK} strokeWidth="1.7" />
+        {effectiveMood === "encouraging" && !isLeft && (
+          <path d={`M${hx + 4.6} ${hy - 5.4} q3.6 -2.8 2.8 -7.4 q-3.8 1 -5.6 4.6`} fill={url("skin")} stroke={INK} strokeWidth="1.8" />
+        )}
+        {effectiveMood === "focused" && !isLeft && (
+          <path d={`M${hx} ${hy} l7 -1`} stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
         )}
       </g>
     );
   };
 
-  const svg = (
+  return (
     <svg
-      ref={svgRef}
-      className={`la-lifey${interactive ? "" : className ? ` ${className}` : ""}`}
-      data-mood={expression}
-      data-state={state ?? undefined}
+      className={`la-lifey${interactive ? " la-lifey-interactive" : ""}${className ? ` ${className}` : ""}`}
+      data-mood={effectiveMood}
       width={size}
-      height={Math.round(size * 1.36)}
-      viewBox="0 0 200 272"
-      role={title && !interactive ? "img" : undefined}
+      height={Math.round(size * 1.24)}
+      viewBox="0 0 200 248"
+      role={title ? "img" : undefined}
       aria-label={title}
-      aria-hidden={title || interactive ? undefined : true}
+      aria-hidden={title ? undefined : true}
       focusable="false"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={() => setGaze({ dx: 0, dy: 0 })}
+      onClick={react}
+      onPointerMove={trackPointer}
+      onPointerLeave={() => setGaze(null)}
     >
       <defs>
         <linearGradient id={id("coat")} x1="20%" y1="0%" x2="80%" y2="100%">
           <stop offset="0%" stopColor="#fffdf7" />
           <stop offset="58%" stopColor="#f3e7d4" />
-          <stop offset="100%" stopColor="#d5c1a3" />
+          <stop offset="100%" stopColor="#d8c5a8" />
         </linearGradient>
         <linearGradient id={id("skin")} x1="30%" y1="0%" x2="70%" y2="100%">
-          <stop offset="0%" stopColor="#fbe3cb" />
-          <stop offset="62%" stopColor="#f2cda9" />
-          <stop offset="100%" stopColor="#dfa97f" />
+          <stop offset="0%" stopColor="#fbe1c8" />
+          <stop offset="70%" stopColor="#f1c9a7" />
+          <stop offset="100%" stopColor="#dfae8a" />
         </linearGradient>
-        <linearGradient id={id("hair")} x1="18%" y1="0%" x2="82%" y2="100%">
-          <stop offset="0%" stopColor="#4a2230" />
-          <stop offset="45%" stopColor="#2b121e" />
-          <stop offset="100%" stopColor="#170a12" />
+        <linearGradient id={id("hair")} x1="20%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor="#45222e" />
+          <stop offset="55%" stopColor="#2a121c" />
+          <stop offset="100%" stopColor="#180a12" />
         </linearGradient>
         <linearGradient id={id("iris")} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#f9b84e" />
-          <stop offset="48%" stopColor="#e07830" />
-          <stop offset="100%" stopColor="#9c3d1e" />
+          <stop offset="0%" stopColor="#e8a94e" />
+          <stop offset="45%" stopColor="#b57a2e" />
+          <stop offset="100%" stopColor="#6e4116" />
         </linearGradient>
         <linearGradient id={id("crimson")} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#e04456" />
@@ -407,177 +334,168 @@ export function Lifey({
         </linearGradient>
         <radialGradient id={id("glow")}>
           <stop offset="0%" stopColor="#d9a441" stopOpacity="0.5" />
-          <stop offset="55%" stopColor="#b91f35" stopOpacity="0.2" />
+          <stop offset="55%" stopColor="#b91f35" stopOpacity="0.18" />
           <stop offset="100%" stopColor="#b91f35" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <circle cx="100" cy="130" r="94" fill={url("glow")} className="la-lifey-halo" />
-      <ellipse cx="100" cy="262" rx="54" ry="8" fill="#050203" opacity="0.55" />
+      <circle cx="100" cy="118" r="96" fill={url("glow")} className="la-lifey-halo" />
+      <ellipse cx="100" cy="238" rx="50" ry="7" fill="#050203" opacity="0.55" />
 
       <g className="la-lifey-bob">
-        {/* coat back mass */}
         <path
           className="la-lifey-cape"
-          d="M64 158 C54 190 48 224 46 256 C66 264 84 264 100 258 C116 264 134 264 154 256 C152 224 146 190 136 158 Z"
+          d="M70 138 C62 158 56 184 52 208 C66 214 84 214 100 208 C116 214 134 214 148 208 C144 184 138 158 130 138 Z"
           fill={url("coat")}
           stroke={INK}
           strokeWidth="2.2"
-          opacity="0.94"
+          opacity="0.92"
         />
+        <rect x="83" y="192" width="14" height="32" rx="6" fill="#2a1a22" stroke={INK} strokeWidth="2" />
+        <rect x="103" y="192" width="14" height="32" rx="6" fill="#2a1a22" stroke={INK} strokeWidth="2" />
+        <path d="M79 222h22v6c0 2.4-2 4-5 4H81c-3 0-4.4-2.8-4-10z" fill="#3a1d26" stroke={INK} strokeWidth="1.8" />
+        <path d="M121 222h-22v6c0 2.4 2 4 5 4h15c3 0 4.4-2.8 4-10z" fill="#3a1d26" stroke={INK} strokeWidth="1.8" />
 
-        <g className="la-lifey-breath">
-          {/* torso: open coat over black shirt */}
+        <g className="la-lifey-torso">
           <path
-            d="M68 148 C60 176 58 214 62 252 C78 260 90 257 100 252 C110 257 122 260 138 252 C142 214 140 176 132 148 C120 138 80 138 68 148 Z"
+            d="M72 128 C66 146 64 172 66 202 C80 208 90 205 100 201 C110 205 120 208 134 202 C136 172 134 146 128 128 C118 120 82 120 72 128 Z"
             fill={url("coat")}
             stroke={INK}
             strokeWidth="2.4"
           />
-          {/* black inner shirt */}
-          <path d="M84 144 L100 196 L116 144 C108 140 92 140 84 144 Z" fill="#21131c" stroke={INK} strokeWidth="1.6" />
-          {/* crimson tie */}
-          <path d="M95 150 H105 L107 196 L100 208 L93 196 Z" fill={url("crimson")} stroke={INK} strokeWidth="1.6" />
-          <path d="M95 150 L100 144 L105 150 Z" fill="#8e1a2b" stroke={INK} strokeWidth="1.4" />
-          {/* lapels */}
-          <path d="M86 142 L100 196 L80 192 L70 156 Z" fill="#fffaf0" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M114 142 L100 196 L120 192 L130 156 Z" fill="#fffaf0" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-          {/* coat folds */}
-          <path d="M78 170 C74 196 74 226 78 248" fill="none" stroke="#c9b393" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
-          <path d="M122 170 C126 196 126 226 122 248" fill="none" stroke="#c9b393" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
-          <path d="M100 212 C99 226 99 240 100 252" fill="none" stroke="#c2ab8b" strokeWidth="2" strokeLinecap="round" />
-          {/* buttons */}
-          <circle cx="108" cy="220" r="2.6" fill={url("gold")} stroke={INK} strokeWidth="1.2" />
-          <circle cx="108" cy="234" r="2.6" fill={url("gold")} stroke={INK} strokeWidth="1.2" />
-          {/* pocket with pen */}
-          <rect x="70" y="210" width="24" height="20" rx="5" fill="#fffbf2" stroke="#c0a98a" strokeWidth="1.8" />
-          <path d="M80 210 v-9" stroke={url("gold")} strokeWidth="3" strokeLinecap="round" />
-          <circle cx="80" cy="200" r="2.6" fill="#e04456" stroke={INK} strokeWidth="1.2" />
-          {/* red-cross badge, viewer-right chest */}
-          <g>
-            <rect x="118" y="164" width="20" height="15" rx="4" fill="#fffbf2" stroke={INK} strokeWidth="1.6" />
-            <rect x="125.6" y="167" width="4.8" height="9" rx="1.2" fill="#b91f35" />
-            <rect x="123" y="169.6" width="10" height="4.8" rx="1.2" fill="#b91f35" />
-          </g>
-          {/* stethoscope: earpieces, tube, chestpiece */}
-          <path d="M84 146 C76 166 82 190 98 198" fill="none" stroke="#c9a24e" strokeWidth="3.2" strokeLinecap="round" />
-          <path d="M116 146 C128 158 132 176 126 194" fill="none" stroke="#c9a24e" strokeWidth="3.2" strokeLinecap="round" />
-          <circle cx="125" cy="199" r="6.6" fill={url("gold")} stroke={INK} strokeWidth="1.8" />
-          <circle cx="125" cy="199" r="2.7" fill="#3a161d" />
-          <circle cx="85" cy="145" r="2.4" fill="#3a161d" />
-          <circle cx="115" cy="145" r="2.4" fill="#3a161d" />
+          <path d="M100 162 C98 176 98 190 100 200" fill="none" stroke="#c2ab8b" strokeWidth="2" strokeLinecap="round" />
+          <path d="M83 136 C79 156 79 178 81 196" fill="none" stroke="#c9b393" strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
+          <path d="M117 136 C121 156 121 178 119 196" fill="none" stroke="#c9b393" strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
+          <path d="M89 124 L100 156 L111 124 Z" fill={url("crimson")} stroke={INK} strokeWidth="1.8" />
+          <path d="M97.5 132 H102.5 L104.5 154 L100 164 L95.5 154 Z" fill="#7c1425" stroke={INK} strokeWidth="1.6" />
+          <path d="M97.5 132 L100 127 L102.5 132 Z" fill="#f0c36a" stroke={INK} strokeWidth="1.4" />
+          <path d="M89 122 L100 156 L84 154 L76 132 Z" fill="#fffaf0" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M111 122 L100 156 L116 154 L124 132 Z" fill="#fffaf0" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="108" cy="172" r="2.6" fill={url("gold")} stroke={INK} strokeWidth="1.2" />
+          <circle cx="108" cy="184" r="2.6" fill={url("gold")} stroke={INK} strokeWidth="1.2" />
+          <rect x="67" y="164" width="24" height="22" rx="5" fill="#fffbf2" stroke="#c0a98a" strokeWidth="1.8" />
+          <rect x="76" y="169" width="6" height="13" rx="1.5" fill="#b91f35" />
+          <rect x="72.5" y="172.5" width="13" height="6" rx="1.5" fill="#b91f35" />
+          <path d="M87 124 C81 142 87 156 98 156" fill="none" stroke="#c9a24e" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M113 124 C125 134 127 148 121 158" fill="none" stroke="#c9a24e" strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx="121" cy="162" r="6.4" fill={url("gold")} stroke={INK} strokeWidth="1.8" />
+          <circle cx="121" cy="162" r="2.6" fill="#3a161d" />
+          <path d="M86 124 q-3 4 -2 8 M114 124 q3 4 2 8" fill="none" stroke="#c9b393" strokeWidth="1.6" strokeLinecap="round" />
         </g>
 
-        {/* neck with chin shadow */}
-        <rect x="90" y="118" width="20" height="28" rx="8" fill="#e8bb97" stroke={INK} strokeWidth="1.8" />
-        <path d="M90 124 C96 130 104 130 110 124 L110 132 C104 136 96 136 90 132 Z" fill="#c98a64" opacity="0.65" />
+        <rect x="91" y="110" width="18" height="18" rx="7" fill="#e2b18e" stroke={INK} strokeWidth="1.8" />
+        <path d="M91 118 q9 6 18 0 l0 6 q-9 5 -18 0 Z" fill="#c98f70" opacity="0.5" />
 
         {arm("left")}
         {arm("right")}
 
-        {expression === "thinking" && (
+        {effectiveMood === "thinking" && (
           <g className="la-lifey-thought" fill={url("gold")} stroke={INK} strokeWidth="1.6">
-            <circle cx="160" cy="62" r="3.4" />
-            <circle cx="172" cy="48" r="4.8" />
-            <circle cx="186" cy="32" r="6.4" />
+            <circle cx="158" cy="52" r="3.4" />
+            <circle cx="170" cy="40" r="4.8" />
+            <circle cx="184" cy="25" r="6.4" />
           </g>
         )}
-        {expression === "teaching" && (
+        {effectiveMood === "teaching" && (
           <g className="la-lifey-prop la-lifey-book">
-            <path d="M26 176 C36 171 47 171 55 177 L55 202 C47 196 36 196 26 201 Z" fill="#f5e6cd" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-            <path d="M55 177 C63 171 74 171 84 176 L84 201 C74 196 63 196 55 202 Z" fill="#fffaf2" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-            <path d="M55 177 V202" stroke={INK} strokeWidth="2" />
-            <path d="M34 183 C40 181 45 181 50 184 M34 190 C40 188 45 188 50 190 M61 184 C66 181 72 181 78 183 M61 190 C66 188 72 188 78 190" fill="none" stroke="#9b7a66" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M30 144 C40 140 50 140 58 146 L58 168 C50 162 40 162 30 166 Z" fill="#f5e6cd" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+            <path d="M58 146 C66 140 76 140 86 144 L86 166 C76 162 66 162 58 168 Z" fill="#fffaf2" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+            <path d="M58 146 V168" stroke={INK} strokeWidth="2" />
+            <path d="M37 151 C43 149 48 149 53 152 M37 157 C43 155 48 155 53 158 M64 152 C69 149 74 149 80 151 M64 158 C69 155 74 155 80 157" fill="none" stroke="#9b7a66" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M167 144 L190 128" stroke={url("gold")} strokeWidth="4" strokeLinecap="round" />
+            <circle cx="190" cy="128" r="3" fill="#e04456" stroke={INK} strokeWidth="1.4" />
           </g>
         )}
-        {(expression === "celebrating" || expression === "excited") && (
+        {(effectiveMood === "celebrating" || effectiveMood === "excited") && (
           <>
             <g className="la-lifey-sparkles" fill={url("gold")} stroke={INK} strokeWidth="1.2">
-              <path d="M28 40 l3.6 9 9 3.6 -9 3.6 -3.6 9 -3.6 -9 -9 -3.6 9 -3.6z" />
-              <path d="M168 88 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8z" opacity="0.9" />
-              <circle cx="148" cy="26" r="3.2" opacity="0.85" />
+              <path d="M28 32 l3.6 9 9 3.6 -9 3.6 -3.6 9 -3.6 -9 -9 -3.6 9 -3.6z" />
+              <path d="M170 74 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8z" opacity="0.9" />
+              <circle cx="150" cy="20" r="3.2" opacity="0.85" />
+              <circle cx="180" cy="98" r="2.4" opacity="0.7" />
             </g>
             <g className="la-lifey-confetti" strokeLinecap="round" strokeWidth="3">
-              <path d="M34 104 l6 10" stroke="#e04456" />
-              <path d="M164 126 l-5 9" stroke="#8ed3ff" />
-              <path d="M56 28 l-4 8" stroke="#f0c36a" />
+              <path d="M34 90 l6 10" stroke="#e04456" />
+              <path d="M166 112 l-5 9" stroke="#8ed3ff" />
+              <path d="M56 22 l-4 8" stroke="#f0c36a" />
+              <path d="M140 34 l5 7" stroke="#b78be0" />
             </g>
           </>
         )}
-        {expression === "encouraging" && (
+        {effectiveMood === "encouraging" && (
           <g className="la-lifey-prop la-lifey-heart" fill={url("crimson")} stroke={INK} strokeWidth="1.6">
-            <path d="M168 72 c-3-5 -11-3 -11 4 0 6 8 11 11 15 3-4 11-9 11-15 0-7-8-9-11-4z" />
+            <path d="M166 60 c-3-5 -11-3 -11 4 0 6 8 11 11 15 3-4 11-9 11-15 0-7-8-9-11-4z" />
           </g>
         )}
-        {expression === "concerned" && (
+        {(effectiveMood === "concerned" || effectiveMood === "confused") && (
           <g className="la-lifey-prop">
-            <path d="M150 58 c-4 6 -7 11 -7 15 0 5 3 8 7 8 s7-3 7-8 c0-4-3-9-7-15z" fill="#9fd4f0" stroke={INK} strokeWidth="1.6" opacity="0.9" />
-            <path d="M152 70 c2 0 3 2 3 4" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M148 48 c-4 6 -7 11 -7 15 0 5 3 8 7 8 s7-3 7-8 c0-4-3-9-7-15z" fill="#9fd4f0" stroke={INK} strokeWidth="1.6" opacity="0.9" />
+            <path d="M150 60 c2 0 3 2 3 4" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+        )}
+        {effectiveMood === "confused" && (
+          <g className="la-lifey-prop" fill="none" stroke={url("gold")} strokeWidth="3" strokeLinecap="round">
+            <path d="M150 34 q6-8 12-3 q3 3-1 7 q-3 3-3 7" />
+            <circle cx="158" cy="54" r="1.6" fill={url("gold")} stroke="none" />
+          </g>
+        )}
+        {effectiveMood === "proud" && (
+          <g className="la-lifey-sparkles" fill={url("gold")} stroke={INK} strokeWidth="1.2">
+            <path d="M160 18 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z" />
+          </g>
+        )}
+        {effectiveMood === "surprised" && (
+          <g className="la-lifey-sparkles" fill={url("gold")} stroke={INK} strokeWidth="1.2">
+            <path d="M30 44 l5 3 M36 34 l2 6 M24 58 l5 -1" stroke={url("gold")} strokeWidth="3" strokeLinecap="round" fill="none" />
           </g>
         )}
 
-        {/* head */}
-        <g className="la-lifey-head" transform={headTiltFor(expression)}>
-          {/* back hair mass */}
+        <g className="la-lifey-head" transform={`rotate(${face.tilt} 100 104)`}>
+          <g className="la-lifey-head-inner">
           <path
-            d="M58 88 C50 44 74 22 100 22 C126 22 150 44 142 88 C147 104 142 120 134 128 L66 128 C58 120 53 104 58 88 Z"
+            d="M58 78 C50 34 74 12 101 12 C128 12 150 36 142 80 C146 98 142 116 134 124 L66 124 C58 116 54 98 58 78 Z"
             fill={url("hair")}
             stroke={INK}
             strokeWidth="2.2"
           />
-          {/* ears */}
-          <circle cx="63" cy="94" r="6.2" fill={url("skin")} stroke={INK} strokeWidth="1.8" />
-          <circle cx="137" cy="94" r="6.2" fill={url("skin")} stroke={INK} strokeWidth="1.8" />
-          {/* face: narrower jaw, defined chin */}
+          <path d="M62 92 C60 106 62 118 66 124 L74 124 C70 112 68 102 70 92 Z" fill={url("hair")} stroke={INK} strokeWidth="1.8" />
+          <path d="M138 92 C140 106 138 118 134 124 L126 124 C130 112 132 102 130 92 Z" fill={url("hair")} stroke={INK} strokeWidth="1.8" />
+          <circle cx="65" cy="84" r="6" fill={url("skin")} stroke={INK} strokeWidth="1.8" />
+          <circle cx="135" cy="84" r="6" fill={url("skin")} stroke={INK} strokeWidth="1.8" />
+          <path d="M62 82 q2 3 0 5 M138 82 q-2 3 0 5" fill="none" stroke="#b97a60" strokeWidth="1.4" strokeLinecap="round" />
           <path
-            d="M66 72 C66 48 82 38 100 38 C118 38 134 48 134 72 L133 94 C132 110 118 122 100 124 C82 122 68 110 67 94 Z"
+            d="M68 62 C68 40 82 30 100 30 C118 30 132 40 132 62 L131 84 C130 104 117 118 100 118 C83 118 70 104 69 84 Z"
             fill={url("skin")}
             stroke={INK}
             strokeWidth="2.2"
           />
-          <path d="M70 104 C77 116 88 121 100 121 C112 121 123 116 130 104 C122 113 112 118 100 118 C88 118 78 113 70 104 Z" fill="#c98f70" opacity="0.26" />
-          <ellipse cx="77" cy="102" rx="5.6" ry="3" fill="#d97583" opacity="0.3" />
-          <ellipse cx="123" cy="102" rx="5.6" ry="3" fill="#d97583" opacity="0.3" />
-          {/* front hair: layered tousled fringe + side locks */}
-          <g className="la-lifey-hair">
+          <path d="M72 96 C78 108 88 114 100 114 C112 114 122 108 128 96 C120 106 111 111 100 111 C89 111 80 106 72 96 Z" fill="#c98f70" opacity="0.26" />
+          <ellipse cx="79" cy="93" rx="6.4" ry="3.4" fill="#d97583" opacity={face.blush} />
+          <ellipse cx="121" cy="93" rx="6.4" ry="3.4" fill="#d97583" opacity={face.blush} />
+          <g className="la-lifey-hairfront">
             <path
-              d="M62 84 C58 48 76 24 101 23 C126 24 142 50 138 86 C133 70 126 61 118 60 C116 50 108 45 99 49 C90 44 80 51 77 61 C70 65 64 74 62 84 Z M62 84 C60 100 63 116 69 126 L76 118 C72 106 71 94 72 84 Z M138 86 C140 102 137 118 131 128 L124 120 C128 108 129 96 128 86 Z"
+              d="M66 68 C63 36 81 17 102 17 C123 17 139 37 134 70 C129 55 120 47 111 49 C107 39 97 37 89 43 C80 41 71 52 66 68 Z"
               fill={url("hair")}
               stroke={INK}
               strokeWidth="2.2"
               strokeLinejoin="round"
             />
-            {/* strand highlights */}
-            <path d="M84 38 C78 48 76 58 77 66" fill="none" stroke="#7a3a48" strokeWidth="2.2" strokeLinecap="round" opacity="0.65" />
-            <path d="M112 34 C118 44 120 54 118 62" fill="none" stroke="#7a3a48" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-            <path d="M96 30 C100 38 100 46 97 53" fill="none" stroke="#5a2734" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
-            {/* ahoge */}
-            <path d="M104 22 C108 12 118 10 124 15" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-            {/* gold hairpin */}
-            <path d="M122 44 l7 5 -2 7" fill="none" stroke={url("gold")} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M78 52 C82 38 94 29 106 28 C96 34 88 44 84 55 Z" fill="#5a2734" opacity="0.85" />
+            <path d="M112 40 C120 44 126 52 128 62 C122 53 116 47 108 45 Z" fill="#5a2734" opacity="0.7" />
+            <path d="M72 60 C75 46 84 35 96 29" fill="none" stroke="#8a4a5a" strokeWidth="2.2" strokeLinecap="round" opacity="0.65" />
+            <path d="M118 34 C126 41 131 50 132 60" fill="none" stroke="#8a4a5a" strokeWidth="1.8" strokeLinecap="round" opacity="0.5" />
+            <path d="M100 34 C104 28 112 26 117 30" fill="none" stroke="#8a4a5a" strokeWidth="1.6" strokeLinecap="round" opacity="0.45" />
+            <path d="M101 17 C103 9 110 6 115 9" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
           </g>
-
+          <path d="M117 32 l7 5 -2 7" fill="none" stroke={url("gold")} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           {brows}
           {eyes}
-          {/* nose */}
-          <path d="M100 98 l-1.8 5.4 h3" fill="none" stroke="#b97a60" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M100 89 l-1.8 5.5 h3" fill="none" stroke="#b97a60" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           {mouth}
+          </g>
         </g>
       </g>
     </svg>
-  );
-
-  if (!interactive) return svg;
-
-  return (
-    <button
-      type="button"
-      className={`la-lifey-tap${className ? ` ${className}` : ""}`}
-      aria-label={title ?? "Lifey"}
-      onClick={handleTap}
-    >
-      {svg}
-    </button>
   );
 }
 
@@ -585,25 +503,53 @@ interface LifeySayProps {
   lang: Lang;
   text: string;
   mood?: LifeyMood;
-  state?: LifeyState;
   size?: number;
   title?: string;
   action?: ReactNode;
   className?: string;
-  interactive?: boolean;
 }
 
-/** Companion plus speech bubble. The bubble is the accessible content. */
-export function LifeySay({ lang, text, mood = "happy", state, size = 132, title, action, className, interactive = false }: LifeySayProps) {
+const SAY_LINES: Array<{ mood: LifeyMood; en: string; hi: string }> = [
+  { mood: "greeting", en: "Hello! Ready when you are — tap me again and I'll show you something else.", hi: "नमस्ते! मैं तैयार हूँ — मुझे फिर टैप करें, मैं कुछ और दिखाता हूँ।" },
+  { mood: "curious", en: "Curious about how the body works? That's exactly the right instinct.", hi: "शरीर कैसे काम करता है, यह जानने की जिज्ञासा? यह बिल्कुल सही भावना है।" },
+  { mood: "teaching", en: "One idea at a time beats ten ideas at once. Pick a lesson and we'll go step by step.", hi: "एक विचार एक साथ दस विचारों से बेहतर है। एक पाठ चुनें और हम चरण-दर-चरण चलेंगे।" },
+  { mood: "encouraging", en: "Small steps count. Even two minutes of revision today helps tomorrow.", hi: "छोटे कदम भी मायने रखते हैं। आज दो मिनट का दोहराव भी कल मदद करेगा।" },
+  { mood: "proud", en: "Look how far the roster has grown — every finished lesson is real progress.", hi: "देखें सूची कितनी बढ़ी है — पूरा किया हर पाठ असली प्रगति है।" },
+  { mood: "excited", en: "That energy! Channel it into the next lesson — I'll keep pace with you.", hi: "यह ऊर्जा! इसे अगले पाठ में लगाएँ — मैं आपके साथ ताल मिलाता रहूँगा।" },
+  { mood: "happy", en: "Good to see you. Shall we learn something new today?", hi: "आपको देखकर अच्छा लगा। आज कुछ नया सीखें?" },
+];
+
+/**
+ * Companion plus speech bubble. Tapping Lifey cycles contextual reactions
+ * (mood + line) with a cooldown; the bubble text stays the accessible
+ * content. The original `text` returns after the reaction pool cycles.
+ */
+export function LifeySay({ lang, text, mood = "happy", size = 132, title, action, className }: LifeySayProps) {
+  const [sayMood, setSayMood] = useState<LifeyMood>(mood);
+  const [lineIndex, setLineIndex] = useState<number | null>(null);
+  const lastTapRef = useRef(0);
+  const line = lineIndex === null ? text : SAY_LINES[lineIndex][lang];
+
   return (
     <div className={`la-lifey-say${className ? ` ${className}` : ""}`}>
-      <Lifey mood={mood} state={state} size={size} interactive={interactive} />
+      <Lifey
+        mood={sayMood}
+        size={size}
+        onReact={(reacted) => {
+          const now = Date.now();
+          if (now - lastTapRef.current < REACTION_COOLDOWN_MS) return;
+          lastTapRef.current = now;
+          const poolIndex = SAY_LINES.findIndex((entry) => entry.mood === reacted);
+          setLineIndex(poolIndex >= 0 ? poolIndex : null);
+          setSayMood(reacted);
+        }}
+      />
       <div className="la-bubble">
         <span className="la-bubble-name">
           {label(lang, "lifeyName")}
           {title ? ` · ${title}` : ""}
         </span>
-        <p>{text}</p>
+        <p aria-live="polite">{line}</p>
         {action}
       </div>
     </div>
