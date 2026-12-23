@@ -183,7 +183,7 @@ export function Dashboard({
         <div className="la-welcome-art">
           <div className="la-welcome-halo" aria-hidden="true" />
           <div className="la-welcome-arch-frame" aria-hidden="true" />
-          <Lifey mood="happy" size={290} className="la-welcome-lifey" />
+          <Lifey state="greeting" size={290} className="la-welcome-lifey" interactive title={label(lang, "lifeyName")} />
           <div className="la-bubble la-welcome-bubble">
             <span className="la-bubble-name">{label(lang, "lifeyName")}</span>
             <p>{label(lang, "lifeyIntro")}</p>

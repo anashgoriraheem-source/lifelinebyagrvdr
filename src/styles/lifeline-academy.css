@@ -6868,6 +6868,174 @@ body.la-sheet-open {
   }
 }
 
+/* ---- Lifey canonical raster mascot (scoped; artwork never altered) ---- */
+
+.la-world .lifey-root,
+.la-world .la-lifey-tap {
+  display: inline-block;
+  line-height: 0;
+}
+
+.la-world .la-lifey-tap {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 18px;
+}
+
+.la-world .la-lifey-tap:focus-visible {
+  outline: 2px solid var(--la-amber, #fcb62d);
+  outline-offset: 3px;
+}
+
+.la-world .lifey-figure {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+.la-world .lifey-motion {
+  display: inline-block;
+  transform: translate(var(--lifey-gx, 0px), calc(var(--lifey-gy, 0px) + var(--lifey-lift, 0px))) rotate(var(--lifey-tilt, 0deg));
+  transition: transform 0.35s ease;
+  transform-origin: 50% 85%;
+}
+
+.la-world .lifey-img {
+  display: block;
+  user-select: none;
+  animation: lifey-breathe 3.4s ease-in-out infinite;
+}
+
+.la-world .lifey-motion--lifey-still .lifey-img {
+  animation: none;
+}
+
+.la-world .lifey-motion--lifey-bob {
+  animation: lifey-bob 3.8s ease-in-out infinite;
+}
+
+.la-world .lifey-motion--lifey-celebrate {
+  animation: lifey-celebrate 1.1s ease-in-out infinite;
+}
+
+.la-world .lifey-motion--lifey-surprised {
+  animation: lifey-surprised 0.9s ease-out 1;
+}
+
+.la-world .lifey-motion--lifey-nod {
+  animation: lifey-nod 2.6s ease-in-out infinite;
+}
+
+.la-world .lifey-motion--lifey-think {
+  animation: lifey-bob 4.5s ease-in-out infinite;
+}
+
+@keyframes lifey-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.012); }
+}
+
+@keyframes lifey-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+
+@keyframes lifey-celebrate {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 0 -7px; }
+  55% { translate: 0 -2px; }
+  75% { translate: 0 -5px; }
+}
+
+@keyframes lifey-surprised {
+  0% { translate: 0 0; }
+  35% { translate: 0 -5px; }
+  100% { translate: 0 0; }
+}
+
+@keyframes lifey-nod {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 2px; }
+}
+
+.la-world .lifey-thought {
+  position: absolute;
+  top: 6%;
+  right: -6%;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.la-world .lifey-thought i {
+  display: block;
+  border-radius: 50%;
+  background: var(--la-gold-bright, #f0c36a);
+  border: 1px solid #33141c;
+}
+
+.la-world .lifey-thought i:nth-child(1) { width: 6px; height: 6px; margin-top: 14px; }
+.la-world .lifey-thought i:nth-child(2) { width: 9px; height: 9px; margin-top: 7px; }
+.la-world .lifey-thought i:nth-child(3) { width: 12px; height: 12px; }
+
+.la-world .lifey-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--la-gold-bright, #f0c36a);
+}
+
+.la-world .lifey-sparkles span {
+  position: absolute;
+  font-size: 15px;
+  animation: lifey-sparkle 1.6s ease-in-out infinite;
+}
+
+.la-world .lifey-sparkles span:nth-child(1) { top: 4%; left: 6%; }
+.la-world .lifey-sparkles span:nth-child(2) { top: 16%; right: 4%; animation-delay: 0.4s; }
+.la-world .lifey-sparkles span:nth-child(3) { top: 38%; left: -2%; animation-delay: 0.8s; }
+
+@keyframes lifey-sparkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+
+.la-world .lifey-heart {
+  position: absolute;
+  top: 10%;
+  right: -4%;
+  width: 26px;
+  pointer-events: none;
+  animation: lifey-heartbeat 1.8s ease-in-out infinite;
+}
+
+@keyframes lifey-heartbeat {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.14); }
+  36% { transform: scale(1); }
+  52% { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .la-world .lifey-img,
+  .la-world .lifey-motion--lifey-bob,
+  .la-world .lifey-motion--lifey-celebrate,
+  .la-world .lifey-motion--lifey-nod,
+  .la-world .lifey-motion--lifey-think,
+  .la-world .lifey-motion--lifey-surprised,
+  .la-world .lifey-sparkles span,
+  .la-world .lifey-heart {
+    animation: none;
+  }
+
+  .la-world .lifey-motion {
+    transition: none;
+  }
+}
+
 /* ---- Reference-spec alignment: serif display, gems, modes, side links ---- */
 
 .la-world h1,
