@@ -1206,3 +1206,50 @@ and the publishable/service keys; all of them are supplied by compose.
   NOT a painted-anime match: hand-built SVG approximates the reference
   identity (hair reads as a dark bob at small sizes); no raster/3D assets
   were introduced, per the no-stock-art rule.
+## Academy reference layout (2026-12-23, `lifeline-academy-ui`)
+
+- The Academy, Lesson and Emergency views now follow the supplied reference
+  composites in `design/reference/` (B canonical, A secondary). The shell
+  (`AcademyShell.tsx`) puts the brand block in the sidebar and the reference top
+  row in the content column: learner chip (avatar, name, "Level N · title",
+  crown), streak chip, gems chip (with the earn-rules dialog), bell, language
+  switch and SOS. Below 1440 px the sidebar becomes a 76 px icon rail; below
+  1024 px it is replaced by the existing bottom bar and More sheet.
+- `Dashboard.tsx` renders the reference grid: hero art (`HomeArt.tsx`:
+  `CastleSkyline`, `BotCompanion`) with the welcome bubble, the progress ring
+  panel, the level card, the five-node learning journey, the daily quest with
+  the chibi, the six achievement hexes, the four learning-mode tiles and the
+  level-up rewards. The journey nodes are the five real `ACADEMY_STAGES`, with
+  their real completion percentage; a node is `locked` only when the stage's
+  first unit is really gated by the existing 60% `unitIsUnlocked` rule. Nothing
+  in the grid is a fixture: a new learner sees 0%, 0/64 chapters and 0 XP. The
+  ranking laurel from the reference is replaced with "Keep learning. Every
+  lesson counts." because the app has no ranking data (§9). GameZone, the
+  weekly challenge, the week strip, revision, the final exam and the goal
+  picker stay below the reference grid so no existing feature was removed.
+- The reference lesson chrome (`LessonView.tsx`) is a bar (back pill, title,
+  chapter progress, previous/next, bookmark), a three-column stage (five tabs
+  that jump to the real parts, the topic `MedicalArt` plate, "About this
+  lesson" with a real takeaway in "Did You Know?"), and a pulse footer. The
+  fourteen parts, terms, sources and assessment are unchanged below it; under
+  1100 px the tabs become a horizontal scroll row.
+- The Academy Emergency view (`?view=emergency`, `EmergencyView.tsx`) is the
+  reference SOS panel with the §9 overrides: the SOS control is a `tel:112`
+  link shown first (plus 108 for an ambulance), each of the four rows opens
+  real first-aid steps with "Call 112" at the top, "Your Location" asks for
+  geolocation only on tap and displays it without sending it, and the footer
+  says "Stay calm. Call 112 now." The real Emergency Mode hub at `/emergency`
+  is untouched: it keeps `.ll-em` styling, its press-and-hold SOS and the
+  automatic-alert workflow.
+- `scripts/check-academy-responsive.mjs` now checks the reference panels,
+  journey nodes, hexes, mode tiles, the lesson stage/tabs/14 parts and the
+  Academy Emergency view at 1672/1440/768/390/360 px, plus `/emergency`
+  unchanged at 360 px. It runs with the dev server on 8080 or
+  `ACADEMY_BASE_URL`, and uses `CHROME_PATH` when set. Verified here:
+  `npx tsc --noEmit`, `npm test` (38 files / 511 tests) and that script with
+  the bundled Chromium against port 3000 — zero overflow, zero page errors,
+  all panels present, SOS at y≈212 at 360x640, no "help is on the way" copy.
+  NOT verified: signed-in learner name/server save, a physical phone, Safari,
+  screen-reader traversal, clinical or fluent-Hindi review. `scripts/check-academy.mjs`
+  still targets the previous dashboard selectors (`.la-welcome`, `.la-hud-pill`,
+  `.la-map`) and was not run here; update it before relying on it.

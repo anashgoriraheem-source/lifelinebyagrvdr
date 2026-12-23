@@ -15,5 +15,9 @@ their content; the copies here follow the spec's role assignments above
 
 Where the images and the spec disagree on safety or data honesty (spec §9),
 the spec wins: no fake stats, no “help is on the way” copy, no automatic
-calls, `tel:112` only, and Emergency Mode keeps its existing plain,
-high-contrast design rather than the composite's gothic panel.
+calls, `tel:112` only. The composite's Emergency panel is built as the
+Academy's own `?view=emergency` screen (SOS `tel:` link first, 108 named for
+an ambulance, four rows opening first-aid steps with “Call 112” on top),
+while `/emergency` — the real Emergency Mode hub with the press-and-hold SOS
+and the automatic-alert workflow — keeps its existing plain, high-contrast
+design rather than the composite's gothic panel.
