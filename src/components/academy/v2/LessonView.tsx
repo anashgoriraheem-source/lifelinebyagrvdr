@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -35,6 +35,7 @@ import { domainForLesson } from "@/data/academy/v3/domains";
 import { formatDate } from "../shared";
 import { AssessmentRunner } from "./AssessmentRunner";
 import { Lifey, LifeySay } from "./Lifey";
+import { useLifeyCue } from "./lifey/LifeyStage";
 import { MedicalArt, artTopicForLesson } from "./MedicalArt";
 import { ProgressRing } from "./ProgressRing";
 import { Bar, Chip, MasteryChip, ReviewNote, label, tx, type Lang } from "./ui";
@@ -88,6 +89,15 @@ export function LessonView({
 }: Props) {
   const [phase, setPhase] = useState<Phase>("read");
   const [outcome, setOutcome] = useState<AssessmentOutcome | null>(null);
+  const emitLifey = useLifeyCue();
+
+  // Finishing a chapter is a real milestone: celebrate it, and let a newly
+  // earned badge take over (it outranks the chapter reaction in the engine).
+  useEffect(() => {
+    if (phase !== "result" || !outcome) return;
+    emitLifey("chapter-complete");
+    if (outcome.newAchievements.length > 0) emitLifey("achievement");
+  }, [phase, outcome, emitLifey]);
   const [activeTerm, setActiveTerm] = useState<LessonTerm | null>(null);
   const [activeTab, setActiveTab] = useState("overview");
   const view = lessonView(profile, lesson);

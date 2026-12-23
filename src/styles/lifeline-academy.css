@@ -772,62 +772,136 @@ body.la-sheet-open {
   height: auto;
   overflow: visible;
   flex: 0 0 auto;
+  animation: la-lifey-enter 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .la-lifey-bob {
-  transform-origin: 100px 150px;
-  animation: la-lifey-float 4.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 120px 330px;
+  animation: la-lifey-idle-float 7.2s ease-in-out infinite;
 }
 
-.la-lifey-eye {
-  fill: none;
-  stroke: var(--la-ivory);
-  stroke-width: 4.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* Idle life: breathing torso, hair secondary motion, a slow float. All of it
+   is switched off under prefers-reduced-motion (see the rig block below). */
+.la-lifey-lean,
+.la-lifey-head-tilt {
+  transform-box: view-box;
+  transition: transform 0.55s cubic-bezier(0.33, 0.1, 0.25, 1);
 }
 
-.la-lifey-eye.la-lifey-eye-fill,
-.la-lifey-eye-fill {
-  fill: #f6dfb2;
-  stroke: none;
+.la-lifey-lean {
+  transform-origin: 120px 330px;
+  transform: rotate(var(--lifey-lean, 0deg));
 }
 
-.la-lifey-antenna {
+.la-lifey-head-tilt {
+  transform-origin: 120px 176px;
+  transform: rotate(var(--lifey-tilt, 0deg));
+}
+
+.la-lifey-breath {
+  transform-box: view-box;
+  transform-origin: 120px 330px;
+  animation: la-lifey-breathe 5.6s ease-in-out infinite;
+}
+
+.la-lifey-hair,
+.la-lifey-hair-back {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: la-lifey-hair-sway 6.8s ease-in-out infinite;
+}
+
+.la-lifey-hair-back {
+  transform-origin: 50% 18%;
+  animation-duration: 9.2s;
+}
+
+.la-lifey-blink {
   transform-box: fill-box;
   transform-origin: center;
-  animation: la-lifey-pulse 2.8s ease-in-out infinite;
+  animation: la-lifey-blink 5.6s ease-in-out infinite;
 }
 
-.la-lifey-cape {
-  transform-origin: 100px 122px;
-  animation: la-lifey-cape-sway 5s ease-in-out infinite;
+/* Gestures rotate the whole straight arm around its shoulder. */
+.la-lifey-arm {
+  transform-box: view-box;
+  transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.4, 1);
 }
 
-.la-lifey[data-mood="celebrating"] .la-lifey-bob {
-  animation: la-lifey-cheer 0.9s ease-in-out infinite;
+.la-lifey-arm-l {
+  transform-origin: 88px 224px;
 }
 
-.la-lifey[data-mood="celebrating"] .la-lifey-sparkles {
+.la-lifey-arm-r {
+  transform-origin: 152px 224px;
+}
+
+.la-lifey[data-gesture="wave"] .la-lifey-arm-r {
+  animation: la-lifey-wave-arm 2.6s ease-in-out infinite;
+}
+
+.la-lifey[data-gesture="cheer"] .la-lifey-arm-r {
+  animation: la-lifey-cheer-arm-r 1.9s ease-in-out infinite;
+}
+
+.la-lifey[data-gesture="cheer"] .la-lifey-arm-l {
+  animation: la-lifey-cheer-arm-l 1.9s ease-in-out infinite;
+}
+
+.la-lifey[data-gesture="point"] .la-lifey-arm-r {
+  transform: rotate(-75deg);
+}
+
+.la-lifey[data-gesture="thumbs"] .la-lifey-arm-r {
+  transform: rotate(-32deg);
+}
+
+.la-lifey[data-gesture="clasp"] .la-lifey-arm-l {
+  transform: rotate(-30deg);
+}
+
+.la-lifey[data-gesture="clasp"] .la-lifey-arm-r {
+  transform: rotate(30deg);
+}
+
+.la-lifey[data-gesture="hands-up"] .la-lifey-arm-l {
+  transform: rotate(125deg);
+}
+
+.la-lifey[data-gesture="hands-up"] .la-lifey-arm-r {
+  transform: rotate(-125deg);
+}
+
+.la-lifey[data-gesture="shrug"] .la-lifey-arm-l {
+  transform: rotate(20deg);
+}
+
+.la-lifey[data-gesture="shrug"] .la-lifey-arm-r {
+  transform: rotate(-20deg);
+}
+
+.la-lifey-thought,
+.la-lifey-sparkles,
+.la-lifey-prop {
   transform-box: fill-box;
   transform-origin: center;
-  animation: la-lifey-sparkle 1.5s ease-in-out infinite;
 }
 
-.la-lifey[data-mood="teaching"] .la-lifey-bob {
-  animation: la-lifey-nod 3.4s ease-in-out infinite;
+.la-lifey-thought {
+  animation: la-lifey-thought 3.2s ease-in-out infinite;
 }
 
-.la-lifey[data-mood="encouraging"] .la-lifey-bob {
-  animation: la-lifey-wave 1.8s ease-in-out infinite;
+.la-lifey-sparkles {
+  animation: la-lifey-sparkle 2.4s ease-in-out infinite;
 }
 
-.la-lifey[data-mood="thinking"] .la-lifey-thought {
-  animation: la-lifey-think 2.4s ease-in-out infinite;
+.la-lifey-heart {
+  animation: la-lifey-heart 2.8s ease-in-out infinite;
 }
 
-.la-lifey[data-mood="concerned"] .la-lifey-bob {
-  animation: la-lifey-tilt 3.2s ease-in-out infinite;
+.la-lifey-confetti {
+  animation: la-lifey-confetti 2.2s ease-in-out infinite;
 }
 
 .la-lifey-say {
@@ -4277,66 +4351,95 @@ body.la-sheet-open {
   z-index: 0;
 }
 
-/* Companion motion and new parts */
-
-.la-lifey-blink {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: la-lifey-blink 5.4s ease-in-out infinite;
-}
-
-.la-lifey-eye-line {
-  fill: none;
-  stroke: #2b1219;
-  stroke-width: 2.8;
-  stroke-linecap: round;
-}
-
-.la-lifey-brow,
-.la-lifey-cheek-line {
-  fill: none;
-  stroke: #3a161d;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-.la-lifey-cheek-line {
-  stroke: #b97a60;
-  stroke-width: 1.6;
-  opacity: 0.7;
-}
-
-.la-lifey-arm-right,
-.la-lifey-arm-left {
-  transform-box: fill-box;
-  transform-origin: center top;
-}
-
-.la-lifey[data-mood="happy"] .la-lifey-arm-right {
-  animation: la-lifey-greet 2.2s ease-in-out infinite;
-}
-
-.la-lifey[data-mood="encouraging"] .la-lifey-arm-right {
-  animation: la-lifey-thumb 2.6s ease-in-out infinite;
-}
-
-.la-lifey[data-mood="teaching"] .la-lifey-prop {
-  animation: la-lifey-prop-bob 3.4s ease-in-out infinite;
-}
-
-.la-lifey-prop {
-  transform-box: fill-box;
-  transform-origin: center;
-}
+/* Companion parts */
 
 .la-lifey-halo {
   opacity: 0.85;
 }
 
-.la-lifey[data-mood="celebrating"] .la-lifey-confetti {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: la-lifey-confetti 1.4s ease-in-out infinite;
+/* The contextual line shown while a learning event is being reacted to. */
+.la-lifey-live {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: min(430px, calc(100vw - 32px));
+  padding: 10px 12px 10px 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(217, 164, 65, 0.4);
+  background: linear-gradient(180deg, rgba(26, 11, 16, 0.97), rgba(16, 6, 9, 0.97));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: la-lifey-live-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.la-lifey-live .la-lifey {
+  width: 74px;
+  flex: 0 0 auto;
+}
+
+.la-lifey-live-copy {
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.la-lifey-live-name {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--la-amber);
+}
+
+.la-lifey-live-copy p {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--la-ivory);
+}
+
+.la-lifey-live-close {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: rgba(245, 230, 205, 0.7);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.la-lifey-live-close:hover {
+  color: var(--la-ivory);
+}
+
+@media (max-width: 700px) {
+  .la-lifey-live {
+    left: 12px;
+    right: 12px;
+    bottom: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .la-lifey,
+  .la-lifey-bob,
+  .la-lifey-breath,
+  .la-lifey-blink,
+  .la-lifey-hair,
+  .la-lifey-hair-back,
+  .la-lifey-thought,
+  .la-lifey-sparkles,
+  .la-lifey-heart,
+  .la-lifey-confetti,
+  .la-lifey-arm,
+  .la-lifey-live {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Progress ring */
@@ -7064,6 +7167,9 @@ html[lang^="hi"] .la-brand strong {
   width: 226px;
   height: auto;
   filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6));
+  /* The hero art layer ignores the pointer; Lifey is a real control, so it
+     must still receive taps and hover. */
+  pointer-events: auto;
 }
 
 .lah-bubble {
@@ -9002,4 +9108,153 @@ html[lang^="hi"] .la-brand strong {
 .lah-arrow:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lifey rig: idle life, gestures and secondary motion                 */
+/* ------------------------------------------------------------------ */
+
+@keyframes la-lifey-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes la-lifey-idle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes la-lifey-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.012);
+  }
+}
+
+@keyframes la-lifey-hair-sway {
+  0%,
+  100% {
+    transform: rotate(-0.7deg);
+  }
+  50% {
+    transform: rotate(0.7deg);
+  }
+}
+
+@keyframes la-lifey-blink {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.1);
+  }
+  95% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes la-lifey-wave-arm {
+  0%,
+  100% {
+    transform: rotate(-152deg);
+  }
+  30% {
+    transform: rotate(-164deg);
+  }
+  65% {
+    transform: rotate(-145deg);
+  }
+}
+
+@keyframes la-lifey-cheer-arm-r {
+  0%,
+  100% {
+    transform: rotate(-158deg);
+  }
+  50% {
+    transform: rotate(-148deg);
+  }
+}
+
+@keyframes la-lifey-cheer-arm-l {
+  0%,
+  100% {
+    transform: rotate(158deg);
+  }
+  50% {
+    transform: rotate(148deg);
+  }
+}
+
+@keyframes la-lifey-thought {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes la-lifey-sparkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.1) rotate(8deg);
+  }
+}
+
+@keyframes la-lifey-heart {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes la-lifey-confetti {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateY(4px) rotate(6deg);
+  }
+}
+
+@keyframes la-lifey-live-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

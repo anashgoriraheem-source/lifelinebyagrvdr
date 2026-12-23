@@ -210,7 +210,7 @@ export function Dashboard({
             <CastleSkyline className="lah-sky" />
             <span className="lah-hero-fade" />
           </div>
-          <div className="lah-hero-actors" aria-hidden="true">
+          <div className="lah-hero-actors">
             <BotCompanion className="lah-bot" />
             <Lifey state="greeting" size={236} className="lah-guide" interactive title={label(lang, "lifeyName")} />
           </div>

@@ -12,6 +12,7 @@ import {
 import { autoGradedQuestions, gradeQuestion } from "@/lib/academyAssessment";
 import { MedicalArt, type ArtTopic } from "./MedicalArt";
 import { Lifey } from "./Lifey";
+import { useLifeyCue } from "./lifey/LifeyStage";
 import { label, tx, type Lang } from "./ui";
 
 /**
@@ -126,6 +127,7 @@ export function GameZone({ lang, onNavigate }: Props) {
   const [quiz, setQuiz] = useState<QuizState | null>(null);
   const [organs, setOrgans] = useState<OrganRound[] | null>(null);
   const [organIndex, setOrganIndex] = useState(0);
+  const emitLifey = useLifeyCue();
 
   const L = (en: string, hi: string) => tx(lang, { en, hi });
 
@@ -173,6 +175,7 @@ export function GameZone({ lang, onNavigate }: Props) {
       correct,
       score: quiz.score + (correct ? 1 : 0),
     });
+    emitLifey(correct ? "correct" : "incorrect");
   };
 
   const nextQuiz = () => {
@@ -191,6 +194,7 @@ export function GameZone({ lang, onNavigate }: Props) {
     const next = [...organs];
     next[organIndex] = { ...current, chosen: choice };
     setOrgans(next);
+    emitLifey(choice === current.system ? "correct" : "incorrect");
   };
 
   const nextOrgan = () => {

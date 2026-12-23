@@ -594,3 +594,49 @@ review, with no reviewer named. Verified here: `tsc --noEmit`,
 library/lab/cases plus Emergency Mode unchanged. Not verified: signed-in
 saves for the new lessons (same grading path, no session created in this
 workspace), clinical or fluent-Hindi review.
+
+## Lifey reconstruction: anime-doctor rig and cue engine (2026-12-23)
+
+- The character is rebuilt from the supplied reference artwork as a young male
+  anime doctor: dark espresso-brown layered hair with a side-swept fringe and
+  side locks, thin black rectangular glasses, amber-hazel eyes with a real
+  eyelid (a clip-path lid per eye), a small confident smirk, a white open lab
+  coat over a white shirt with a **teal** tie, a **black** stethoscope with a
+  **teal** chestpiece and a round teal badge. Canvas 240x340 at bust
+  proportions; one character everywhere, no per-screen variant.
+- `src/components/academy/v2/lifey/spec.ts` is the identity record: 16
+  expressions, each a tuple of brow / eye / mouth / head tilt / lean / gesture
+  plus gaze and optional blush, sparkle, thought, confetti and heart props.
+  No expression is represented by a colour change.
+  `CALM_EXPRESSION` maps playful faces to instructional ones for
+  emergency-preparedness surfaces.
+- `lifey/engine.ts` is pure: a cue resolves to a reaction with priority,
+  duration and a bilingual line. `nextStage()` refuses a lower-priority
+  interruption, refuses an equal-priority repeat inside `CUE_COOLDOWN_MS`, and
+  lets the reaction expire; `resolveCue(..., { calm: true })` swaps playful
+  reactions for calm ones.
+- `lifey/LifeyStage.tsx` owns the one running reaction for the whole Academy:
+  `LifeyStageProvider` wraps `/academy`, screens raise cues with
+  `useLifeyCue()`, and `LifeyCompanion` shows the contextual line. `Lifey`
+  merges a stage reaction with its own `mood`/`state`; a direct tap wins over
+  both.
+- Cues raised today: entrance or return after 30 minutes (provider), chapter
+  open (`AcademyLifeyCues`; `hard-topic` for emergency-topic lessons), chapter
+  close (farewell), level up, streak growth, every graded quiz answer
+  (`AssessmentRunner`, `GameZone`), chapter completion and a new badge
+  (`LessonView`), plus tap and hover on the character itself.
+- Idle life is CSS (`la-lifey-*`): blink, breathing, two hair-sway layers, a
+  7.2 s float, head tilt/lean transitions, gesture rotations and prop loops,
+  all disabled under `prefers-reduced-motion`. Gaze follows the pointer
+  (clamped, skipped under reduced motion).
+- The hero character is a real control again: `.lah-hero-actors` no longer
+  marks it `aria-hidden` and `.lah-guide` restores `pointer-events: auto`.
+  Before this pass the hero mascot could not be tapped and was hidden from
+  assistive technology.
+- Verified: `tsc --noEmit`, `npm test` (39 files / 524 tests), `npm run build`,
+  and preview checks at 1265 px and 390 px — idle animations running, tap
+  reaction with the cooldown and return to base, a graded quiz answer driving
+  the correct/incorrect reaction with its line, zero horizontal overflow, and
+  `/emergency` rendering no Lifey element with the press-and-hold SOS present.
+  NOT verified: a physical device, iOS Safari, screen-reader traversal of the
+  character, and any clinical or fluent-Hindi review.
