@@ -31,6 +31,15 @@
   --la-danger: #ff7d8b;
   --la-orange: #f08a4b;
   --la-radius: 22px;
+  /* Reference-spec tokens (sampled/estimated in the UI spec, section 2) */
+  --la-amber: #fcb62d;
+  --la-amber-2: #f9a63a;
+  --la-ring: #ff8a1f;
+  --la-magenta: #e0247a;
+  --la-violet: #7b3fc4;
+  --la-border-token: #69563e;
+  --la-panel-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(120, 0, 20, 0.22);
+  --la-glow-amber: 0 0 16px rgba(255, 138, 31, 0.65);
 
   /* Re-point the shared learning tokens for this route only, so every
      existing .ac2-* surface inherits the new palette. */
@@ -6510,5 +6519,156 @@ body.la-sheet-open {
 
   .la-world .la3-button-row .ac2-btn {
     flex: 1 1 auto;
+  }
+}
+
+/* ---- Reference-spec alignment: serif display, gems, modes, side links ---- */
+
+.la-world h1,
+.la-world h2,
+.la-world h3,
+.la-brand strong {
+  font-family: "Alegreya", Georgia, serif;
+}
+
+html[lang^="hi"] .la-world h1,
+html[lang^="hi"] .la-world h2,
+html[lang^="hi"] .la-world h3,
+html[lang^="hi"] .la-brand strong {
+  font-family: "Noto Serif Devanagari", Georgia, serif;
+}
+
+.la-world .la-hud-pill[data-kind="gems"] {
+  border-color: var(--la-violet);
+  color: #d9c2ff;
+}
+
+.la-world .la-hud-pill[data-kind="gems"] svg {
+  color: var(--la-violet);
+}
+
+.la-world .la-gems-plus {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--la-gold);
+  background: transparent;
+  color: var(--la-gold);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+.la-world .la-gems-plus:hover {
+  border-color: var(--la-amber);
+  color: var(--la-amber);
+}
+
+.la-world .la-gems-plus:focus-visible {
+  outline: 2px solid var(--la-amber);
+  outline-offset: 2px;
+}
+
+.la-world .la-gems-dialog {
+  max-width: min(420px, calc(100vw - 32px));
+  border: 1px solid var(--la-border-token);
+  border-radius: 16px;
+  background: var(--la-panel-deep);
+  color: var(--la-ivory);
+  box-shadow: var(--la-panel-shadow);
+  padding: 20px;
+  gap: 10px;
+}
+
+/* Author display must not defeat the closed-dialog UA rule. */
+.la-world .la-gems-dialog:not([open]) {
+  display: none;
+}
+
+.la-world .la-gems-dialog[open] {
+  display: grid;
+}
+
+.la-world .la-gems-dialog::backdrop {
+  background: rgba(4, 0, 2, 0.72);
+}
+
+.la-world .la-side-links {
+  display: grid;
+  gap: 2px;
+  margin-block-start: 12px;
+  border-block-start: 1px solid var(--la-line-soft);
+  padding-block-start: 12px;
+}
+
+.la-world .la-side-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  color: #d6c2ac;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.la-world .la-side-link:hover {
+  color: var(--la-ivory);
+  background: rgba(217, 164, 65, 0.08);
+}
+
+.la-world .la-side-link:focus-visible {
+  outline: 2px solid var(--la-amber);
+  outline-offset: 2px;
+}
+
+.la-world .la-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.la-world .la-mode-tile {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 104px;
+  padding: 16px 10px;
+  border: 1px solid var(--la-line-soft);
+  border-radius: 14px;
+  background: rgba(14, 6, 9, 0.5);
+  color: var(--la-ivory);
+  font: inherit;
+  font-weight: 650;
+  font-size: 0.88rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.16s ease;
+}
+
+.la-world .la-mode-tile svg {
+  color: var(--la-gold);
+}
+
+.la-world .la-mode-tile:hover {
+  border-color: var(--la-amber);
+}
+
+.la-world .la-mode-tile:focus-visible {
+  outline: 2px solid var(--la-amber);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .la-world .la-modes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

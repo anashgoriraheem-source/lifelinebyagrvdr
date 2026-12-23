@@ -38,7 +38,9 @@ interface Props {
   dashboard: Academy2Dashboard;
   profile: Academy2Profile;
   onOpenLesson: (lessonId: string) => void;
-  onNavigate: (view: "path" | "revision" | "achievements" | "exam" | "certificate" | "anatomy") => void;
+  onNavigate: (
+    view: "path" | "revision" | "achievements" | "exam" | "certificate" | "anatomy" | "cases" | "lab" | "library",
+  ) => void;
   onClaimMission: (id: string) => void;
   onClaimWeekly: () => void;
   onGoal: (value: number) => void;
@@ -311,6 +313,41 @@ export function Dashboard({
           <JourneyMap lang={lang} profile={profile} onOpenLesson={onOpenLesson} onOpenPath={() => onNavigate("path")} />
 
           <GameZone lang={lang} onNavigate={(view) => onNavigate(view)} />
+
+          <section className="la-card" aria-labelledby="la-modes-title">
+            <header className="la-card-head">
+              <div>
+                <p className="la-eyebrow">{label(lang, "learningModes")}</p>
+                <h2 id="la-modes-title">{label(lang, "learningModes")}</h2>
+              </div>
+            </header>
+            <ul className="la-modes-grid">
+              <li>
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("path")}>
+                  <Sparkles aria-hidden="true" className="size-6" />
+                  <span>{label(lang, "modeLessons")}</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("revision")}>
+                  <GraduationCap aria-hidden="true" className="size-6" />
+                  <span>{label(lang, "modeQuizzes")}</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("cases")}>
+                  <Swords aria-hidden="true" className="size-6" />
+                  <span>{label(lang, "modeChallenges")}</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("anatomy")}>
+                  <PersonStanding aria-hidden="true" className="size-6" />
+                  <span>{label(lang, "modeDiagrams")}</span>
+                </button>
+              </li>
+            </ul>
+          </section>
 
           <section className="la-card la-showcase" aria-labelledby="la-showcase-title">
             <header className="la-card-head">

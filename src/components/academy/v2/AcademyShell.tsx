@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Award,
@@ -7,10 +7,14 @@ import {
   BookOpen,
   CalendarCheck,
   ClipboardList,
+  BellRing,
   Flame,
   FlaskConical,
   Gem,
   GitBranch,
+  HeartHandshake,
+  Plus,
+  Settings,
   GraduationCap,
   HeartPulse,
   House,
@@ -102,6 +106,7 @@ export function AcademyShell({
   children,
 }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const gemsDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -139,14 +144,27 @@ export function AcademyShell({
 
         <div className="la-hud" aria-label={label(lang, "levelOverview")}>
           <span className="la-hud-pill" data-kind="level">
-            <Sparkles aria-hidden="true" className="size-3.5" />
+            <GraduationCap aria-hidden="true" className="size-3.5" />
             <span className="la-hud-label">{label(lang, "level")}</span>
             <strong>{level}</strong>
           </span>
           <span className="la-hud-pill" data-kind="xp">
-            <Gem aria-hidden="true" className="size-3.5" />
+            <Sparkles aria-hidden="true" className="size-3.5" />
             <strong>{xp.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</strong>
             <span className="la-hud-label">XP</span>
+          </span>
+          <span className="la-hud-pill" data-kind="gems">
+            <Gem aria-hidden="true" className="size-3.5" />
+            <strong>{Math.floor(xp / 10).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</strong>
+            <span className="la-hud-label">{label(lang, "gems")}</span>
+            <button
+              type="button"
+              className="la-gems-plus"
+              aria-label={label(lang, "gemsExplain")}
+              onClick={() => gemsDialogRef.current?.showModal()}
+            >
+              <Plus aria-hidden="true" className="size-3.5" />
+            </button>
           </span>
           <span className="la-hud-pill" data-kind="streak">
             <Flame aria-hidden="true" className="size-3.5" />
@@ -154,6 +172,14 @@ export function AcademyShell({
             <span className="la-hud-label">{label(lang, "streakHintShort")}</span>
           </span>
         </div>
+
+        <dialog ref={gemsDialogRef} className="la-gems-dialog" aria-label={label(lang, "gems")}>
+          <h2>{label(lang, "gems")}</h2>
+          <p>{label(lang, "gemsExplain")}</p>
+          <button type="button" className="ac2-btn" onClick={() => gemsDialogRef.current?.close()}>
+            {label(lang, "close")}
+          </button>
+        </dialog>
 
         <div className="la-top-actions">
           <div className="la-lang" role="group" aria-label={lang === "hi" ? "भाषा" : "Language"}>
@@ -247,6 +273,28 @@ export function AcademyShell({
             <Link to="/emergency" className="la-emergency-link">
               {label(lang, "emergencyNow")}
             </Link>
+            <nav className="la-side-links" aria-label={label(lang, "menuLabel")}>
+              <Link to="/account" className="la-side-link">
+                <UserRound aria-hidden="true" className="size-4" />
+                <span>{lang === "hi" ? "प्रोफ़ाइल" : "Profile"}</span>
+              </Link>
+              <Link to="/saath" className="la-side-link">
+                <HeartHandshake aria-hidden="true" className="size-4" />
+                <span>{lang === "hi" ? "साथ हेल्पलाइन" : "Saath helplines"}</span>
+              </Link>
+              <Link to="/alerts" className="la-side-link">
+                <BellRing aria-hidden="true" className="size-4" />
+                <span>{lang === "hi" ? "अलर्ट सेटिंग्स" : "Alert settings"}</span>
+              </Link>
+              <Link to="/settings" className="la-side-link">
+                <Settings aria-hidden="true" className="size-4" />
+                <span>{lang === "hi" ? "सेटिंग्स" : "Settings"}</span>
+              </Link>
+              <Link to="/translate" className="la-side-link">
+                <Languages aria-hidden="true" className="size-4" />
+                <span>{lang === "hi" ? "अनुवाद" : "Translate"}</span>
+              </Link>
+            </nav>
             <Link to="/learn" className="la-back-lifeline">
               {lang === "hi" ? "लाइफलाइन पर लौटें" : "Back to Lifeline"}
             </Link>

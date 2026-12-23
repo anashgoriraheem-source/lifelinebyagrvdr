@@ -325,7 +325,14 @@ export type A2Key =
   | "caseRestart"
   | "caseProfessionalNext"
   | "caseOpenLesson"
-  | "weakDomainHint";
+  | "weakDomainHint"
+  | "learningModes"
+  | "modeLessons"
+  | "modeQuizzes"
+  | "modeChallenges"
+  | "modeDiagrams"
+  | "gems"
+  | "gemsExplain";
 
 const COPY: Record<A2Key, Bi> = {
   academy: { en: "Lifeline Academy", hi: "लाइफलाइन अकादमी" },
@@ -769,6 +776,16 @@ const COPY: Record<A2Key, Bi> = {
   caseProfessionalNext: { en: "What professionals do next", hi: "पेशेवर आगे क्या करते हैं" },
   caseOpenLesson: { en: "Study the lesson", hi: "पाठ पढ़ें" },
   weakDomainHint: { en: "Weakest domain to revisit", hi: "दोहराने योग्य सबसे कमज़ोर क्षेत्र" },
+  learningModes: { en: "Explore more learning modes", hi: "और सीखने के तरीके देखें" },
+  modeLessons: { en: "Interactive Lessons", hi: "इंटरैक्टिव पाठ" },
+  modeQuizzes: { en: "Quizzes", hi: "प्रश्नोत्तरी" },
+  modeChallenges: { en: "Challenges", hi: "चुनौतियाँ" },
+  modeDiagrams: { en: "Medical Diagrams", hi: "चिकित्सा आरेख" },
+  gems: { en: "Gems", hi: "रत्न" },
+  gemsExplain: {
+    en: "Gems are a progress counter: you earn 1 gem for every 10 XP from lessons, quizzes, revision, missions and badges. Gems cannot be bought and do not affect unlocking — your XP and mastery do.",
+    hi: "रत्न प्रगति काउंटर हैं: पाठों, प्रश्नोत्तरी, दोहराव, मिशनों और बैजों से हर 10 XP पर 1 रत्न मिलता है। रत्न ख़रीदे नहीं जा सकते और खोलने को प्रभावित नहीं करते — आपका XP और समझ करते हैं।",
+  },
 };
 
 export function t2(lang: "en" | "hi", key: A2Key): string {
