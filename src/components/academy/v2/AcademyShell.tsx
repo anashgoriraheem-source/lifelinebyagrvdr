@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   ClipboardList,
   BellRing,
+  Crown,
   Flame,
   FlaskConical,
   Gem,
@@ -32,9 +33,9 @@ import { label, type Lang } from "./ui";
 import type { A2Key } from "./copy";
 
 /**
- * The persistent academy shell: brand, learner stats, notifications, profile,
- * desktop sidebar with the academy quote, a phone bottom bar with a "More"
- * sheet, and the tagline ribbon.
+ * The persistent academy shell: the sidebar brand block, the reference top row
+ * (learner chip, streak, gems, bell, language, SOS), a phone bottom bar with a
+ * "More" sheet, and the tagline ribbon.
  *
  * It is only mounted inside the learning route. Emergency mode has its own
  * chrome and never renders this component.
@@ -54,7 +55,8 @@ export type AcademyView =
   | "certificate"
   | "reminders"
   | "search"
-  | "tutor";
+  | "tutor"
+  | "emergency";
 
 interface NavItem {
   view: AcademyView;
@@ -84,6 +86,7 @@ interface Props {
   lessonOpen: boolean;
   learnerName: string;
   level: number;
+  levelTitle: string;
   xp: number;
   streak: number;
   revisionDue: number;
@@ -98,6 +101,7 @@ export function AcademyShell({
   lessonOpen,
   learnerName,
   level,
+  levelTitle,
   xp,
   streak,
   revisionDue,
@@ -126,104 +130,36 @@ export function AcademyShell({
     onNavigate(next);
   };
 
-  const initials = (learnerName || label(lang, "learnerFallback")).slice(0, 2).toUpperCase();
+  const displayName = learnerName || label(lang, "guestLearner");
+  const firstName = displayName.split(/[\s@._-]+/)[0] || displayName;
+  const initials = displayName.slice(0, 2).toUpperCase();
+  const gems = Math.floor(xp / 10);
   const moreItems = NAV.filter((item) => !MOBILE_PRIMARY.includes(item.view) && item.view !== "dashboard");
+  const streakNote =
+    streak > 0
+      ? lang === "hi"
+        ? `जारी रखें, ${firstName}!`
+        : `Keep going, ${firstName}!`
+      : lang === "hi"
+        ? "आज का पाठ शुरू करें"
+        : "Start today's lesson";
 
   return (
     <div className="la-shell">
-      <header className="la-topbar">
-        <button type="button" className="la-brand" onClick={() => go("dashboard")} aria-label={label(lang, "academy")}>
-          <span className="la-brand-mark" aria-hidden="true">
-            <img src="/brand/lifeline-mark.png" alt="" width={34} height={34} />
-          </span>
-          <span className="la-brand-text">
-            <span className="la-brand-eyebrow">LIFELINE</span>
-            <strong>Academy</strong>
-          </span>
-        </button>
-
-        <div className="la-hud" aria-label={label(lang, "levelOverview")}>
-          <span className="la-hud-pill" data-kind="level">
-            <GraduationCap aria-hidden="true" className="size-3.5" />
-            <span className="la-hud-label">{label(lang, "level")}</span>
-            <strong>{level}</strong>
-          </span>
-          <span className="la-hud-pill" data-kind="xp">
-            <Sparkles aria-hidden="true" className="size-3.5" />
-            <strong>{xp.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</strong>
-            <span className="la-hud-label">XP</span>
-          </span>
-          <span className="la-hud-pill" data-kind="gems">
-            <Gem aria-hidden="true" className="size-3.5" />
-            <strong>{Math.floor(xp / 10).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</strong>
-            <span className="la-hud-label">{label(lang, "gems")}</span>
-            <button
-              type="button"
-              className="la-gems-plus"
-              aria-label={label(lang, "gemsExplain")}
-              onClick={() => gemsDialogRef.current?.showModal()}
-            >
-              <Plus aria-hidden="true" className="size-3.5" />
-            </button>
-          </span>
-          <span className="la-hud-pill" data-kind="streak">
-            <Flame aria-hidden="true" className="size-3.5" />
-            <strong>{streak}</strong>
-            <span className="la-hud-label">{label(lang, "streakHintShort")}</span>
-          </span>
-        </div>
-
-        <dialog ref={gemsDialogRef} className="la-gems-dialog" aria-label={label(lang, "gems")}>
-          <h2>{label(lang, "gems")}</h2>
-          <p>{label(lang, "gemsExplain")}</p>
-          <button type="button" className="ac2-btn" onClick={() => gemsDialogRef.current?.close()}>
-            {label(lang, "close")}
-          </button>
-        </dialog>
-
-        <div className="la-top-actions">
-          <div className="la-lang" role="group" aria-label={lang === "hi" ? "भाषा" : "Language"}>
-            <Languages aria-hidden="true" className="size-3.5" />
-            <button type="button" aria-pressed={lang === "en"} onClick={() => onLanguage("en")}>
-              EN
-            </button>
-            <span aria-hidden="true">·</span>
-            <button type="button" aria-pressed={lang === "hi"} onClick={() => onLanguage("hi")}>
-              हि
-            </button>
-          </div>
-          <Link
-            to="/emergency"
-            className="la-top-emergency"
-            aria-label={lang === "hi" ? "आपातकालीन मोड खोलें" : "Open Emergency Mode"}
-          >
-            <ShieldAlert aria-hidden="true" className="size-4" />
-            <span>SOS</span>
-          </Link>
-          <button
-            type="button"
-            className="la-icon-btn la-bell"
-            aria-label={`${label(lang, "notificationsLabel")}${revisionDue > 0 ? ` (${revisionDue})` : ""}`}
-            onClick={() => go("reminders")}
-          >
-            <Bell aria-hidden="true" className="size-4" />
-            {revisionDue > 0 && (
-              <span className="la-bell-badge" aria-hidden="true">
-                {revisionDue > 99 ? "99+" : revisionDue}
-              </span>
-            )}
-          </button>
-          <span className="la-profile" title={learnerName || label(lang, "guestLearner")}>
-            <span className="la-avatar" aria-hidden="true">
-              {initials || <UserRound className="size-4" />}
-            </span>
-            <span className="la-profile-name">{learnerName || label(lang, "guestLearner")}</span>
-          </span>
-        </div>
-      </header>
-
       <div className="la-body">
         <aside className="la-sidebar" aria-label={label(lang, "menuLabel")}>
+          <button type="button" className="la-brand" onClick={() => go("dashboard")} aria-label={label(lang, "academy")}>
+            <span className="la-brand-mark" aria-hidden="true">
+              <img src="/brand/lifeline-mark.png" alt="" width={38} height={38} />
+            </span>
+            <span className="la-brand-text">
+              <strong>Lifeline</strong>
+              <span className="la-brand-tagline">
+                {lang === "hi" ? "सीखें • तैयार रहें • जीवन बचाएँ" : "Learn • Be Ready • Save Lives"}
+              </span>
+            </span>
+          </button>
+
           <nav className="la-nav">
             {NAV.map((item) => {
               const Icon = item.icon;
@@ -247,6 +183,17 @@ export function AcademyShell({
             })}
             <button
               type="button"
+              className="la-nav-link"
+              data-active={view === "emergency" || undefined}
+              aria-current={view === "emergency" ? "page" : undefined}
+              data-tone="danger"
+              onClick={() => go("emergency")}
+            >
+              <ShieldAlert aria-hidden="true" className="size-4" />
+              <span>{lang === "hi" ? "आपातकाल" : "Emergency"}</span>
+            </button>
+            <button
+              type="button"
               className="la-nav-link la-nav-ai"
               data-active={view === "tutor" || undefined}
               aria-current={view === "tutor" ? "page" : undefined}
@@ -263,6 +210,7 @@ export function AcademyShell({
             </span>
             <p>{label(lang, "academyQuote")}</p>
             <span className="la-quote-rule" aria-hidden="true" />
+            <span className="la-quote-sign">{lang === "hi" ? "— लाइफलाइन" : "— Lifeline"}</span>
           </div>
 
           <div className="la-sidebar-foot">
@@ -270,9 +218,6 @@ export function AcademyShell({
               <ShieldAlert aria-hidden="true" className="size-4" />
               <p>{lang === "hi" ? "शैक्षिक अकादमी। आपातकाल में मदद के लिए 112।" : "An educational academy. In an emergency, call 112."}</p>
             </div>
-            <Link to="/emergency" className="la-emergency-link">
-              {label(lang, "emergencyNow")}
-            </Link>
             <nav className="la-side-links" aria-label={label(lang, "menuLabel")}>
               <Link to="/account" className="la-side-link">
                 <UserRound aria-hidden="true" className="size-4" />
@@ -280,11 +225,11 @@ export function AcademyShell({
               </Link>
               <Link to="/saath" className="la-side-link">
                 <HeartHandshake aria-hidden="true" className="size-4" />
-                <span>{lang === "hi" ? "साथ हेल्पलाइन" : "Saath helplines"}</span>
+                <span>{lang === "hi" ? "साथ हेल्पलाइन" : "Community"}</span>
               </Link>
               <Link to="/alerts" className="la-side-link">
                 <BellRing aria-hidden="true" className="size-4" />
-                <span>{lang === "hi" ? "अलर्ट सेटिंग्स" : "Alert settings"}</span>
+                <span>{lang === "hi" ? "अलर्ट" : "Alerts"}</span>
               </Link>
               <Link to="/settings" className="la-side-link">
                 <Settings aria-hidden="true" className="size-4" />
@@ -301,7 +246,97 @@ export function AcademyShell({
           </div>
         </aside>
 
-        <div className="la-content">{children}</div>
+        <div className="la-main">
+          <header className="la-topbar">
+            <div className="la-top-user">
+              <span className="la-avatar la-avatar-lg" aria-hidden="true">
+                {initials || <UserRound className="size-4" />}
+              </span>
+              <span className="la-top-user-copy">
+                <strong>{displayName}</strong>
+                <span>
+                  {label(lang, "level")} {level} · {levelTitle}
+                </span>
+              </span>
+              <Crown aria-hidden="true" className="la-top-crown" />
+            </div>
+
+            <div className="la-top-actions">
+              <span className="la-chip la-chip-streak" aria-label={`${streak} ${label(lang, "dayStreak")}`}>
+                <Flame aria-hidden="true" className="size-4" />
+                <span className="la-chip-copy">
+                  <strong>
+                    {streak} {label(lang, "dayStreak")}
+                  </strong>
+                  <small>{streakNote}</small>
+                </span>
+              </span>
+              <span className="la-chip la-chip-gems">
+                <Gem aria-hidden="true" className="size-4" />
+                <strong>{gems.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}</strong>
+                <button
+                  type="button"
+                  className="la-gems-plus"
+                  aria-label={label(lang, "gemsExplain")}
+                  onClick={() => gemsDialogRef.current?.showModal()}
+                >
+                  <Plus aria-hidden="true" className="size-3.5" />
+                </button>
+              </span>
+              <button
+                type="button"
+                className="la-icon-btn la-bell"
+                aria-label={`${label(lang, "notificationsLabel")}${revisionDue > 0 ? ` (${revisionDue})` : ""}`}
+                onClick={() => go("reminders")}
+              >
+                <Bell aria-hidden="true" className="size-4" />
+                {revisionDue > 0 && (
+                  <span className="la-bell-badge" aria-hidden="true">
+                    {revisionDue > 99 ? "99+" : revisionDue}
+                  </span>
+                )}
+              </button>
+              <div className="la-lang" role="group" aria-label={lang === "hi" ? "भाषा" : "Language"}>
+                <Languages aria-hidden="true" className="size-3.5" />
+                <button type="button" aria-pressed={lang === "en"} onClick={() => onLanguage("en")}>
+                  EN
+                </button>
+                <span aria-hidden="true">·</span>
+                <button type="button" aria-pressed={lang === "hi"} onClick={() => onLanguage("hi")}>
+                  हि
+                </button>
+              </div>
+              <Link
+                to="/emergency"
+                className="la-top-emergency"
+                aria-label={lang === "hi" ? "आपातकालीन मोड खोलें" : "Open Emergency Mode"}
+              >
+                <ShieldAlert aria-hidden="true" className="size-4" />
+                <span>SOS</span>
+              </Link>
+              <button
+                type="button"
+                className="la-brand la-brand-compact"
+                onClick={() => go("dashboard")}
+                aria-label={label(lang, "academy")}
+              >
+                <span className="la-brand-mark" aria-hidden="true">
+                  <img src="/brand/lifeline-mark.png" alt="" width={34} height={34} />
+                </span>
+              </button>
+            </div>
+          </header>
+
+          <dialog ref={gemsDialogRef} className="la-gems-dialog" aria-label={label(lang, "gems")}>
+            <h2>{label(lang, "gems")}</h2>
+            <p>{label(lang, "gemsExplain")}</p>
+            <button type="button" className="ac2-btn" onClick={() => gemsDialogRef.current?.close()}>
+              {label(lang, "close")}
+            </button>
+          </dialog>
+
+          <div className="la-content">{children}</div>
+        </div>
       </div>
 
       <nav className="la-mobile-nav" aria-label={label(lang, "menuLabel")}>
@@ -371,8 +406,12 @@ export function AcademyShell({
                 <Stethoscope aria-hidden="true" className="size-5" />
                 <span>{label(lang, "academyTutor")}</span>
               </button>
-              <Link to="/emergency" className="la-sheet-link" data-tone="danger" onClick={() => setMoreOpen(false)}>
+              <button type="button" className="la-sheet-link" data-tone="danger" onClick={() => go("emergency")}>
                 <ShieldAlert aria-hidden="true" className="size-5" />
+                <span>{lang === "hi" ? "आपातकाल" : "Emergency"}</span>
+              </button>
+              <Link to="/emergency" className="la-sheet-link" data-tone="danger" onClick={() => setMoreOpen(false)}>
+                <Sparkles aria-hidden="true" className="size-5" />
                 <span>{label(lang, "emergencyNow")}</span>
               </Link>
               <Link to="/learn" className="la-sheet-link" onClick={() => setMoreOpen(false)}>

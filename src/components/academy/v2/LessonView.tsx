@@ -5,11 +5,19 @@ import {
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
+  HeartPulse,
+  HelpCircle,
+  Lightbulb,
+  ListChecks,
+  BookOpen,
   ShieldAlert,
   Stethoscope,
   TriangleAlert,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import {
   ACADEMY_REVIEW,
@@ -55,6 +63,15 @@ interface Props {
 
 type Phase = "read" | "assess" | "result";
 
+/** The reference lesson rail: five tabs that jump to the real lesson parts. */
+const LESSON_TABS: { key: string; id: string; icon: LucideIcon; en: string; hi: string }[] = [
+  { key: "overview", id: "objectives", icon: BookOpen, en: "Overview", hi: "अवलोकन" },
+  { key: "diagram", id: "body", icon: HeartPulse, en: "Diagram", hi: "चित्र" },
+  { key: "facts", id: "summary", icon: ListChecks, en: "Key Facts", hi: "मुख्य तथ्य" },
+  { key: "example", id: "scenario", icon: Lightbulb, en: "Real-Life Example", hi: "वास्तविक उदाहरण" },
+  { key: "quiz", id: "check", icon: HelpCircle, en: "Quiz", hi: "प्रश्नोत्तरी" },
+];
+
 export function LessonView({
   lang,
   lesson,
@@ -72,7 +89,9 @@ export function LessonView({
   const [phase, setPhase] = useState<Phase>("read");
   const [outcome, setOutcome] = useState<AssessmentOutcome | null>(null);
   const [activeTerm, setActiveTerm] = useState<LessonTerm | null>(null);
+  const [activeTab, setActiveTab] = useState("overview");
   const view = lessonView(profile, lesson);
+  const masteryPercent = view.completion?.mastery ?? 0;
   const bookmarked = Boolean(profile.bookmarks[lesson.id]);
   const bodyOrgans = ANATOMY_ORGANS.filter((organ) => organ.lessonId === lesson.id);
 
@@ -98,74 +117,163 @@ export function LessonView({
 
   return (
     <article className="ac2-lesson">
-      <nav className="ac2-breadcrumb" aria-label={label(lang, "learningPath")}>
-        <button type="button" className="ac2-link" onClick={onBack}>
+      <header className="lal-bar">
+        <button type="button" className="lal-back" onClick={onBack}>
           <ArrowLeft aria-hidden="true" className="size-4" /> {label(lang, "backToPath")}
         </button>
-        <span>{worldTitle}</span>
-        <span>{unitTitle}</span>
-      </nav>
-
-      <header className="ac2-lesson-head">
-        <div className="la-lesson-head-copy">
-          <Chip tone="amber">{label(lang, "reviewStatus")}</Chip>
+        <div className="lal-bar-copy">
           <h1>{tx(lang, lesson.title)}</h1>
-          <p className="ac2-lesson-summary">{tx(lang, lesson.summary)}</p>
-          <div className="ac2-lesson-meta">
-            {domainForLesson(lesson.id) && (
-              <Chip tone="blue">{tx(lang, domainForLesson(lesson.id)!.title)}</Chip>
-            )}
+          <p>
+            {worldTitle} · {unitTitle}
+          </p>
+        </div>
+        <div className="lal-chapter">
+          <span className="lal-chapter-label">
+            {label(lang, "chapters")} · {masteryPercent}%
+          </span>
+          <span
+            className="lal-chapter-track"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={masteryPercent}
+            aria-label={label(lang, "levelProgress")}
+          >
+            <i style={{ width: `${masteryPercent}%` }} />
+          </span>
+        </div>
+        <div className="lal-arrows">
+          <button
+            type="button"
+            disabled={!previousLessonId}
+            aria-label={lang === "hi" ? "पिछला अध्याय" : "Previous chapter"}
+            onClick={() => previousLessonId && onOpenLesson(previousLessonId)}
+          >
+            <ChevronLeft aria-hidden="true" className="size-4" />
+          </button>
+          <button
+            type="button"
+            disabled={!nextLessonId}
+            aria-label={lang === "hi" ? "अगला अध्याय" : "Next chapter"}
+            onClick={() => nextLessonId && onOpenLesson(nextLessonId)}
+          >
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+        <button
+          type="button"
+          className="lal-bookmark"
+          aria-pressed={bookmarked}
+          onClick={() => onBookmark(!bookmarked)}
+        >
+          {bookmarked ? (
+            <BookmarkCheck aria-hidden="true" className="size-4" />
+          ) : (
+            <Bookmark aria-hidden="true" className="size-4" />
+          )}
+          <span>{bookmarked ? label(lang, "bookmarked") : label(lang, "bookmark")}</span>
+        </button>
+      </header>
+
+      <div className="lal-stage">
+        <nav className="lal-tabs" aria-label={lang === "hi" ? "पाठ सामग्री" : "Lesson contents"}>
+          {LESSON_TABS.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <a
+                key={tab.key}
+                href={`#ac2-${tab.id}`}
+                className="lal-tab"
+                data-active={activeTab === tab.key || undefined}
+                onClick={() => setActiveTab(tab.key)}
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                <span>{lang === "hi" ? tab.hi : tab.en}</span>
+              </a>
+            );
+          })}
+          <button type="button" className="lal-take-quiz" onClick={() => setPhase("assess")}>
+            {lang === "hi" ? "प्रश्नोत्तरी शुरू करें" : "Take Quiz"}
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </button>
+        </nav>
+
+        <div className="lal-diagram">
+          <MedicalArt topic={artTopicForLesson(lesson.id)} title={tx(lang, lesson.title)} />
+          <div className="lal-diagram-foot">
+            <Chip tone="amber">{label(lang, "reviewStatus")}</Chip>
+            <span>
+              {domainForLesson(lesson.id)
+                ? tx(lang, domainForLesson(lesson.id)!.title)
+                : tx(lang, lesson.title)}
+            </span>
+          </div>
+        </div>
+
+        <div className="lal-about">
+          <h2>{lang === "hi" ? "इस पाठ के बारे में" : "About this lesson"}</h2>
+          <p>{tx(lang, lesson.summary)}</p>
+          <div className="lal-fact">
+            <span className="lal-fact-icon" aria-hidden="true">
+              <Lightbulb className="size-4" />
+            </span>
+            <div>
+              <strong>{lang === "hi" ? "क्या आप जानते हैं?" : "Did You Know?"}</strong>
+              <p>{tx(lang, lesson.takeaways[0] ?? lesson.summary)}</p>
+            </div>
+          </div>
+          <div className="lal-about-meta">
+            <MasteryChip lang={lang} state={view.mastery} />
             <span>
               {lesson.readingMinutes} {label(lang, "minutes")}
             </span>
             <span>
               {lesson.quiz.length} {label(lang, "questions")}
             </span>
-            <MasteryChip lang={lang} state={view.mastery} />
             {view.completed && (
               <Chip tone="green">
                 <CheckCircle2 aria-hidden="true" className="size-3.5" /> {label(lang, "lessonComplete")}
               </Chip>
             )}
           </div>
-          <button
-            type="button"
-            className="ac2-btn la-bookmark-btn"
-            aria-pressed={bookmarked}
-            onClick={() => onBookmark(!bookmarked)}
-          >
-            {bookmarked ? (
-              <BookmarkCheck aria-hidden="true" className="size-4" />
-            ) : (
-              <Bookmark aria-hidden="true" className="size-4" />
+          <div className="lal-about-actions">
+            {bodyOrgans.length > 0 && onExploreBody && (
+              <button type="button" className="lah-btn lah-btn-ghost" onClick={onExploreBody}>
+                <Stethoscope aria-hidden="true" className="size-4" /> {label(lang, "exploreInBody")}
+              </button>
             )}
-            {bookmarked ? label(lang, "bookmarked") : label(lang, "bookmark")}
-          </button>
+            {nextLessonId && (
+              <button
+                type="button"
+                className="lah-btn lah-btn-primary"
+                onClick={() => onOpenLesson(nextLessonId)}
+              >
+                {lang === "hi" ? "अगला" : "Next"} <ArrowRight aria-hidden="true" className="size-4" />
+              </button>
+            )}
+          </div>
+          <Lifey mood="teaching" size={92} className="lal-lifey" />
         </div>
-        <div className="la-lesson-art">
-          <MedicalArt
-            topic={artTopicForLesson(lesson.id)}
-            title={tx(lang, lesson.title)}
+      </div>
+
+      <div className="lal-foot">
+        <svg viewBox="0 0 320 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path
+            d="M0 15h96l9-10 10 20 10-24 11 28 10-20 8 6h64l7-7 7 13 7-16 8 20 7-11h66"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
           />
-        </div>
-      </header>
+        </svg>
+        <span>
+          {lang === "hi"
+            ? "केवल शिक्षा। आपातकाल में 112 पर कॉल करें।"
+            : "Education only. In an emergency, call 112."}
+        </span>
+      </div>
 
       <ReviewNote lang={lang} />
-
-      <div className="la-lesson-guide">
-        <LifeySay lang={lang} mood="teaching" size={112} text={label(lang, "lifeyLessonHint")} />
-        {bodyOrgans.length > 0 && onExploreBody && (
-          <button type="button" className="la-btn la-btn-ghost la-body-link" onClick={onExploreBody}>
-            <Stethoscope aria-hidden="true" className="size-4" /> {label(lang, "exploreInBody")}
-            <span className="la-hint">
-              {bodyOrgans
-                .slice(0, 2)
-                .map((organ) => tx(lang, organ.name))
-                .join(" · ")}
-            </span>
-          </button>
-        )}
-      </div>
 
       <div className="ac2-lesson-actions">
         <a className="ac2-btn" href="/emergency">
