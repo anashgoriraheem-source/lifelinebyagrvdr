@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Award,
   CalendarCheck,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock,
-  Crown,
   Footprints,
   GraduationCap,
   HandHeart,
@@ -23,29 +20,17 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { ACADEMY2_INVENTORY, ACADEMY2_PATH, unitIsUnlocked } from "@/data/academy/v2";
-import { ACADEMY_STAGES, type AcademyStage } from "@/data/academy/v2/worlds";
+import { ACADEMY2_INVENTORY } from "@/data/academy/v2";
 import { ACHIEVEMENTS } from "@/data/academy/v2/achievements";
 import { PASS_RATIO } from "@/lib/academyAssessment";
 import { XP_AMOUNTS, type Academy2Dashboard, type Academy2Profile } from "@/lib/academy2";
 import { GameZone } from "./GameZone";
+import { JourneyMap } from "./JourneyMap";
 import { Lifey } from "./Lifey";
-import { MedicalArt, artTopicForLesson, type ArtTopic } from "./MedicalArt";
+import { MedicalArt, artTopicForLesson } from "./MedicalArt";
 import { Medal } from "./Medal";
 import { ProgressRing } from "./ProgressRing";
-import { BotCompanion, CastleSkyline, GoldCrest, LaurelWreath, TreasureChest } from "./HomeArt";
 import { Bar, Chip, Empty, Section, Stat, label, tx, type Lang } from "./ui";
-
-type DashboardView =
-  | "path"
-  | "revision"
-  | "achievements"
-  | "exam"
-  | "certificate"
-  | "anatomy"
-  | "cases"
-  | "lab"
-  | "library";
 
 interface Props {
   lang: Lang;
@@ -53,7 +38,9 @@ interface Props {
   dashboard: Academy2Dashboard;
   profile: Academy2Profile;
   onOpenLesson: (lessonId: string) => void;
-  onNavigate: (view: DashboardView) => void;
+  onNavigate: (
+    view: "path" | "revision" | "achievements" | "exam" | "certificate" | "anatomy" | "cases" | "lab" | "library",
+  ) => void;
   onClaimMission: (id: string) => void;
   onClaimWeekly: () => void;
   onGoal: (value: number) => void;
@@ -74,15 +61,6 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
   Award,
 };
 
-/** The organ glyph each curriculum stage shows on the learning journey. */
-const STAGE_ART: Record<string, ArtTopic> = {
-  foundation: "body",
-  explorer: "medicine",
-  practitioner: "firstaid",
-  advanced: "emergency",
-  scholar: "evidence",
-};
-
 /** Minutes remaining in the learner's local day, refreshed every 30 s. */
 function useResetCountdown() {
   const [now, setNow] = useState(() => new Date());
@@ -98,24 +76,12 @@ function useResetCountdown() {
   return { hours, minutes, labelText: `${hours}h ${String(minutes).padStart(2, "0")}m` };
 }
 
-interface StageRow {
-  stage: AcademyStage;
-  total: number;
-  completed: number;
-  percent: number;
-  state: "done" | "current" | "locked" | "upcoming";
-  firstLessonId?: string;
-}
-
 /**
- * The academy home in the supplied reference layout: learner chip row (in the
- * shell), hero with the welcome bubble, the progress ring panel, the level
- * card, the five-stage learning journey, the daily quest, achievements,
- * learning modes and the level-up rewards.
- *
- * Every figure is derived from the learner's own profile — a new learner sees
- * zeros, never a sample value. Controls without a real destination are not
- * rendered.
+ * The academy home. Every number comes from `buildDashboard()` / the profile;
+ * there are no sample values. The journey map nodes are real curriculum units,
+ * the quests are the engine's own daily missions, the game zone draws from the
+ * published lessons and anatomy data, and the progress ring shows the real
+ * overall completion figure.
  */
 export function Dashboard({
   lang,
@@ -133,36 +99,10 @@ export function Dashboard({
   const goalRemaining = Math.max(0, dashboard.dailyGoal - dashboard.todayXp);
   const [showGoalPicker, setShowGoalPicker] = useState(false);
   const [goalDraft, setGoalDraft] = useState(profile.dailyGoal);
-  const [questsOpen, setQuestsOpen] = useState(false);
   const countdown = useResetCountdown();
-  const journeyRef = useRef<HTMLUListElement>(null);
-  const [journeyScrolls, setJourneyScrolls] = useState(false);
 
-  // The reference arrows only exist when the track really overflows, so they
-  // are never a dead control on a wide screen.
-  useEffect(() => {
-    const track = journeyRef.current;
-    if (!track) return;
-    const update = () => setJourneyScrolls(track.scrollWidth > track.clientWidth + 4);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(track);
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  const completed = new Set(
-    Object.entries(profile.completions)
-      .filter(([, completion]) => completion.completedAt)
-      .map(([lessonId]) => lessonId),
-  );
   const earned = new Set(Object.keys(profile.achievements));
-  const showcase = [...ACHIEVEMENTS]
-    .sort((a, b) => Number(earned.has(b.id)) - Number(earned.has(a.id)))
-    .slice(0, 6);
+  const showcase = [...ACHIEVEMENTS].sort((a, b) => Number(earned.has(b.id)) - Number(earned.has(a.id))).slice(0, 6);
   const nextGap = dashboard.nextLevel ? Math.max(0, dashboard.nextLevel.minXp - dashboard.xp) : 0;
 
   const quizzesPassed = Object.values(profile.completions).filter(
@@ -170,407 +110,286 @@ export function Dashboard({
   ).length;
 
   const completedQuests = dashboard.missions.filter((mission) => mission.complete).length;
-  const firstName = (learnerName || label(lang, "learnerFallback")).split(/[\s@._-]+/)[0];
-
-  // The five curriculum stages, with their real completion and the real unit
-  // gate (60% of the previous unit) deciding whether the stage can be opened.
-  const currentStageIndex = ACADEMY_STAGES.findIndex((stage) => {
-    const lessons = ACADEMY2_PATH.filter((row) => row.stage.id === stage.id);
-    return lessons.some((row) => !completed.has(row.lesson.id));
-  });
-  const stages: StageRow[] = ACADEMY_STAGES.map((stage, index) => {
-    const rows = ACADEMY2_PATH.filter((row) => row.stage.id === stage.id);
-    const done = rows.filter((row) => completed.has(row.lesson.id)).length;
-    const percent = rows.length > 0 ? Math.round((done / rows.length) * 100) : 0;
-    const firstUnit = rows[0]?.unit;
-    const unlocked = firstUnit ? unitIsUnlocked(firstUnit.id, completed) : true;
-    const firstLessonId = rows.find((row) => !completed.has(row.lesson.id))?.lesson.id ?? rows[0]?.lesson.id;
-    const state: StageRow["state"] =
-      rows.length > 0 && percent === 100
-        ? "done"
-        : index === currentStageIndex
-          ? "current"
-          : !unlocked
-            ? "locked"
-            : "upcoming";
-    return { stage, total: rows.length, completed: done, percent, state, firstLessonId };
-  });
+  const currentLessonMastery = recommended ? (profile.completions[recommended.lesson.id]?.mastery ?? 0) : 0;
+  const continuePercent = Math.max(0, Math.min(100, currentLessonMastery));
+  const chapterXp = recommended
+    ? XP_AMOUNTS.lesson + (recommended.lesson.quiz.length > 0 ? XP_AMOUNTS["quiz-pass"] : 0)
+    : 0;
 
   const L = (en: string, hi: string) => tx(lang, { en, hi });
 
-  const scrollJourney = (direction: -1 | 1) => {
-    journeyRef.current?.scrollBy({ left: direction * 280, behavior: "smooth" });
-  };
-
   return (
-    <div className="lah">
-      <div className="lah-top">
-        <section className="lah-hero" aria-labelledby="lah-welcome">
-          <div className="lah-hero-art" aria-hidden="true">
-            <CastleSkyline className="lah-sky" />
-            <span className="lah-hero-fade" />
-          </div>
-          <div className="lah-hero-actors" aria-hidden="true">
-            <BotCompanion className="lah-bot" />
-            <Lifey state="greeting" size={236} className="lah-guide" interactive title={label(lang, "lifeyName")} />
-          </div>
+    <div className="la-home">
+      <section className="la-welcome" aria-labelledby="la-welcome-title">
+        <div className="la-welcome-arches" aria-hidden="true" />
+        <div className="la-welcome-windows" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="la-welcome-particles" aria-hidden="true" />
 
-          <div className="lah-bubble">
-            <span className="lah-bubble-crown" aria-hidden="true">
-              <Crown className="size-4" />
+        <div className="la-welcome-copy">
+          <p className="la-eyebrow">
+            <Sparkles aria-hidden="true" className="size-3.5" /> Lifeline Academy
+          </p>
+          <h1 id="la-welcome-title">
+            {label(lang, "welcomeBackPrefix")}{" "}
+            <span className="la-name">{learnerName || label(lang, "learnerFallback")}</span>!
+          </h1>
+          <p className="la-welcome-sub">{label(lang, "welcomeReady")}</p>
+
+          <blockquote className="la-welcome-quote">
+            <span className="la-quote-mark" aria-hidden="true">
+              “
             </span>
-            <h1 id="lah-welcome">
-              {label(lang, "welcomeBackPrefix")} {learnerName || label(lang, "learnerFallback")}!
-            </h1>
-            <p>{label(lang, "welcomeReady")}</p>
-            <span className="lah-bubble-sign">— Lifey ♥</span>
-          </div>
+            <p>{label(lang, "academyQuote")}</p>
+          </blockquote>
 
-          <div className="lah-hero-cta">
+          <div className="la-cta-row">
             {recommended ? (
               <button
                 type="button"
-                className="lah-btn lah-btn-primary"
+                className="la-btn la-btn-primary la-btn-lg"
                 onClick={() => onOpenLesson(recommended.lesson.id)}
               >
                 {dashboard.overall.completed > 0 ? label(lang, "continueLearning") : label(lang, "startFirstLesson")}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </button>
             ) : null}
-            <button type="button" className="lah-btn lah-btn-ghost" onClick={() => onNavigate("path")}>
+            <button type="button" className="la-btn la-btn-ghost" onClick={() => onNavigate("path")}>
               {label(lang, "learningPath")}
             </button>
-            <span className="lah-hero-note">
-              {recommended ? tx(lang, recommended.lesson.title) : L("Every published lesson is complete.", "सभी प्रकाशित पाठ पूरे हो गए।")}
-            </span>
           </div>
-        </section>
 
-        <section className="lah-panel lah-progress-panel" aria-labelledby="lah-progress-title">
-          <header className="lah-panel-head">
-            <h2 id="lah-progress-title">{label(lang, "yourProgress")}</h2>
-            <button type="button" className="lah-link" onClick={() => onNavigate("achievements")}>
-              {L("View Details", "विवरण देखें")} <ArrowRight aria-hidden="true" className="size-3.5" />
-            </button>
-          </header>
+          <ul className="la-welcome-chips">
+            <li>
+              <Sparkles aria-hidden="true" className="size-3.5" /> {label(lang, "level")} {dashboard.level.level} ·{" "}
+              {tx(lang, dashboard.level.title)}
+            </li>
+            <li>
+              <Zap aria-hidden="true" className="size-3.5" /> {dashboard.xp} XP
+            </li>
+            <li>
+              <span aria-hidden="true">🔥</span> {dashboard.streak} {label(lang, "dayStreak")}
+            </li>
+            <li>
+              <Target aria-hidden="true" className="size-3.5" /> {Math.min(dashboard.todayXp, dashboard.dailyGoal)}/
+              {dashboard.dailyGoal} XP {label(lang, "today")}
+            </li>
+          </ul>
+        </div>
 
-          <div className="lah-progress-body">
-            <ProgressRing
-              value={dashboard.overall.percent}
-              max={100}
-              size={108}
-              stroke={12}
-              label={label(lang, "yourProgress")}
-              tone="gold"
-              className="lah-ring"
-            >
-              <strong>{dashboard.overall.percent}%</strong>
-            </ProgressRing>
-            <ul className="lah-progress-rows">
-              <li>
-                <span className="lah-row-icon" data-tone="gold" aria-hidden="true">
-                  <GraduationCap className="size-4" />
+        <div className="la-welcome-art">
+          <div className="la-welcome-halo" aria-hidden="true" />
+          <div className="la-welcome-arch-frame" aria-hidden="true" />
+          <Lifey mood="happy" size={290} className="la-welcome-lifey" />
+          <div className="la-bubble la-welcome-bubble">
+            <span className="la-bubble-name">{label(lang, "lifeyName")}</span>
+            <p>{label(lang, "lifeyIntro")}</p>
+          </div>
+        </div>
+      </section>
+
+      <div className="la-home-layout">
+        <div className="la-home-main">
+          <div className="la-home-pair">
+            <section className="la-card la-continue" aria-labelledby="la-continue-title">
+              <header className="la-card-head">
+                <div>
+                  <p className="la-eyebrow">{label(lang, "recommended")}</p>
+                  <h2 id="la-continue-title">{label(lang, "continueLearning")}</h2>
+                </div>
+                <span className="la-card-medal" aria-hidden="true">
+                  <GraduationCap className="size-5" />
                 </span>
-                <span>{label(lang, "chaptersCompleted")}</span>
-                <strong>
-                  {dashboard.overall.completed} / {dashboard.overall.lessons}
-                </strong>
-              </li>
-              <li>
-                <span className="lah-row-icon" data-tone="crimson" aria-hidden="true">
-                  <Target className="size-4" />
-                </span>
-                <span>{label(lang, "quizzesPassed")}</span>
-                <strong>
-                  {quizzesPassed} / {dashboard.overall.lessons}
-                </strong>
-              </li>
-              <li>
-                <span className="lah-row-icon" data-tone="violet" aria-hidden="true">
-                  <Zap className="size-4" />
-                </span>
-                <span>{L("Current Level", "वर्तमान स्तर")}</span>
-                <strong>{dashboard.level.level}</strong>
-              </li>
-            </ul>
-          </div>
-          <p className="lah-ring-caption">{L("Overall Completion", "कुल पूर्णता")}</p>
+              </header>
 
-          <div className="lah-laurel">
-            <LaurelWreath className="lah-laurel-art" />
-            <span>{L("Keep learning. Every lesson counts.", "सीखते रहें। हर पाठ मायने रखता है।")}</span>
-          </div>
-        </section>
-      </div>
+              {recommended ? (
+                <div className="la-continue-body">
+                  <div className="la-continue-art">
+                    <MedicalArt
+                      topic={artTopicForLesson(recommended.lesson.id, recommended.world.id)}
+                      title={tx(lang, recommended.lesson.title)}
+                    />
+                    <span className="la-continue-chapter">
+                      {label(lang, "chapterLabel")} · {tx(lang, recommended.unit.title)}
+                    </span>
+                  </div>
+                  <div className="la-continue-copy">
+                    <p className="la-kicker">
+                      {tx(lang, recommended.world.title)} · {recommended.lesson.readingMinutes} {label(lang, "minutes")}
+                    </p>
+                    <h3 className="la-continue-title">{tx(lang, recommended.lesson.title)}</h3>
+                    <p>{tx(lang, recommended.lesson.summary)}</p>
+                    <div className="la-continue-progress">
+                      <div className="la-inline-row">
+                        <span className="la-hint">{L("Chapter progress", "अध्याय प्रगति")}</span>
+                        <strong>{continuePercent}%</strong>
+                      </div>
+                      <Bar value={continuePercent} label={tx(lang, recommended.lesson.title)} />
+                    </div>
+                    <div className="la-continue-foot">
+                      <button
+                        type="button"
+                        className="la-btn la-btn-primary"
+                        onClick={() => onOpenLesson(recommended.lesson.id)}
+                      >
+                        {label(lang, "continueLearning")} <ArrowRight aria-hidden="true" className="size-4" />
+                      </button>
+                      <span className="la-reward-chip">+{chapterXp} XP</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <Empty>{lang === "hi" ? "सभी प्रकाशित पाठ पूरे हो गए।" : "Every published lesson is complete."}</Empty>
+              )}
+            </section>
 
-      <div className="lah-row lah-row-three">
-        <section className="lah-panel lah-level-card" aria-labelledby="lah-level-title">
-          <GoldCrest className="lah-crest" />
-          <p className="lah-level-number">{label(lang, "level")}</p>
-          <h2 id="lah-level-title" className="lah-level-value">
-            {dashboard.level.level}
-          </h2>
-          <p className="lah-level-title">{tx(lang, dashboard.level.title)}</p>
-          <p className="lah-level-next">
-            {dashboard.nextLevel ? L("Next Level", "अगला स्तर") : L("Highest level", "उच्चतम स्तर")}
-          </p>
-          <Bar
-            value={dashboard.xpIntoLevel}
-            max={Math.max(1, dashboard.levelSpan)}
-            label={label(lang, "levelProgress")}
-          />
-          <p className="lah-level-xp">
-            {dashboard.xpIntoLevel} / {dashboard.levelSpan} XP
-          </p>
-          <a className="lah-link lah-level-rewards" href="#lah-rewards">
-            {L("View Rewards", "पुरस्कार देखें")} <ArrowRight aria-hidden="true" className="size-3.5" />
-          </a>
-        </section>
+            <section className="la-card la-quests" aria-labelledby="la-quests-title">
+              <header className="la-card-head">
+                <div>
+                  <p className="la-eyebrow">{label(lang, "today")}</p>
+                  <h2 id="la-quests-title">{label(lang, "dailyQuests")}</h2>
+                </div>
+                <div className="la-quest-chibi">
+                  <Lifey mood="encouraging" size={62} />
+                  <span>{label(lang, "lifeyGotThis")}</span>
+                </div>
+              </header>
 
-        <section className="lah-panel lah-journey" aria-labelledby="lah-journey-title">
-          <div className="lah-ribbon">
-            <h2 id="lah-journey-title">{label(lang, "learningPath")}</h2>
-          </div>
-          <div className="lah-journey-tools">
-            <button
-              type="button"
-              className="lah-arrow"
-              aria-label={L("Previous stage", "पिछला चरण")}
-              disabled={!journeyScrolls}
-              onClick={() => scrollJourney(-1)}
-            >
-              <ChevronLeft aria-hidden="true" className="size-4" />
-            </button>
-            <button
-              type="button"
-              className="lah-arrow"
-              aria-label={L("Next stage", "अगला चरण")}
-              disabled={!journeyScrolls}
-              onClick={() => scrollJourney(1)}
-            >
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </button>
-          </div>
+              <div className="la-quest-summary">
+                <div className="la-inline-row">
+                  <strong>
+                    {completedQuests} / {dashboard.missions.length} {L("quests done", "अभियान पूरे")}
+                  </strong>
+                  <span className="la-reset-timer">
+                    <Clock aria-hidden="true" className="size-3.5" /> {label(lang, "resetsIn")} {countdown.labelText}
+                  </span>
+                </div>
+                <Bar value={completedQuests} max={Math.max(1, dashboard.missions.length)} label={label(lang, "dailyQuests")} />
+              </div>
 
-          <ul className="lah-journey-track" ref={journeyRef}>
-            {stages.map((row) => (
-              <li key={row.stage.id} data-state={row.state}>
+              <ul className="la-quest-list">
+                {dashboard.missions.map((mission) => (
+                  <li key={mission.id} data-complete={mission.complete || undefined}>
+                    <span className="la-quest-check" aria-hidden="true">
+                      {mission.claimed ? <Check className="size-3.5" /> : mission.complete ? <Check className="size-3.5" /> : null}
+                    </span>
+                    <div className="la-quest-copy">
+                      <strong>{tx(lang, mission.title)}</strong>
+                      <p>{tx(lang, mission.description)}</p>
+                      <Bar value={mission.progress} max={mission.target} label={tx(lang, mission.title)} />
+                      <span className="la-hint">
+                        {Math.min(mission.progress, mission.target)} / {mission.target} · {mission.xp} XP
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="la-btn la-btn-small"
+                      disabled={!mission.complete || mission.claimed}
+                      onClick={() => onClaimMission(mission.id)}
+                    >
+                      {mission.claimed ? label(lang, "claimed") : label(lang, "claim")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="la-quest-foot">
                 <button
                   type="button"
-                  className="lah-node"
-                  onClick={() =>
-                    row.state === "locked" || !row.firstLessonId
-                      ? onNavigate("path")
-                      : onOpenLesson(row.firstLessonId)
-                  }
-                  aria-label={`${tx(lang, row.stage.title)} — ${
-                    row.state === "done"
-                      ? L("complete", "पूर्ण")
-                      : row.state === "locked"
-                        ? L("locked, open the learning path", "लॉक, अध्ययन पथ खोलें")
-                        : `${row.percent}%`
-                  }`}
+                  className="la-btn la-btn-primary"
+                  disabled={!recommended}
+                  onClick={() => recommended && onOpenLesson(recommended.lesson.id)}
                 >
-                  <span className="lah-node-ring">
-                    <span className="lah-node-art">
-                      <MedicalArt topic={STAGE_ART[row.stage.id] ?? "body"} />
-                    </span>
-                    {row.state === "done" && (
-                      <span className="lah-node-badge" data-tone="done" aria-hidden="true">
-                        <Check className="size-3.5" />
-                      </span>
-                    )}
-                    {row.state === "locked" && (
-                      <span className="lah-node-badge" data-tone="locked" aria-hidden="true">
-                        <Lock className="size-3.5" />
-                      </span>
-                    )}
-                    {row.state === "current" && (
-                      <span className="lah-node-badge" data-tone="current" aria-hidden="true">
-                        <Sparkles className="size-3.5" />
-                      </span>
-                    )}
-                  </span>
-                  <span className="lah-node-label">{tx(lang, row.stage.title)}</span>
-                  {row.state === "locked" ? (
-                    <span className="lah-node-sub">{L("Not started", "शुरू नहीं")}</span>
-                  ) : (
-                    <span className="lah-node-pill">{row.percent}%</span>
-                  )}
+                  {label(lang, "startQuest")} <ArrowRight aria-hidden="true" className="size-4" />
                 </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="lah-panel lah-quest" aria-labelledby="lah-quest-title">
-          <header className="lah-panel-head">
-            <div className="lah-quest-title">
-              <span className="lah-row-icon" data-tone="gold" aria-hidden="true">
-                <CalendarCheck className="size-4" />
-              </span>
-              <h2 id="lah-quest-title">{label(lang, "dailyQuests")}</h2>
-            </div>
-          </header>
-          <p className="lah-reset">
-            {label(lang, "resetsIn")} <strong>{countdown.labelText}</strong>
-          </p>
-
-          <ul className="lah-quest-list">
-            {dashboard.missions.map((mission) => (
-              <li key={mission.id} data-complete={mission.complete || undefined}>
-                <span className="lah-quest-check" aria-hidden="true">
-                  {mission.complete ? <Check className="size-3" /> : null}
-                </span>
-                <span className="lah-quest-copy">
-                  <strong>{tx(lang, mission.title)}</strong>
-                  <small>
-                    ({Math.min(mission.progress, mission.target)}/{mission.target})
-                  </small>
-                </span>
-                <span className="lah-quest-xp">+{mission.xp} XP</span>
-              </li>
-            ))}
-          </ul>
-
-          <button type="button" className="lah-link lah-quest-all" onClick={() => setQuestsOpen((open) => !open)}>
-            {L("View All Quests", "सभी अभियान देखें")} <ArrowRight aria-hidden="true" className="size-3.5" />
-          </button>
-
-          {questsOpen && (
-            <ul className="lah-quest-detail">
-              {dashboard.missions.map((mission) => (
-                <li key={mission.id}>
-                  <div>
-                    <strong>{tx(lang, mission.title)}</strong>
-                    <p>{tx(lang, mission.description)}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="lah-btn lah-btn-small"
-                    disabled={!mission.complete || mission.claimed}
-                    onClick={() => onClaimMission(mission.id)}
-                  >
-                    {mission.claimed ? label(lang, "claimed") : label(lang, "claim")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <div className="lah-chibi">
-          <Lifey mood="encouraging" size={116} />
-          <span className="lah-chibi-bubble">{label(lang, "lifeyGotThis")}</span>
-        </div>
-      </div>
-
-      <div className="lah-row lah-row-three lah-row-lower">
-        <section className="lah-panel lah-badges" aria-labelledby="lah-badges-title">
-          <header className="lah-panel-head">
-            <div className="lah-quest-title">
-              <span className="lah-row-icon" data-tone="gold" aria-hidden="true">
-                <Award className="size-4" />
-              </span>
-              <h2 id="lah-badges-title">{label(lang, "achievements")}</h2>
-            </div>
-            <button type="button" className="lah-link" onClick={() => onNavigate("achievements")}>
-              {label(lang, "allBadges")} <ArrowRight aria-hidden="true" className="size-3.5" />
-            </button>
-          </header>
-
-          <ul className="lah-hexes">
-            {showcase.map((achievement) => {
-              const at = profile.achievements[achievement.id];
-              const Icon = BADGE_ICONS[achievement.icon] ?? Award;
-              return (
-                <li key={achievement.id} data-earned={at || undefined}>
-                  <span className="lah-hex">
-                    <Medal icon={at ? Icon : Lock} earned={Boolean(at)} size={38} />
-                  </span>
-                  <span className="lah-hex-label">{tx(lang, achievement.title)}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="lah-panel lah-modes" aria-labelledby="lah-modes-title">
-          <div className="lah-modes-art" aria-hidden="true">
-            <MedicalArt topic="heart" />
+                <p className="la-hint">{label(lang, "questsReset")}</p>
+              </div>
+            </section>
           </div>
-          <div className="lah-modes-body">
-            <h2 id="lah-modes-title">{L("Explore More Learning Modes", "और अधिक सीखने के तरीके")}</h2>
-            <ul className="lah-modes-grid">
+
+          <JourneyMap lang={lang} profile={profile} onOpenLesson={onOpenLesson} onOpenPath={() => onNavigate("path")} />
+
+          <GameZone lang={lang} onNavigate={(view) => onNavigate(view)} />
+
+          <section className="la-card" aria-labelledby="la-modes-title">
+            <header className="la-card-head">
+              <div>
+                <p className="la-eyebrow">{label(lang, "learningModes")}</p>
+                <h2 id="la-modes-title">{label(lang, "learningModes")}</h2>
+              </div>
+            </header>
+            <ul className="la-modes-grid">
               <li>
-                <button type="button" className="lah-mode-tile" onClick={() => onNavigate("path")}>
-                  <Sparkles aria-hidden="true" className="size-4" />
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("path")}>
+                  <Sparkles aria-hidden="true" className="size-6" />
                   <span>{label(lang, "modeLessons")}</span>
                 </button>
               </li>
               <li>
-                <button type="button" className="lah-mode-tile" onClick={() => onNavigate("revision")}>
-                  <GraduationCap aria-hidden="true" className="size-4" />
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("revision")}>
+                  <GraduationCap aria-hidden="true" className="size-6" />
                   <span>{label(lang, "modeQuizzes")}</span>
                 </button>
               </li>
               <li>
-                <button type="button" className="lah-mode-tile" onClick={() => onNavigate("cases")}>
-                  <Swords aria-hidden="true" className="size-4" />
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("cases")}>
+                  <Swords aria-hidden="true" className="size-6" />
                   <span>{label(lang, "modeChallenges")}</span>
                 </button>
               </li>
               <li>
-                <button type="button" className="lah-mode-tile" onClick={() => onNavigate("anatomy")}>
-                  <PersonStanding aria-hidden="true" className="size-4" />
+                <button type="button" className="la-mode-tile" onClick={() => onNavigate("anatomy")}>
+                  <PersonStanding aria-hidden="true" className="size-6" />
                   <span>{label(lang, "modeDiagrams")}</span>
                 </button>
               </li>
             </ul>
-          </div>
-        </section>
-
-        <section className="lah-panel lah-rewards" id="lah-rewards" aria-labelledby="lah-rewards-title">
-          <TreasureChest className="lah-chest" />
-          <div className="lah-rewards-body">
-            <h2 id="lah-rewards-title">{L("Level Up Rewards", "स्तर पुरस्कार")}</h2>
-            <p>
-              {dashboard.nextLevel
-                ? L(`Reach Level ${dashboard.nextLevel.level} to unlock:`, `स्तर ${dashboard.nextLevel.level} पर खुलेगा:`)
-                : L("You have reached the highest level.", "आप उच्चतम स्तर पर हैं।")}
-            </p>
-            {dashboard.nextLevel && (
-              <>
-                <strong className="lah-reward-name">{tx(lang, dashboard.nextLevel.title)}</strong>
-                <span className="lah-reward-xp">+{nextGap} XP</span>
-              </>
-            )}
-            <Bar
-              value={dashboard.xpIntoLevel}
-              max={Math.max(1, dashboard.levelSpan)}
-              label={label(lang, "levelProgress")}
-            />
-            <span className="lah-reward-progress">
-              {dashboard.xpIntoLevel} / {dashboard.levelSpan} XP
-            </span>
-          </div>
-        </section>
-      </div>
-
-      <div className="lah-more">
-        <div className="lah-more-main">
-          <GameZone lang={lang} onNavigate={(view) => onNavigate(view)} />
+          </section>
 
           <section className="la-card la-showcase" aria-labelledby="la-showcase-title">
             <header className="la-card-head">
               <div>
+                <p className="la-eyebrow">{label(lang, "achievements")}</p>
+                <h2 id="la-showcase-title">{label(lang, "achievementShowcase")}</h2>
+              </div>
+              <button type="button" className="la-link" onClick={() => onNavigate("achievements")}>
+                {label(lang, "allBadges")}
+              </button>
+            </header>
+            <ul className="la-badge-showcase">
+              {showcase.map((achievement) => {
+                const at = profile.achievements[achievement.id];
+                const Icon = BADGE_ICONS[achievement.icon] ?? Award;
+                return (
+                  <li key={achievement.id} data-earned={at || undefined}>
+                    <Medal icon={at ? Icon : Lock} earned={Boolean(at)} size={56} />
+                    <div>
+                      <strong>{tx(lang, achievement.title)}</strong>
+                      <span className="la-hint">{at ? label(lang, "earnedBadge") : tx(lang, achievement.requirement)}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="la-hint">
+              {earned.size}/{ACHIEVEMENTS.length} {lang === "hi" ? "बैज" : "badges"} · {label(lang, "educationalOnly")}
+            </p>
+          </section>
+
+          <section className="la-overview" aria-labelledby="la-overview-title">
+            <header className="la-section-head">
+              <div>
                 <p className="la-eyebrow">{label(lang, "progress")}</p>
-                <h2 id="la-showcase-title">{label(lang, "levelOverview")}</h2>
+                <h2 id="la-overview-title">{label(lang, "levelOverview")}</h2>
               </div>
               <Chip tone="gold">
                 {label(lang, "level")} {dashboard.level.level} · {dashboard.overall.percent}%
               </Chip>
             </header>
+
             <div className="la-stat-grid">
               <Stat
                 label={label(lang, "lessonsCompleted")}
@@ -589,12 +408,25 @@ export function Dashboard({
                 tone="blue"
               />
               <Stat
+                label={label(lang, "nextReward")}
+                value={dashboard.nextLevel ? `${nextGap} XP` : "—"}
+                hint={dashboard.nextLevel ? tx(lang, dashboard.nextLevel.title) : label(lang, "educationalOnly")}
+                tone="gold"
+              />
+              <Stat
+                label={label(lang, "levelProgress")}
+                value={`${dashboard.overall.percent}%`}
+                hint={`${dashboard.overall.unitsCompleted}/${dashboard.overall.units} ${label(lang, "units")}`}
+                tone="green"
+              />
+              <Stat
                 label={label(lang, "assessmentScore")}
                 value={`${dashboard.assessment.percent}%`}
                 hint={`${dashboard.assessment.correct}/${dashboard.assessment.total} ${label(lang, "questions")}`}
                 tone="red"
               />
             </div>
+
             <div className="la-overview-foot">
               <div className="la-goal-mini">
                 <div>
@@ -623,6 +455,7 @@ export function Dashboard({
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
+
             {showGoalPicker && (
               <div className="la-goal-picker">
                 <label htmlFor="la-goal">{label(lang, "chooseGoal")}</label>
@@ -677,9 +510,96 @@ export function Dashboard({
               </ul>
             </Section>
           )}
+
+          <p className="la-hint">
+            {label(lang, "contentVersion")} {dashboard.contentVersion} · {dashboard.achievements.length}{" "}
+            {lang === "hi" ? "बैज" : "badges"} · {label(lang, "educationalOnly")}
+          </p>
         </div>
 
-        <aside className="lah-more-rail">
+        <aside className="la-home-rail">
+          <section className="la-card la-progress-panel" aria-labelledby="la-progress-title">
+            <header className="la-card-head">
+              <div>
+                <p className="la-eyebrow">{label(lang, "progress")}</p>
+                <h2 id="la-progress-title">{label(lang, "yourProgress")}</h2>
+              </div>
+            </header>
+
+            <div className="la-progress-ring-wrap">
+              <ProgressRing
+                value={dashboard.overall.percent}
+                max={100}
+                size={178}
+                label={label(lang, "yourProgress")}
+                tone="gold"
+              >
+                <strong>{dashboard.overall.percent}%</strong>
+                <span>{L("complete", "पूर्ण")}</span>
+              </ProgressRing>
+            </div>
+
+            <ul className="la-progress-list">
+              <li>
+                <span className="la-progress-icon" data-tone="gold" aria-hidden="true">
+                  <GraduationCap className="size-4" />
+                </span>
+                <div>
+                  <span>{label(lang, "chaptersCompleted")}</span>
+                  <strong>
+                    {dashboard.overall.completed} / {dashboard.overall.lessons}
+                  </strong>
+                </div>
+              </li>
+              <li>
+                <span className="la-progress-icon" data-tone="crimson" aria-hidden="true">
+                  <Target className="size-4" />
+                </span>
+                <div>
+                  <span>{label(lang, "quizzesPassed")}</span>
+                  <strong>
+                    {quizzesPassed} / {dashboard.overall.lessons}
+                  </strong>
+                </div>
+              </li>
+              <li>
+                <span className="la-progress-icon" data-tone="orange" aria-hidden="true">
+                  <span aria-hidden="true">🔥</span>
+                </span>
+                <div>
+                  <span>{label(lang, "currentStreak")}</span>
+                  <strong>
+                    {dashboard.streak} {label(lang, "days")}
+                  </strong>
+                </div>
+              </li>
+              <li>
+                <span className="la-progress-icon" data-tone="gold" aria-hidden="true">
+                  <Zap className="size-4" />
+                </span>
+                <div>
+                  <span>
+                    XP · {label(lang, "level")} {dashboard.level.level}
+                  </span>
+                  <strong>{dashboard.xp.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")} XP</strong>
+                </div>
+              </li>
+            </ul>
+
+            <div className="la-laurel">
+              <svg viewBox="0 0 180 44" aria-hidden="true" focusable="false">
+                <path d="M12 34 C6 24 8 12 20 6 M20 6 C18 14 20 24 26 32 M30 34 C24 26 26 16 36 12 M36 12 C34 20 36 28 40 34" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M168 34 C174 24 172 12 160 6 M160 6 C162 14 160 24 154 32 M150 34 C156 26 154 16 144 12 M144 12 C146 20 144 28 140 34" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <div>
+                <strong>{tx(lang, dashboard.level.title)}</strong>
+                <span>
+                  {earned.size}/{ACHIEVEMENTS.length} {lang === "hi" ? "बैज" : "badges"}
+                </span>
+              </div>
+            </div>
+          </section>
+
           <section className="la-card la-weekly" aria-labelledby="la-weekly-title">
             <header className="la-card-head">
               <div>
@@ -822,10 +742,6 @@ export function Dashboard({
                   `आज का लक्ष्य पूरा करने के लिए ${goalRemaining} XP बाकी।`,
                 )
               : L("Today's goal is met. Anything more is a bonus.", "आज का लक्ष्य पूरा। इससे आगे का हर XP बोनस है।")}
-          </p>
-          <p className="la-hint">
-            {label(lang, "contentVersion")} {dashboard.contentVersion} · {earned.size}/{ACHIEVEMENTS.length}{" "}
-            {lang === "hi" ? "बैज" : "badges"} · {label(lang, "educationalOnly")}
           </p>
         </aside>
       </div>

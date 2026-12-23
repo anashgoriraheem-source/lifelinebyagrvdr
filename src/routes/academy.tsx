@@ -54,6 +54,7 @@ type ViewName = AcademyView;
 
 const VIEWS: ViewName[] = [
   "dashboard",
+  "emergency",
   "path",
   "revision",
   "glossary",
@@ -67,7 +68,6 @@ const VIEWS: ViewName[] = [
   "reminders",
   "search",
   "tutor",
-  "emergency",
 ];
 
 interface AcademySearch {
@@ -227,7 +227,6 @@ function AcademyPage() {
         lessonOpen={Boolean(lesson)}
         learnerName={learnerName}
         level={academy.dashboard.level.level}
-        levelTitle={tx(lang, academy.dashboard.level.title)}
         xp={academy.dashboard.xp}
         streak={academy.dashboard.streak}
         revisionDue={academy.dashboard.revisionDue}
@@ -235,14 +234,12 @@ function AcademyPage() {
         onLanguage={setLanguage}
       >
         <div className="la-view">
-          {!lesson && view === "dashboard" && (
-            <p className="la-size-line">
-              {ACADEMY2_INVENTORY.worlds} {label(lang, "worlds")} · {ACADEMY_DOMAINS.length}{" "}
-              {lang === "hi" ? "क्षेत्र" : "domains"} · {ACADEMY2_INVENTORY.publishedUnits} {label(lang, "units")} ·{" "}
-              {ACADEMY2_INVENTORY.lessons} {label(lang, "lessons")} · {ACADEMY2_INVENTORY.assessmentFormats}{" "}
-              {lang === "hi" ? "प्रश्न प्रकार" : "question formats"} · {ACADEMY2_INVENTORY.contentVersion}
-            </p>
-          )}
+          <p className="la-size-line">
+            {ACADEMY2_INVENTORY.worlds} {label(lang, "worlds")} · {ACADEMY_DOMAINS.length}{" "}
+            {lang === "hi" ? "क्षेत्र" : "domains"} · {ACADEMY2_INVENTORY.publishedUnits} {label(lang, "units")} ·{" "}
+            {ACADEMY2_INVENTORY.lessons} {label(lang, "lessons")} · {ACADEMY2_INVENTORY.assessmentFormats}{" "}
+            {lang === "hi" ? "प्रश्न प्रकार" : "question formats"} · {ACADEMY2_INVENTORY.contentVersion}
+          </p>
 
         {academy.status === "loading" && (
           <p className="ac2-loading" role="status">
@@ -306,6 +303,8 @@ function AcademyPage() {
           />
         ) : view === "lab" ? (
           <MedicalLab lang={lang} onOpenLesson={openLesson} />
+        ) : view === "emergency" ? (
+          <EmergencyView lang={lang} />
         ) : view === "cases" ? (
           <CaseLab
             lang={lang}
@@ -339,8 +338,6 @@ function AcademyPage() {
             onSave={academy.notifications}
             onTest={testReminder}
           />
-        ) : view === "emergency" ? (
-          <EmergencyView lang={lang} />
         ) : view === "search" && searchResult ? (
           <div>
             <header className="ac2-page-head">
