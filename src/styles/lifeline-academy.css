@@ -6075,3 +6075,440 @@ body.la-sheet-open {
     padding: 14px;
   }
 }
+
+/* ---- Academy 3.0: library, body lab, case studies (scoped la3-*) ---- */
+
+.la-world .la3-search {
+  display: grid;
+  gap: 8px;
+  margin-block-end: 16px;
+}
+
+.la-world .la3-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--la-line-soft);
+  border-radius: 12px;
+  background: rgba(14, 6, 9, 0.55);
+  color: var(--la-gold);
+}
+
+.la-world .la3-search-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--la-ivory);
+  font: inherit;
+}
+
+.la-world .la3-search-row input:focus-visible {
+  outline: 2px solid var(--la-gold);
+  outline-offset: 2px;
+}
+
+.la-world .la3-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+}
+
+.la-world .la3-domain-card {
+  padding: 18px;
+  border: 1px solid var(--la-line-soft);
+  border-radius: 16px;
+  background: rgba(26, 11, 16, 0.72);
+}
+
+.la-world .la3-domain-card[data-state="in-preparation"] {
+  opacity: 0.82;
+}
+
+.la-world .la3-domain-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.la-world .la3-domain-index {
+  font-weight: 800;
+  color: var(--la-gold);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.la-world .la3-domain-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.la-world .la3-domain-progress {
+  display: grid;
+  gap: 6px;
+  margin-block: 10px;
+}
+
+.la-world .la3-domain-lessons,
+.la-world .la3-lesson-hits ul,
+.la-world .la3-case-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.la-world .la3-domain-lessons li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.la-world .la3-lesson-link,
+.la-world .la3-lesson-hit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--la-gold);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: start;
+  padding: 2px 0;
+}
+
+.la-world .la3-lesson-link:hover,
+.la-world .la3-lesson-hit:hover {
+  text-decoration: underline;
+}
+
+.la-world .la3-domain-planned {
+  margin-block-start: 12px;
+  border-block-start: 1px dashed var(--la-line-soft);
+  padding-block-start: 10px;
+}
+
+.la-world .la3-domain-planned h3 {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--la-ivory-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.la-world .la3-domain-planned ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--la-ivory-soft);
+}
+
+.la-world .la3-lesson-hits {
+  margin-block-end: 16px;
+}
+
+.la-world .la3-lesson-hit {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.la-world .la3-emergency-note {
+  border: 1px solid #b91f35;
+  background: rgba(185, 31, 53, 0.16);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-block-end: 16px;
+}
+
+.la-world .la3-emergency-actions,
+.la-world .la3-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 10px;
+}
+
+.la-world .la3-lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 16px;
+}
+
+.la-world .la3-lab-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid var(--la-line-soft);
+  border-radius: 999px;
+  background: rgba(14, 6, 9, 0.45);
+  color: var(--la-ivory-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.la-world .la3-lab-tabs button[data-active] {
+  border-color: var(--la-gold);
+  color: var(--la-gold);
+  background: rgba(217, 164, 65, 0.12);
+}
+
+.la-world .la3-lab-tabs button:focus-visible,
+.la-world .la3-case-card:focus-visible,
+.la-world .la3-case-option:focus-visible {
+  outline: 2px solid var(--la-gold);
+  outline-offset: 2px;
+}
+
+.la-world .la3-demo,
+.la-world .la3-case-player {
+  border: 1px solid var(--la-line-soft);
+  border-radius: 16px;
+  background: rgba(26, 11, 16, 0.72);
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.la-world .la3-control {
+  display: grid;
+  gap: 6px;
+}
+
+.la-world .la3-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--la-gold);
+}
+
+.la-world .la3-visual {
+  display: grid;
+  place-items: center;
+  padding-block: 8px;
+}
+
+.la-world .la3-heart-pulse {
+  font-size: 4.2rem;
+  line-height: 1;
+  color: #ef5566;
+  animation-name: la3-pulse;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes la3-pulse {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.16); }
+  45% { transform: scale(1.05); }
+}
+
+.la-world .la3-bars {
+  display: grid;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--la-ivory-soft);
+}
+
+.la-world .la3-bars > div {
+  border: 1px solid var(--la-line-soft);
+  border-radius: 999px;
+  padding: 6px 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.la-world .la3-bars > div > span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: rgba(217, 164, 65, 0.22);
+  transition: width 0.25s ease;
+}
+
+.la-world .la3-chart,
+.la-world .la3-diaphragm-svg,
+.la-world .la3-artery-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.la-world .la3-chart-line {
+  stroke: var(--la-gold);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.la-world .la3-chart-target {
+  stroke: var(--la-line-soft);
+  stroke-dasharray: 3 4;
+}
+
+.la-world .la3-lung {
+  fill: rgba(239, 85, 102, 0.25);
+  stroke: #ef5566;
+  stroke-width: 2;
+}
+
+.la-world .la3-diaphragm-line {
+  fill: none;
+  stroke: var(--la-gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.la-world .la3-svg-text {
+  fill: var(--la-ivory-soft);
+  font-size: 10px;
+}
+
+.la-world .la3-axon {
+  stroke: rgba(245, 230, 205, 0.55);
+  stroke-linecap: round;
+}
+
+.la-world .la3-myelin {
+  fill: rgba(217, 164, 65, 0.5);
+}
+
+.la-world .la3-signal-dot {
+  fill: #ef5566;
+  stroke: var(--la-gold);
+  stroke-width: 2;
+}
+
+.la-world .la3-plaque-wall {
+  fill: rgba(217, 164, 65, 0.35);
+  stroke: var(--la-gold);
+  stroke-width: 2;
+}
+
+.la-world .la3-lumen {
+  fill: rgba(185, 31, 53, 0.45);
+  stroke: #f5e6cd;
+  stroke-width: 1.5;
+  transition: r 0.2s ease;
+}
+
+.la-world .la3-result {
+  border-inline-start: 3px solid var(--la-gold);
+  padding-inline-start: 12px;
+  color: var(--la-ivory);
+}
+
+.la-world .la3-case-card {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  text-align: start;
+  padding: 16px;
+  border: 1px solid var(--la-line-soft);
+  border-radius: 14px;
+  background: rgba(26, 11, 16, 0.72);
+  color: var(--la-ivory);
+  font: inherit;
+  cursor: pointer;
+}
+
+.la-world .la3-case-card:hover {
+  border-color: var(--la-gold);
+}
+
+.la-world .la3-case-title {
+  font-weight: 750;
+  font-size: 1.02rem;
+}
+
+.la-world .la3-case-intro,
+.la-world .la3-case-meta {
+  color: var(--la-ivory-soft);
+  font-size: 0.9rem;
+}
+
+.la-world .la3-case-options {
+  display: grid;
+  gap: 10px;
+}
+
+.la-world .la3-case-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--la-line-soft);
+  border-radius: 12px;
+  background: rgba(14, 6, 9, 0.5);
+  color: var(--la-ivory);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.la-world .la3-case-option[data-chosen] {
+  border-color: var(--la-gold);
+}
+
+.la-world .la3-case-option[data-safe] {
+  border-color: #4caf7d;
+}
+
+.la-world .la3-case-feedback {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--la-line-soft);
+}
+
+.la-world .la3-case-feedback.is-safe {
+  border-color: #4caf7d;
+  background: rgba(76, 175, 125, 0.1);
+}
+
+.la-world .la3-case-feedback.is-unsafe {
+  border-color: #b91f35;
+  background: rgba(185, 31, 53, 0.1);
+}
+
+.la-world .la3-case-feedback strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.la-world .la3-case-score {
+  font-size: 1.15rem;
+  font-weight: 750;
+  color: var(--la-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .la-world .la3-heart-pulse {
+    animation: none;
+  }
+
+  .la-world .la3-bars > div > span,
+  .la-world .la3-lumen {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .la-world .la3-demo,
+  .la-world .la3-case-player,
+  .la-world .la3-domain-card {
+    padding: 14px;
+  }
+
+  .la-world .la3-button-row .ac2-btn {
+    flex: 1 1 auto;
+  }
+}

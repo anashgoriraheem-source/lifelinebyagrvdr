@@ -23,6 +23,7 @@ import {
 import type { Academy2Profile, AssessmentOutcome } from "@/lib/academy2";
 import { lessonView } from "@/lib/academy2";
 import { ANATOMY_ORGANS } from "@/data/academy/v2/anatomy";
+import { domainForLesson } from "@/data/academy/v3/domains";
 import { formatDate } from "../shared";
 import { AssessmentRunner } from "./AssessmentRunner";
 import { Lifey, LifeySay } from "./Lifey";
@@ -111,6 +112,9 @@ export function LessonView({
           <h1>{tx(lang, lesson.title)}</h1>
           <p className="ac2-lesson-summary">{tx(lang, lesson.summary)}</p>
           <div className="ac2-lesson-meta">
+            {domainForLesson(lesson.id) && (
+              <Chip tone="blue">{tx(lang, domainForLesson(lesson.id)!.title)}</Chip>
+            )}
             <span>
               {lesson.readingMinutes} {label(lang, "minutes")}
             </span>

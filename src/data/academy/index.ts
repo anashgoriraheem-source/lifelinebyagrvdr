@@ -13,6 +13,8 @@ import { PUBLIC_HEALTH_LESSONS } from "./lessons/expanded-d";
 import { PRACTICAL_RESPONSE_LESSONS } from "./lessons/practical-response";
 import { DISASTER_PREPAREDNESS_LESSONS } from "./lessons/disaster-preparedness";
 import { ETHICS_CONSENT_LESSON } from "./lessons/advanced-literacy";
+import { EXPANSION_A_LESSONS } from "./v3/lessons-a";
+import { EXPANSION_B_LESSONS } from "./v3/lessons-b";
 import { ACADEMY_REVIEW, ACADEMY_SOURCE_NOTE, type AcademyLevel, type AcademyModule, type Lesson } from "./types";
 import { HEALTH_SOURCES } from "../health-sources";
 
@@ -47,6 +49,8 @@ const unsortedLessons: Lesson[] = [
   ...PRACTICAL_RESPONSE_LESSONS,
   ...DISASTER_PREPAREDNESS_LESSONS,
   ETHICS_CONSENT_LESSON,
+  ...EXPANSION_A_LESSONS,
+  ...EXPANSION_B_LESSONS,
 ];
 
 export const ACADEMY_LESSONS: Lesson[] = [...unsortedLessons].sort((a, b) => {

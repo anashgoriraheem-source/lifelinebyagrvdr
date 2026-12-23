@@ -1,0 +1,1155 @@
+import { fill, lesson, matchQ, mc, multi, scenarioQ, sequenceQ, shortAnswer, trueFalse, type LessonSpec } from "./lessonBuilder";
+import type { Lesson } from "../types";
+
+/**
+ * Academy 3.0 lessons, batch A: medical science foundations, cells and
+ * genetics, body maps, and the heart, breathing, nerve, gut, kidney, thyroid,
+ * blood, vaccine, germ and bone systems.
+ *
+ * Written in Lifeline's own words from the linked public sources. No source
+ * text is reproduced, no dose is stated, and nothing here is clinically
+ * reviewed (`ACADEMY_REVIEW` in types.ts still says so).
+ */
+
+const SPECS: LessonSpec[] = [
+  {
+    id: "medicine-and-evidence",
+    moduleId: "m29",
+    title: ["What medicine is, and how we know it works", "चिकित्सा क्या है, और हम कैसे जानते हैं कि यह काम करती है"],
+    summary: [
+      "Medicine is disciplined observation plus organised doubt: measure, compare, and keep checking.",
+      "चिकित्सा अनुशासित अवलोकन और व्यवस्थित संदेह है: मापें, तुलना करें, और जाँचते रहें।",
+    ],
+    objectives: [
+      ["Distinguish a symptom, a sign, a condition and a diagnosis.", "लक्षण, संकेत, स्थिति और निदान में अंतर बताएँ।"],
+      ["Explain correlation versus causation with an example.", "सहसंबंध बनाम कारण-प्रभाव का उदाहरण दें।"],
+      ["Name the main branches of medical science.", "चिकित्सा विज्ञान की मुख्य शाखाएँ बताएँ।"],
+      ["Describe how a treatment earns trust: trials, repetition and review.", "बताएँ कि इलाज भरोसा कैसे कमाता है: परीक्षण, दोहराव और समीक्षा।"],
+    ],
+    whyItMatters: [
+      "Every later lesson assumes you can tell a story about illness from evidence about illness. This lesson separates the two, so a confident claim stops sounding like proof.",
+      "हर आगे का पाठ मानता है कि आप बीमारी की कहानी को बीमारी के साक्ष्य से अलग कर सकते हैं। यह पाठ दोनों को अलग करता है, ताकि आत्मविश्वास वाला दावा सबूत लगना बंद हो जाए।",
+    ],
+    plain: [
+      ["A symptom is what you feel, like pain or tiredness. A sign is what can be measured or seen, like a fever reading or a rash. A condition is the health problem being described, and a diagnosis is a clinician's best explanation after assessment.", "लक्षण वह है जो आप महसूस करते हैं, जैसे दर्द या थकान। संकेत वह है जो मापा या देखा जा सकता है, जैसे बुखार की रीडिंग या दाने। स्थिति वह स्वास्थ्य समस्या है जिसका वर्णन किया जा रहा है, और निदान जाँच के बाद डॉक्टर का सर्वोत्तम स्पष्टीकरण है।"],
+      ["Two things happening together is correlation. One causing the other is causation, and that takes much stronger evidence: timing, repetition in many groups, and a plausible mechanism.", "दो चीज़ों का साथ होना सहसंबंध है। एक का दूसरे का कारण होना कार्य-कारण है, और उसके लिए कहीं मज़बूत साक्ष्य चाहिए: समय, कई समूहों में दोहराव, और संभावित कारण-तंत्र।"],
+      ["Medical science is not one subject. Anatomy studies structure, physiology function, pathology disease change, pharmacology medicines, microbiology microbes, immunology defence, epidemiology patterns in populations, and biochemistry chemistry of life. Genetics studies inheritance.", "चिकित्सा विज्ञान एक विषय नहीं है। शरीर-रचना संरचना, शरीर-क्रिया कार्य, रोग-विज्ञान बीमारी के बदलाव, औषधि-विज्ञान दवाएँ, सूक्ष्मजीव-विज्ञान जीवाणु, प्रतिरक्षा-विज्ञान रक्षा, महामारी-विज्ञान आबादी में पैटर्न, और जैव-रसायन जीवन के रसायन का अध्ययन करते हैं। आनुवंशिकी वंशानुक्रम पढ़ती है।"],
+    ],
+    definition: [
+      "Evidence-based medicine means decisions rest on the best available evidence, clinical judgement and the person's values — not on habit, advertising or a single vivid story.",
+      "साक्ष्य-आधारित चिकित्सा का अर्थ है कि निर्णय उपलब्ध सर्वोत्तम साक्ष्य, नैदानिक निर्णय और व्यक्ति के मूल्यों पर टिकते हैं — आदत, विज्ञापन या किसी एक भावुक कहानी पर नहीं।",
+    ],
+    anatomy: [
+      "No single organ is studied here; the 'anatomy' is of knowledge itself: observation, measurement, comparison groups, and replication over time.",
+      "यहाँ किसी एक अंग का अध्ययन नहीं है; 'शरीर-रचना' ज्ञान की है: अवलोकन, माप, तुलना समूह, और समय के साथ दोहराव।",
+    ],
+    causes: [
+      ["In health questions, causes are usually multiple: genes, environment, behaviour and chance combine.", "स्वास्थ्य प्रश्नों में कारण आमतौर पर कई होते हैं: जीन, परिवेश, व्यवहार और संयोग मिलते हैं।"],
+      ["Confounding is common: the thing that looks like the cause may simply travel with the real cause.", "भ्रम आम है: जो कारण लगता है वह असल में असली कारण के साथ-साथ चल रहा हो सकता है।"],
+    ],
+    symptoms: {
+      common: [["A vague symptom with no clear pattern", "बिना स्पष्ट पैटर्न का अस्पष्ट लक्षण"], ["A story that points one way and a measurement that points another", "कहानी एक दिशा और माप दूसरी दिशा दिखाएँ"]],
+      lessCommon: [["Symptoms that change from visit to visit", "हर मुलाक़ात पर बदलते लक्षण"]],
+      serious: [["A warning sign that fits several possible causes", "चेतावनी संकेत जो कई संभावित कारणों से मेल खाए"]],
+      emergency: [["Severe pain, breathlessness, collapse or confusion — assess for emergency first, evidence second", "गंभीर दर्द, साँस फूलना, गिरना या भ्रम — पहले आपातकाल जाँचें, साक्ष्य बाद में"]],
+    },
+    diagnosis: [
+      ["Clinicians build a probability, test it, and revise it. A test result shifts probability; it rarely settles a question alone.", "डॉक्टर संभावना बनाते हैं, उसे परखते हैं और बदलते हैं। जाँच परिणाम संभावना बदलता है; अकेले प्रश्न शायद ही तय करता है।"],
+      ["Clinical trials compare groups, ideally randomised and blinded, so differences can be credited to the treatment rather than to hope or time.", "नैदानिक परीक्षण समूहों की तुलना करते हैं, आदर्श रूप से यादृच्छिक और अंधे, ताकि अंतर उम्मीद या समय के बजाय इलाज को दिया जा सके।"],
+    ],
+    treatment: [
+      ["This lesson prescribes nothing. It teaches how to read a treatment claim: who was studied, what was compared, how large the benefit was, and what harms appeared.", "यह पाठ कुछ निर्धारित नहीं करता। यह सिखाता है कि इलाज का दावा कैसे पढ़ें: किनका अध्ययन हुआ, किससे तुलना हुई, लाभ कितना बड़ा था, और नुकसान क्या दिखे।"],
+    ],
+    prevention: [
+      ["Ask for absolute benefit, not only percentages: 'out of how many people?'", "केवल प्रतिशत नहीं, पूर्ण लाभ पूछें: 'कितने लोगों में से?'"],
+      ["Prefer convergent evidence from several independent studies over one headline.", "एक शीर्षक के बजाय कई स्वतंत्र अध्ययनों के एकमत साक्ष्य को प्राथमिकता दें।"],
+    ],
+    doNow: [
+      ["Write down what was actually measured, not only what was claimed.", "केवल दावे को नहीं, वास्तव में क्या मापा गया, वह लिखें।"],
+      ["Note timing: did the change come before or after the supposed cause?", "समय नोट करें: बदलाव कथित कारण से पहले आया या बाद में?"],
+    ],
+    avoid: [
+      ["Do not treat 'after this, therefore because of this' as proof.", "'इसके बाद, इसलिए इसके कारण' को सबूत न मानें।"],
+      ["Do not change a prescribed treatment because of a single story you heard.", "सुनी हुई एक कहानी पर निर्धारित इलाज न बदलें।"],
+    ],
+    scenario: {
+      title: ["A famous person swears by a remedy", "कोई प्रसिद्ध व्यक्ति किसी उपाय की कसम खाता है"],
+      body: ["A video shows a celebrity saying a drink cured their illness. Thousands share it. The illness also often improves on its own over time, which the video does not mention.", "एक वीडियो में कोई मशहूर व्यक्ति कहता है कि किसी पेय ने उसकी बीमारी ठीक कर दी। हज़ारों लोग शेयर करते हैं। वह बीमारी समय के साथ अक्सर अपने आप भी ठीक होती है, जिसका वीडियो ज़िक्र नहीं करता।"],
+      takeaway: ["A vivid story is a starting point for a question, never a conclusion. Ask what was compared and what would have happened without it.", "भावुक कहानी प्रश्न की शुरुआत है, निष्कर्ष कभी नहीं। पूछें कि किससे तुलना हुई और बिना इसके क्या होता।"],
+    },
+    terms: [
+      { term: ["Symptom", "लक्षण"], meaning: ["What a person feels or reports.", "व्यक्ति जो महसूस करता है या बताता है।"] },
+      { term: ["Sign", "संकेत"], meaning: ["What can be observed or measured.", "जो देखा या मापा जा सकता है।"] },
+      { term: ["Correlation", "सहसंबंध"], meaning: ["Two things occurring together, without proof one causes the other.", "दो चीज़ों का साथ होना, बिना सबूत कि एक दूसरे का कारण है।"] },
+      { term: ["Clinical trial", "नैदानिक परीक्षण"], meaning: ["A structured comparison of treatments in people, designed to reduce bias.", "लोगों में इलाज की संरचित तुलना, पूर्वाग्रह घटाने के लिए बनाई गई।"] },
+    ],
+    takeaways: [
+      ["Symptoms are felt, signs are measured, diagnoses are this clinician's best explanation.", "लक्षण महसूस होते हैं, संकेत मापे जाते हैं, निदान डॉक्टर का सर्वोत्तम स्पष्टीकरण है।"],
+      ["Together is not caused by. Timing, repetition and mechanism build a causal case.", "साथ होना कारण होना नहीं है। समय, दोहराव और तंत्र कारण का मामला बनाते हैं।"],
+      ["Medicine advances by organised doubt: compare, measure harms as well as benefits, and revise.", "चिकित्सा व्यवस्थित संदेह से बढ़ती है: तुलना करें, लाभ के साथ नुकसान भी मापें, और बदलें।"],
+    ],
+    quiz: [
+      mc(["A person reports a crushing chest sensation. In medical language, that report is a…", "कोई व्यक्ति छाती में दबाव जैसा अनुभव बताता है। चिकित्सकीय भाषा में वह विवरण है…"], [["Symptom", "लक्षण"], ["Sign", "संकेत"], ["Diagnosis", "निदान"], ["Prognosis", "पूर्वानुमान"]], 0, ["A symptom is what the person feels and reports. A sign is measured or observed by someone else.", "लक्षण वह है जो व्यक्ति महसूस करके बताता है। संकेत कोई और मापता या देखता है।"], [["Correct.", "सही।"], ["A sign is observed or measured, like a temperature reading.", "संकेत देखा या मापा जाता है, जैसे तापमान रीडिंग।"], ["A diagnosis is the clinician's overall explanation, not one report.", "निदान डॉक्टर का समग्र स्पष्टीकरण है, एक विवरण नहीं।"], ["A prognosis is a forecast, not a present sensation.", "पूर्वानुमान भविष्यवाणी है, वर्तमान अनुभव नहीं।"]]),
+      multi(["Which features strengthen a causal claim? Select all that apply.", "कौन से लक्षण कारणात्मक दावे को मज़बूत करते हैं? सभी चुनें।"], [["Effect appears after the cause, repeatedly", "प्रभाव कारण के बाद, बार-बार दिखता है"], ["A plausible biological mechanism", "संभावित जैविक तंत्र"], ["One celebrity endorses it", "कोई मशहूर व्यक्ति समर्थन करता है"], ["Larger exposure, larger effect", "ज़्यादा संपर्क, ज़्यादा प्रभाव"]], [0, 1, 3], ["Timing, repetition, mechanism and dose-response all support causation. Endorsement is not evidence.", "समय, दोहराव, तंत्र और खुराक-प्रतिक्रिया कारण का समर्थन करते हैं। समर्थन साक्ष्य नहीं है।"]),
+      mc(["Ice-cream sales and drowning deaths rise together in summer. The most likely explanation is…", "गर्मियों में आइसक्रीम बिक्री और डूबने से मौतें साथ बढ़ती हैं। सबसे संभावित कारण है…"], [["Ice cream causes drowning", "आइसक्रीम डूबने का कारण है"], ["Heat increases both swimming and ice-cream eating", "गर्मी दोनों — तैरना और आइसक्रीम खाना — बढ़ाती है"], ["Coincidence only", "केवल संयोग"], ["Drowning causes ice-cream sales", "डूबना आइसक्रीम बिक्री का कारण है"]], 1, ["A third factor, hot weather, drives both. That is correlation with a confounder.", "तीसरा कारक, गर्म मौसम, दोनों को चलाता है। यह भ्रम के साथ सहसंबंध है।"], [["Reverse logic: the two rise together.", "उल्टा तर्क: दोनों साथ बढ़ते हैं।"], ["Correct: a shared confounder explains both.", "सही: साझा भ्रम दोनों समझाता है।"], ["Too many summers repeat the pattern for pure chance.", "बहुत सी गर्मियों में पैटर्न दोहराता है, शुद्ध संयोग नहीं।"], ["The last option reverses cause and effect.", "आखिरी विकल्प कारण-प्रभाव उलट देता है।"]]),
+      matchQ(["Match each branch to what it studies.", "हर शाखा को उसके अध्ययन से मिलाएँ।"], [{ left: ["Anatomy", "शरीर-रचना"], right: ["Structure", "संरचना"] }, { left: ["Physiology", "शरीर-क्रिया"], right: ["Function", "कार्य"] }, { left: ["Epidemiology", "महामारी-विज्ञान"], right: ["Patterns in populations", "आबादी में पैटर्न"] }, { left: ["Pharmacology", "औषधि-विज्ञान"], right: ["Medicines", "दवाएँ"] }], ["Anatomy maps structure, physiology explains function, epidemiology counts patterns in groups, and pharmacology studies medicines.", "शरीर-रचना संरचना का नक्शा बनाती है, शरीर-क्रिया कार्य समझाती है, महामारी-विज्ञान समूहों में पैटर्न गिनता है, और औषधि-विज्ञान दवाओं का अध्ययन करता है।"]),
+      trueFalse(["A treatment that 'worked after I took it' is proven to work.", "'मेरे लेने के बाद काम किया' साबित करता है कि यह काम करता है।"], 1, [["True", "सत्य"], ["False", "असत्य"]], ["After-then-because is a fallacy. Many conditions improve with time alone, so comparison is needed.", "बाद-फिर-कारण भ्रम है। कई स्थितियाँ समय से ही ठीक होती हैं, इसलिए तुलना चाहिए।"]),
+    ],
+    sourceIds: ["medlineplus", "icmr", "who-emergency-care"],
+    tags: ["evidence", "clinical trial", "correlation", "causation", "sabot", "sakshya", "चिकित्सा विज्ञान", "medicine science"],
+    readingMinutes: 8,
+  },
+  {
+    id: "anatomy-directions-planes",
+    moduleId: "m2",
+    title: ["Directions, planes and landmarks of the body", "शरीर की दिशाएँ, तल और पहचान-चिह्न"],
+    summary: ["Doctors speak in directions. Learn the compass words and every report, scan and instruction makes more sense.", "डॉक्टर दिशाओं में बोलते हैं। दिशा-शब्द सीख लें और हर रिपोर्ट, स्कैन और निर्देश समझ आएगा।"],
+    objectives: [
+      ["Use superior, inferior, anterior, posterior, medial and lateral correctly.", "ऊपरी, निचला, आगे, पीछे, मध्य और पार्श्व शब्द सही इस्तेमाल करें।"],
+      ["Name the three body planes and what each divides.", "शरीर के तीन तल और हर एक क्या विभाजित करता है, बताएँ।"],
+      ["Explain why the same word changes meaning with patient position.", "बताएँ कि मरीज़ की स्थिति से एक ही शब्द का अर्थ क्यों बदलता है।"],
+      ["Locate a structure using a landmark and a direction.", "पहचान-चिह्न और दिशा से संरचना खोजें।"],
+    ],
+    whyItMatters: ["'Left lower abdominal pain' is a precise instruction only if everyone shares the compass. Misreading a direction is a quiet source of error in reports, referrals and emergency handover.", "'बाएँ निचले पेट का दर्द' तभी सटीक निर्देश है जब सबका दिशा-मानक एक हो। रिपोर्ट, रेफ़रल और आपातकालीन जानकारी में दिशा की ग़लतफ़हमी त्रुटि का शांत स्रोत है।"],
+    plain: [
+      ["Imagine the person standing facing you. Superior means toward the head, inferior toward the feet. Anterior is the front, posterior the back. Medial is toward the midline, lateral away from it.", "कल्पना करें व्यक्ति आपके सामने खड़ा है। ऊपरी का अर्थ सिर की ओर, निचला पैरों की ओर। आगे का अर्थ सामने, पीछे पीठ की ओर। मध्य का अर्थ शरीर की मध्य रेखा की ओर, पार्श्व उससे दूर।"],
+      ["Three planes slice the body for viewing: sagittal (left/right halves), coronal (front/back halves) and transverse (top/bottom halves). Scans are built from these slices.", "तीन तल देखने के लिए शरीर काटते हैं: सैजिटल (बाएँ/दाएँ आधे), कोरोनल (आगे/पीछे आधे) और ट्रांसवर्स (ऊपर/नीचे आधे)। स्कैन इन टुकड़ों से बनते हैं।"],
+      ["Proximal means nearer the trunk or the start point; distal means farther. The elbow is distal to the shoulder and proximal to the wrist.", "समीपस्थ का अर्थ धड़ या शुरुआती बिंदु के निकट; दूरस्थ का अर्थ दूर। कोहनी कंधे से दूरस्थ और कलाई से समीपस्थ है।"],
+    ],
+    definition: ["Anatomical terminology describes position relative to a standard anatomical position: standing, facing forward, arms by the sides, palms forward. That standard keeps words comparable between people.", "शारीरिक शब्दावली स्थिति का वर्णन मानक शारीरिक स्थिति के सापेक्ष करती है: खड़े, आगे देखते हुए, बाहें बगल में, हथेलियाँ आगे। वह मानक शब्दों को लोगों के बीच तुलनीय रखता है।"],
+    anatomy: ["Body cavities house organs: the chest cavity (thoracic) holds heart and lungs, the abdominal cavity holds gut organs, and the pelvic cavity holds bladder and reproductive organs. The diaphragm separates chest from abdomen.", "शरीर की गुहाएँ अंगों को रखती हैं: छाती गुहा (थोरैसिक) हृदय और फेफड़े, पेट गुहा पाचन अंग, और श्रोणि गुहा मूत्राशय व प्रजनन अंग रखती है। डायाफ्राम छाती को पेट से अलग करता है।"],
+    causes: [
+      ["Disorientation after injury or in a frightened bystander is common; describing relative to landmarks ('third finger from the thumb') avoids it.", "चोट के बाद या डरे हुए व्यक्ति में दिशा-भ्रम आम है; पहचान-चिह्नों के सापेक्ष बताना ('अंगूठे से तीसरी उँगली') इससे बचाता है।"],
+      ["Mirror-image confusion is a real hazard when a patient faces you: their left is on your right.", "जब मरीज़ आपके सामने हो तो दर्पण-भ्रम असली खतरा है: उसका बायाँ आपके दाएँ है।"],
+    ],
+    symptoms: {
+      common: [["Pain described in a precise quadrant", "किसी चतुर्थांश में सटीक बताया दर्द"]],
+      lessCommon: [["A lump found during examination in a named region", "जाँच में नामित क्षेत्र में मिली गाँठ"]],
+      serious: [["Severe pain localised to one quadrant with fever", "बुखार के साथ एक चतुर्थांश में सीमित गंभीर दर्द"]],
+      emergency: [["Right-sided chest pain with breathlessness", "साँस फूलने के साथ दाएँ छाती का दर्द"], ["Sudden weakness on one side of the body", "शरीर के एक तरफ़ अचानक कमज़ोरी"]],
+    },
+    diagnosis: [
+      ["Examination findings are recorded by region and direction: 'tender in the left iliac fossa' lets the next clinician find the same spot.", "जाँच निष्कर्ष क्षेत्र और दिशा से दर्ज होते हैं: 'बाएँ इलियाक गड्ढे में संवेदनशील' अगले डॉक्टर को वही जगह खोजने देता है।"],
+      ["Imaging is reported in anatomical planes, so 'a transverse slice at chest level' is a shared coordinate, not a guess.", "इमेजिंग शारीरिक तलों में रिपोर्ट होती है, इसलिए 'छाती स्तर पर अनुप्रस्थ टुकड़ा' साझा निर्देशांक है, अंदाज़ा नहीं।"],
+    ],
+    treatment: [
+      ["This lesson treats nothing. It makes instructions followable: 'raise the distal limb' or 'press on the front of the thigh' must be unambiguous when seconds matter.", "यह पाठ इलाज नहीं करता। यह निर्देशों को पालन योग्य बनाता है: 'दूरस्थ अंग उठाएँ' या 'जाँघ के सामने दबाएँ' सेकंडों में स्पष्ट होना चाहिए।"],
+    ],
+    prevention: [
+      ["When giving a handover, state side, region and landmark together.", "जानकारी सौंपते समय तरफ़, क्षेत्र और पहचान-चिह्न साथ बताएँ।"],
+      ["Confirm left and right aloud before acting on them.", "उन पर कार्रवाई से पहले बायाँ-दायाँ ज़ोर से पुष्टि करें।"],
+    ],
+    doNow: [
+      ["Describe a pain by side, region (upper/lower, front/back) and nearest landmark.", "दर्द को तरफ़, क्षेत्र (ऊपर/नीचे, आगे/पीछे) और निकटतम पहचान-चिह्न से बताएँ।"],
+      ["For a wound, say which limb segment and which surface (front or back).", "घाव के लिए बताएँ कौन सा अंग-खंड और कौन सी सतह (आगे या पीछे)।"],
+    ],
+    avoid: [
+      ["Do not point vaguely at 'around here' for a serious symptom.", "गंभीर लक्षण के लिए अस्पष्ट 'यहीं कहीं' इशारा न करें।"],
+      ["Do not assume your left is the patient's left when facing them.", "सामने खड़े मरीज़ के लिए अपना बायाँ उसका बायाँ न मानें।"],
+    ],
+    scenario: {
+      title: ["Two words that save a minute", "दो शब्द जो एक मिनट बचाते हैं"],
+      body: ["On a call, a relative says 'pain somewhere on the left'. With one follow-up — upper or lower, front or back — the responder knows which region to ask about next and can relay it precisely.", "कॉल पर रिश्तेदार कहता है 'बाएँ कहीं दर्द है'। एक सवाल — ऊपर या नीचे, आगे या पीछे — से राहतकर्मी जानता है कि अगला सवाल किस क्षेत्र पर पूछना है और जानकारी सटीक भेज सकता है।"],
+      takeaway: ["Side plus region plus landmark turns a worry into usable information.", "तरफ़, क्षेत्र और पहचान-चिह्न मिलकर चिंता को उपयोगी जानकारी बनाते हैं।"],
+    },
+    terms: [
+      { term: ["Superior / inferior", "ऊपरी / निचला"], meaning: ["Toward the head / toward the feet.", "सिर की ओर / पैरों की ओर।"] },
+      { term: ["Anterior / posterior", "आगे / पीछे"], meaning: ["Front surface / back surface.", "सामने की सतह / पीछे की सतह।"] },
+      { term: ["Medial / lateral", "मध्य / पार्श्व"], meaning: ["Toward the midline / away from it.", "मध्य रेखा की ओर / उससे दूर।"] },
+      { term: ["Proximal / distal", "समीपस्थ / दूरस्थ"], meaning: ["Nearer the trunk / farther from it.", "धड़ के निकट / उससे दूर।"] },
+    ],
+    takeaways: [
+      ["Anatomical position is the shared compass: standing, facing forward, palms forward.", "शारीरिक स्थिति साझा दिशा-मान है: खड़े, आगे देखते, हथेलियाँ आगे।"],
+      ["Side, region, direction and landmark together make a location unambiguous.", "तरफ़, क्षेत्र, दिशा और पहचान-चिह्न मिलकर स्थान अस्पष्ट नहीं छोड़ते।"],
+      ["Your left facing a person is their right — say it out loud.", "सामने वाले व्यक्ति के लिए आपका बायाँ उसका दायाँ है — ज़ोर से कहें।"],
+    ],
+    quiz: [
+      mc(["The heart sits superior, medial and slightly anterior to the stomach's lower part. 'Superior' means…", "हृदय पेट के निचले हिस्से से ऊपर, मध्य और थोड़ा आगे है। 'ऊपरी' का अर्थ है…"], [["Toward the head", "सिर की ओर"], ["Toward the feet", "पैरों की ओर"], ["Toward the back", "पीठ की ओर"], ["Away from the midline", "मध्य रेखा से दूर"]], 0, ["Superior is toward the head in anatomical position; inferior is toward the feet.", "शारीरिक स्थिति में ऊपरी सिर की ओर है; निचला पैरों की ओर।"], [["Correct.", "सही।"], ["Feet-ward is inferior.", "पैरों की ओर निचला है।"], ["Back-ward is posterior.", "पीठ की ओर पिछला है।"], ["Away from midline is lateral.", "मध्य रेखा से दूर पार्श्व है।"]]),
+      sequenceQ(["Order these slices of a scan from front to back views you may hear about.", "स्कैन के इन टुकड़ों को आगे से पीछे के दृश्यों के क्रम में रखें जिनके बारे में आप सुन सकते हैं।"], [["Coronal view (front/back halves)", "कोरोनल दृश्य (आगे/पीछे आधे)"], ["Sagittal view (left/right halves)", "सैजिटल दृश्य (बाएँ/दाएँ आधे)"], ["Transverse view (top/bottom slices)", "ट्रांसवर्स दृश्य (ऊपर/नीचे टुकड़े)"]], ["Coronal divides front from back, sagittal divides left from right, and transverse divides top from bottom. Naming the plane names the view.", "कोरोनल आगे-पीछे बाँटता है, सैजिटल बाएँ-दाएँ, और ट्रांसवर्स ऊपर-नीचे। तल का नाम दृश्य का नाम है।"]),
+      matchQ(["Match the word to its meaning.", "शब्द को उसके अर्थ से मिलाएँ।"], [{ left: ["Medial", "मध्य"], right: ["Toward the midline", "मध्य रेखा की ओर"] }, { left: ["Distal", "दूरस्थ"], right: ["Farther from the trunk", "धड़ से दूर"] }, { left: ["Anterior", "आगे"], right: ["Front surface", "सामने की सतह"] }, { left: ["Inferior", "निचला"], right: ["Toward the feet", "पैरों की ओर"] }], ["Medial is midline-ward, distal is away from the trunk, anterior is the front, and inferior is feet-ward.", "मध्य मध्य-रेखा की ओर, दूरस्थ धड़ से दूर, आगे सामने की ओर, और निचला पैरों की ओर है।"]),
+      multi(["Which details make a pain location unambiguous? Select all that apply.", "कौन से विवरण दर्द का स्थान स्पष्ट बनाते हैं? सभी चुनें।"], [["Side (left or right)", "तरफ़ (बायाँ या दायाँ)"], ["Region (upper/lower abdomen)", "क्षेत्र (ऊपरी/निचला पेट)"], ["Front or back surface", "आगे या पीछे की सतह"], ["'Somewhere here'", "'यहीं कहीं'"]], [0, 1, 2], ["Side, region and surface pin a location. A vague gesture does not.", "तरफ़, क्षेत्र और सतह स्थान तय करते हैं। अस्पष्ट इशारा नहीं।"]),
+      fill(["The plane that divides the body into top and bottom slices is the ____ plane.", "शरीर को ऊपर और नीचे टुकड़ों में बाँटने वाला तल ____ तल है।"], ["transverse", "ट्रांसवर्स"], ["Transverse slices cut horizontally, separating top from bottom.", "ट्रांसवर्स टुकड़े क्षैतिज काटते हैं, ऊपर को नीचे से अलग करते हैं।"]),
+    ],
+    sourceIds: ["medlineplus", "nhs-conditions"],
+    tags: ["anatomy directions", "superior inferior", "anterior posterior", "planes", "shareer disha", "शरीर रचना"],
+    readingMinutes: 6,
+  },
+  {
+    id: "homeostasis-and-feedback",
+    moduleId: "m1",
+    title: ["Homeostasis: the body's balancing act", "होमियोस्टेसिस: शरीर का संतुलन-कौशल"],
+    summary: ["Temperature, sugar, water and acidity are held in narrow ranges by feedback loops you can feel working.", "तापमान, शर्करा, पानी और अम्लता संकीर्ण सीमाओं में फीडबैक लूप से रखे जाते हैं जिन्हें आप काम करते महसूस कर सकते हैं।"],
+    objectives: [
+      ["Define homeostasis and negative feedback.", "होमियोस्टेसिस और नकारात्मक फीडबैक परिभाषित करें।"],
+      ["Trace one loop end to end: sensor, centre, effector.", "एक लूप पूरा खोजें: सेंसर, केंद्र, प्रभावक।"],
+      ["Give two loops that fail in recognisable ways.", "दो लूप बताएँ जो पहचानने योग्य तरीकों से बिगड़ते हैं।"],
+      ["Explain why fever is a changed set-point, not broken control.", "बताएँ कि बुखार बदला सेट-पॉइंट क्यों है, टूटा नियंत्रण नहीं।"],
+    ],
+    whyItMatters: ["Most chronic disease is a loop drifting out of range slowly; most emergencies are a loop failing fast. Recognising the pattern explains both gradual and sudden illness.", "अधिकांश दीर्घकालिक बीमारी धीरे-धीरे सीमा से बाहर सरकता लूप है; अधिकांश आपात स्थिति तेज़ी से बिगड़ता लूप है। पैटर्न पहचानना धीमी और अचानक बीमारी दोनों समझाता है।"],
+    plain: [
+      ["A thermostat watches room temperature, a furnace or cooler responds, and the temperature settles. The body runs thousands of thermostats at once: for sugar, water, acidity, pressure and heat.", "थर्मोस्टेट कमरे का तापमान देखता है, भट्टी या कूलर जवाब देता है, और तापमान स्थिर होता है। शरीर एक साथ हज़ारों थर्मोस्टेट चलाता है: शर्करा, पानी, अम्लता, दबाव और गर्मी के लिए।"],
+      ["Each loop has three parts: a sensor that measures, a control centre that compares with a target range, and an effector that corrects. When sugar rises, sensors notice, the pancreas releases insulin, and cells take sugar in until the level falls.", "हर लूप के तीन हिस्से हैं: मापने वाला सेंसर, लक्ष्य सीमा से तुलना करने वाला नियंत्रण केंद्र, और सुधार करने वाला प्रभावक। शर्करा बढ़ने पर सेंसर ध्यान देते हैं, अग्न्याशय इंसुलिन छोड़ता है, और स्तर गिरने तक कोशिकाएँ शर्करा लेती हैं।"],
+      ["Negative feedback pushes back against change. Positive feedback, rarer, amplifies change — useful in blood clotting and childbirth contractions, dangerous elsewhere.", "नकारात्मक फीडबैक बदलाव के विरुद्ध धकेलता है। सकारात्मक फीडबैक, दुर्लभ, बदलाव बढ़ाता है — खून जमने और प्रसव संकुचनों में उपयोगी, अन्यत्र खतरनाक।"],
+    ],
+    definition: ["Homeostasis is the maintenance of internal conditions within narrow limits despite external change, achieved mainly by negative feedback loops.", "होमियोस्टेसिस बाहरी बदलाव के बावजूद आंतरिक स्थितियों को संकीर्ण सीमाओं में रखना है, मुख्यतः नकारात्मक फीडबैक लूप से।"],
+    anatomy: ["Sensors include stretch receptors in vessels, glucose sensors in the pancreas and brain, and temperature sensors in skin and hypothalamus. The hypothalamus is a key control centre for temperature, thirst and hunger.", "सेंसर में वाहिकाओं में खिंचाव रिसेप्टर, अग्न्याशय और मस्तिष्क में ग्लूकोज़ सेंसर, और त्वचा व हाइपोथैलेमस में तापमान सेंसर शामिल हैं। हाइपोथैलेमस तापमान, प्यास और भूख का मुख्य नियंत्रण केंद्र है।"],
+    causes: [
+      ["Loops drift when sensors dull with age, effectors wear out, or the set-point itself is reset by illness.", "लूप सरकते हैं जब सेंसर उम्र से सुस्त होते हैं, प्रभावक घिसते हैं, या बीमारी सेट-पॉइंट ही बदल देती है।"],
+      ["Overwhelming load — a large bleed, severe infection, extreme heat — can exceed what any loop can correct.", "अत्यधिक भार — बड़ा रक्तस्राव, गंभीर संक्रमण, भीषण गर्मी — उससे आगे जा सकता है जो कोई लूप सुधार सके।"],
+    ],
+    symptoms: {
+      common: [["Thirst and hunger signalling imbalance", "प्यास और भूख असंतुलन का संकेत दें"], ["Sweating or shivering to correct temperature", "तापमान सुधारने के लिए पसीना या कँपकँपी"]],
+      lessCommon: [["Dizziness on standing when pressure control lags", "खड़े होने पर चक्कर जब दबाव नियंत्रण पिछड़े"]],
+      serious: [["Fever with confusion in an older adult", "वरिष्ठ व्यक्ति में भ्रम के साथ बुखार"], ["Persistently high readings despite treatment", "इलाज के बावजूद लगातार ऊँची रीडिंग"]],
+      emergency: [["Breathing that becomes rapid and deep as acidity rises", "अम्लता बढ़ने पर तेज़ गहरी साँस"], ["Unresponsiveness with very low or very high sugar", "बहुत कम या बहुत ज़्यादा शर्करा के साथ बेहोशी"]],
+    },
+    diagnosis: [
+      ["Clinicians test loops, not single values: fasting and post-meal sugar, lying and standing pressure, day and night hormone patterns.", "डॉक्टर लूप की जाँच करते हैं, एकल मान की नहीं: खाली पेट और भोजन बाद शर्करा, लेटे और खड़े दबाव, दिन-रात हार्मोन पैटर्न।"],
+      ["Trends beat snapshots. A loop drifting over months tells more than one reading on one afternoon.", "रुझान एकल तस्वीर से बेहतर हैं। महीनों में सरकता लूप एक दोपहर की रीडिंग से ज़्यादा बताता है।"],
+    ],
+    treatment: [
+      ["Treatment supports or replaces a failing loop: insulin where sugar control fails, fluids where water balance fails, cooling where heat control is overwhelmed. Doses belong to clinicians, never to this lesson.", "इलाज बिगड़ते लूप का समर्थन या प्रतिस्थापन करता है: जहाँ शर्करा नियंत्रण बिगड़े वहाँ इंसुलिन, जहाँ जल संतुलन बिगड़े वहाँ तरल, जहाँ गर्मी नियंत्रण अभिभूत हो वहाँ ठंडक। मात्रा डॉक्टरों की है, इस पाठ की कभी नहीं।"],
+    ],
+    prevention: [
+      ["Keep loops' inputs steady: regular meals, fluids, sleep and activity.", "लूपों के इनपुट स्थिर रखें: नियमित भोजन, तरल, नींद और गतिविधि।"],
+      ["Act early on drift: repeated borderline readings deserve review.", "सरकने पर जल्दी कदम उठाएँ: बार-बार सीमा पर रीडिंग समीक्षा चाहती हैं।"],
+    ],
+    doNow: [
+      ["Notice thirst, sweating and shivering as information, not annoyances.", "प्यास, पसीना और कँपकँपी को परेशानी नहीं, जानकारी समझें।"],
+      ["Record readings over time, in context: after food, standing, resting.", "समय के साथ संदर्भ में रीडिंग दर्ज करें: भोजन बाद, खड़े, विश्राम में।"],
+    ],
+    avoid: [
+      ["Do not chase a single reading with home remedies.", "एक रीडिंग के पीछे घरेलू नुस्खों से न भागें।"],
+      ["Do not ignore a rising trend because each value 'looks nearly normal'.", "उभरते रुझान को इसलिए नज़रअंदाज़ न करें कि हर मान 'लगभग सामान्य' दिखता है।"],
+    ],
+    scenario: {
+      title: ["The fever that is control working", "बुखार जो नियंत्रण का काम है"],
+      body: ["During an infection the hypothalamus raises the temperature set-point. The person feels cold, shivers, and seeks blankets — until the higher temperature is reached. The loop is intact; the target moved.", "संक्रमण के दौरान हाइपोथैलेमस तापमान सेट-पॉइंट बढ़ा देता है। व्यक्ति को ठंड लगती है, कँपकँपी करता है और कंबल खोजता है — जब तक ऊँचा तापमान न पहुँचे। लूप सही है; लक्ष्य बदला है।"],
+      takeaway: ["Fever is a deliberate reset. What matters is the cause, the person's comfort and danger signs — not forcing the number down at any cost.", "बुखार जानबूझकर बदला लक्ष्य है। मायने रखता है कारण, व्यक्ति की सुविधा और खतरे के संकेत — किसी भी कीमत पर संख्या गिराना नहीं।"],
+    },
+    terms: [
+      { term: ["Homeostasis", "होमियोस्टेसिस"], meaning: ["Keeping internal conditions in a narrow range.", "आंतरिक स्थितियों को संकीर्ण सीमा में रखना।"] },
+      { term: ["Negative feedback", "नकारात्मक फीडबैक"], meaning: ["Changes that push a variable back toward its range.", "बदलाव जो चर को उसकी सीमा की ओर धकेलते हैं।"] },
+      { term: ["Set-point", "सेट-पॉइंट"], meaning: ["The target range a loop defends.", "वह लक्ष्य सीमा जिसकी लूप रक्षा करता है।"] },
+      { term: ["Effector", "प्रभावक"], meaning: ["The organ or tissue that makes the correction.", "वह अंग या ऊतक जो सुधार करता है।"] },
+    ],
+    takeaways: [
+      ["Sensor, centre, effector: every loop has all three.", "सेंसर, केंद्र, प्रभावक: हर लूप में तीनों होते हैं।"],
+      ["Chronic disease is often slow drift; emergency is fast failure.", "दीर्घकालिक बीमारी अक्सर धीमा सरकना है; आपातकाल तेज़ बिगाड़ है।"],
+      ["Trends reveal loops; single readings only hint at them.", "रुझान लूप दिखाते हैं; एकल रीडिंग केवल संकेत देती हैं।"],
+    ],
+    quiz: [
+      mc(["When blood sugar rises after a meal, the pancreas releasing insulin is an example of…", "भोजन के बाद खून में शर्करा बढ़ने पर अग्न्याशय का इंसुलिन छोड़ना उदाहरण है…"], [["Negative feedback", "नकारात्मक फीडबैक"], ["Positive feedback", "सकारात्मक फीडबैक"], ["No feedback at all", "कोई फीडबैक नहीं"], ["A reflex arc in the cord only", "केवल रीढ़ में प्रतिवर्त चाप"]], 0, ["Insulin pushes sugar back down toward range: classic negative feedback.", "इंसुलिन शर्करा को सीमा की ओर गिराता है: क्लासिक नकारात्मक फीडबैक।"], [["Correct.", "सही।"], ["Positive feedback amplifies, as in clotting.", "सकारात्मक फीडबैक बढ़ाता है, जैसे जमने में।"], ["A measured, corrective loop is feedback by definition.", "मापकर सुधारने वाला लूप परिभाषा से फीडबैक है।"], ["Hormonal loops work body-wide, not only in the cord.", "हार्मोन लूप पूरे शरीर में काम करते हैं, केवल रीढ़ में नहीं।"]]),
+      sequenceQ(["Put a feedback loop in working order.", "फीडबैक लूप को काम के क्रम में रखें।"], [["Sensor detects a change", "सेंसर बदलाव भाँपता है"], ["Control centre compares with range", "नियंत्रण केंद्र सीमा से तुलना करता है"], ["Effector corrects the variable", "प्रभावक चर सुधारता है"]], ["Measure, compare, correct: that three-step cycle is homeostasis in action.", "मापें, तुलना करें, सुधारें: वह तीन-चरण चक्र क्रिया में होमियोस्टेसिस है।"]),
+      matchQ(["Match each loop to what it holds steady.", "हर लूप को उससे मिलाएँ जो वह स्थिर रखता है।"], [{ left: ["Insulin loop", "इंसुलिन लूप"], right: ["Blood sugar", "खून में शर्करा"] }, { left: ["Thirst and kidney loop", "प्यास और गुर्दा लूप"], right: ["Water and salts", "पानी और लवण"] }, { left: ["Hypothalamus loop", "हाइपोथैलेमस लूप"], right: ["Body temperature", "शरीर का तापमान"] }, { left: ["Baroreceptor loop", "बैरोरीसेप्टर लूप"], right: ["Blood pressure", "रक्तचाप"] }], ["Sugar, water, temperature and pressure each have a dedicated loop with sensors and effectors.", "शर्करा, पानी, तापमान और दबाव — हर एक का अपना सेंसर-प्रभावक लूप है।"]),
+      multi(["Which are negative-feedback corrections? Select all that apply.", "कौन से नकारात्मक फीडबैक सुधार हैं? सभी चुनें।"], [["Shivering when cold", "ठंड में कँपकँपी"], ["Sweating when hot", "गर्मी में पसीना"], ["Clot growth feeding on itself until sealed", "थक्का खुद बढ़कर बंद होने तक"], ["Thirst after fluid loss", "तरल हानि के बाद प्यास"]], [0, 1, 3], ["Shivering, sweating and thirst all oppose a deviation. Clotting amplification is positive feedback.", "कँपकँपी, पसीना और प्यास विचलन का विरोध करते हैं। थक्का वृद्धि सकारात्मक फीडबैक है।"]),
+      shortAnswer(["In your own words: why is a fever not simply 'broken temperature control'?", "अपने शब्दों में बताएँ: बुखार केवल 'टूटा तापमान नियंत्रण' क्यों नहीं है?"], ["Fever is the hypothalamus deliberately raising the set-point during infection; shivering and seeking warmth show the loop working toward a new target.", "बुखार में हाइपोथैलेमस संक्रमण के दौरान सेट-पॉइंट जानबूझकर बढ़ा देता है; कँपकँपी और गर्मी खोजना नए लक्ष्य की ओर काम करते लूप को दिखाता है।"], ["A considered answer names the raised set-point and the intact loop working toward it.", "सोचा-समझा उत्तर बढ़ा सेट-पॉइंट और उसकी ओर काम करते सही लूप का नाम लेता है।"]),
+    ],
+    sourceIds: ["medlineplus", "nhs-conditions", "who-emergency-care"],
+    tags: ["homeostasis", "feedback loop", "set point", "santulan", "होमियोस्टेसिस", "feedback"],
+    readingMinutes: 7,
+  },
+  {
+    id: "inside-the-cell",
+    moduleId: "m1",
+    title: ["Inside the cell: the body's smallest workers", "कोशिका के अंदर: शरीर के सबसे छोटे कर्मचारी"],
+    summary: ["Every cell carries DNA instructions, power stations and factories — and fails in characteristic ways.", "हर कोशिका डीएनए निर्देश, बिजलीघर और कारख़ाने लिए होती है — और विशिष्ट तरीकों से बिगड़ती है।"],
+    objectives: [
+      ["Name the main parts of a cell and each part's job.", "कोशिका के मुख्य हिस्से और हर हिस्से का काम बताएँ।"],
+      ["Explain what DNA, RNA and proteins do.", "बताएँ कि डीएनए, आरएनए और प्रोटीन क्या करते हैं।"],
+      ["Connect cell injury patterns to common conditions.", "कोशिका क्षति के पैटर्न को सामान्य स्थितियों से जोड़ें।"],
+      ["Describe how stem cells replace damaged tissue.", "बताएँ कि स्टेम कोशिकाएँ क्षतिग्रस्त ऊतक कैसे बदलती हैं।"],
+    ],
+    whyItMatters: ["Diabetes, cancer, infection damage and healing are all cell stories told at organ scale. The cell level explains why the same organ fails differently in different diseases.", "मधुमेह, कैंसर, संक्रमण क्षति और घाव भरना — सब अंग पैमाने पर कही गई कोशिका कहानियाँ हैं। कोशिका स्तर समझाता है कि एक ही अंग अलग बीमारियों में अलग तरह क्यों बिगड़ता है।"],
+    plain: [
+      ["The cell membrane is a selective gate, the nucleus holds DNA — the instruction library — and mitochondria burn fuel to make ATP, the cell's energy currency.", "कोशिका झिल्ली चयनात्मक द्वार है, केंद्रक में डीएनए — निर्देश-पुस्तकालय — होता है, और माइटोकॉन्ड्रिया ईंधन जलाकर एटीपी बनाते हैं, कोशिका की ऊर्जा मुद्रा।"],
+      ["Ribosomes build proteins from instructions copied onto RNA. Proteins do most of the work: enzymes run reactions, pumps move substances, antibodies defend.", "राइबोसोम आरएनए पर कॉपी निर्देशों से प्रोटीन बनाते हैं। प्रोटीन अधिकांश काम करते हैं: एंज़ाइम प्रतिक्रियाएँ चलाते हैं, पंप पदार्थ ले जाते हैं, एंटीबॉडी रक्षा करते हैं।"],
+      ["Cells divide to grow and repair. Stem cells keep a reserve that can become specialised types — skin, blood and gut lining renew constantly this way.", "कोशिकाएँ बढ़ने और मरम्मत के लिए बँटती हैं। स्टेम कोशिकाएँ ऐसा भंडार रखती हैं जो विशेष प्रकार बन सकता है — त्वचा, रक्त और आंत की परत इसी तरह लगातार नवीनीकृत होती हैं।"],
+    ],
+    definition: ["A cell is the smallest unit capable of independent life processes. Specialised cells group into tissues; unspecialised reserve cells (stem cells) can divide and differentiate.", "कोशिका स्वतंत्र जीवन प्रक्रियाओं में सक्षम सबसे छोटी इकाई है। विशेष कोशिकाएँ ऊतकों में समूह बनाती हैं; असंवर्धित भंडार कोशिकाएँ (स्टेम) बँटकर विशेष बन सकती हैं।"],
+    anatomy: ["Mitochondria are densest in muscle and heart cells that work continuously. Red blood cells are the exception: they lose their nucleus and live on stored enzymes for about four months.", "माइटोकॉन्ड्रिया लगातार काम करने वाली मांसपेशी और हृदय कोशिकाओं में सबसे घने होते हैं। लाल रक्त कोशिकाएँ अपवाद हैं: वे केंद्रक खो देती हैं और लगभग चार महीने संचित एंज़ाइमों पर जीती हैं।"],
+    causes: [
+      ["Oxygen starvation injures cells within minutes in heart and brain, more slowly elsewhere.", "ऑक्सीजन की कमी हृदय और मस्तिष्क में मिनटों में, अन्यत्र धीरे कोशिकाओं को घायल करती है।"],
+      ["Toxins, infections and inherited defects damage specific parts: membranes, mitochondria or DNA itself.", "विष, संक्रमण और वंशागत दोष विशिष्ट हिस्सों को नुकसान पहुँचाते हैं: झिल्ली, माइटोकॉन्ड्रिया या स्वयं डीएनए।"],
+    ],
+    symptoms: {
+      common: [["Local pain or weakness from injured tissue", "घायल ऊतक से स्थानीय दर्द या कमज़ोरी"]],
+      lessCommon: [["Slow wound healing", "धीरे भरने वाला घाव"]],
+      serious: [["Widespread weakness with breathlessness", "साँस फूलने के साथ व्यापक कमज़ोरी"]],
+      emergency: [["Sudden one-sided weakness or speech change", "अचानक एक तरफ़ कमज़ोरी या बोली में बदलाव"], ["Collapse with severe pain", "गंभीर दर्द के साथ गिरना"]],
+    },
+    diagnosis: [
+      ["Blood tests often read cell contents released by injury — enzymes from heart muscle, for example — and cell counts from blood samples.", "खून की जाँच अक्सर क्षति से छूटे कोशिका घटक पढ़ती है — उदाहरणतः हृदय मांसपेशी के एंज़ाइम — और रक्त नमूनों से कोशिका गणना।"],
+      ["Tissue samples under a microscope show cell injury, death and repair directly; that is what a biopsy reports.", "माइक्रोस्कोप में ऊतक नमूने कोशिका क्षति, मृत्यु और मरम्मत सीधे दिखाते हैं; बायोप्सी यही बताती है।"],
+    ],
+    treatment: [
+      ["Treatment removes the injuring influence and supports repair: restore blood flow, stop a toxin, treat infection. The body then rebuilds with its own stem-cell reserves wherever it can.", "इलाज घायल करने वाला प्रभाव हटाता है और मरम्मत का समर्थन करता है: रक्त प्रवाह बहाल करें, विष रोकें, संक्रमण का इलाज करें। फिर शरीर जहाँ संभव हो अपने स्टेम भंडार से पुनर्निर्माण करता है।"],
+    ],
+    prevention: [
+      ["Protect cells: do not smoke, control sugar and pressure, treat infections early.", "कोशिकाओं की रक्षा करें: धूम्रपान न करें, शर्करा और दबाव नियंत्रित रखें, संक्रमण का इलाज जल्दी करें।"],
+      ["Keep blood flowing: movement, activity and treating vessel disease matter at cell level.", "रक्त प्रवाह बनाए रखें: गतिविधि और वाहिका रोग का इलाज कोशिका स्तर पर मायने रखता है।"],
+    ],
+    doNow: [
+      ["A wound that fails to heal over weeks needs medical review, not another home remedy.", "हफ़्तों में न भरने वाला घाव चिकित्सकीय समीक्षा चाहता है, दूसरा घरेलू नुस्खा नहीं।"],
+      ["New one-sided weakness or speech change is an emergency call, immediately.", "नई एकतरफ़ा कमज़ोरी या बोली बदलाव तुरंत आपातकालीन कॉल है।"],
+    ],
+    avoid: [
+      ["Do not apply unproven 'cell-regenerating' products to serious wounds.", "गंभीर घावों पर अप्रमाणित 'कोशिका-पुनर्जीवित' उत्पाद न लगाएँ।"],
+      ["Do not ignore a non-healing sore on skin or in the mouth.", "त्वचा या मुँह के न भरने वाले घाव को नज़रअंदाज़ न करें।"],
+    ],
+    scenario: {
+      title: ["Why a blocked artery injures in minutes", "बंद धमनी मिनटों में क्यों घायल करती है"],
+      body: ["A heart artery narrows and blocks. Heart muscle cells, packed with mitochondria and working every second, run out of oxygen quickly and begin to die. The pain reported is those cells failing.", "हृदय धमनी सँकराकर बंद हो जाती है। माइटोकॉन्ड्रिया से भरी और हर सेकंड काम करती हृदय मांसपेशी कोशिकाओं की ऑक्सीजन तेज़ी से समाप्त होती है और वे मरने लगती हैं। रिपोर्ट किया दर्द उन्हीं कोशिकाओं का बिगड़ना है।"],
+      takeaway: ["Time is cells. That is why chest pain with sweating is a call-now symptom, not a wait-and-see one.", "समय ही कोशिकाएँ हैं। इसलिए पसीने के साथ छाती का दर्द इंतज़ार का लक्षण नहीं, अभी कॉल का है।"],
+    },
+    terms: [
+      { term: ["DNA", "डीएनए"], meaning: ["The instruction library carried in most cells.", "अधिकांश कोशिकाओं में रखा निर्देश-पुस्तकालय।"] },
+      { term: ["Mitochondria", "माइटोकॉन्ड्रिया"], meaning: ["Cell power stations producing ATP energy.", "एटीपी ऊर्जा बनाने वाले कोशिका बिजलीघर।"] },
+      { term: ["Protein", "प्रोटीन"], meaning: ["Built molecules that run, move and defend the cell.", "बने अणु जो कोशिका चलाते, हिलाते और बचाते हैं।"] },
+      { term: ["Stem cell", "स्टेम कोशिका"], meaning: ["Reserve cell able to divide and specialise.", "भंडार कोशिका जो बँटकर विशेष बन सकती है।"] },
+    ],
+    takeaways: [
+      ["Membrane gates, nucleus instructs, mitochondria power, ribosomes build.", "झिल्ली द्वार रखती है, केंद्रक निर्देश देता है, माइटोकॉन्ड्रिया ऊर्जा देते हैं, राइबोसोम बनाते हैं।"],
+      ["Cell injury patterns explain why diseases of one organ look so different.", "कोशिका क्षति पैटर्न समझाते हैं कि एक अंग की बीमारियाँ इतनी अलग क्यों दिखती हैं।"],
+      ["Repair depends on blood flow and reserves — which is why healing slows with age and poor circulation.", "मरम्मत रक्त प्रवाह और भंडार पर निर्भर है — इसलिए उम्र और कम संचार से घाव धीरे भरते हैं।"],
+    ],
+    quiz: [
+      mc(["Which cell part is dense in heart muscle because it works every second?", "कौन सा कोशिका हिस्सा हृदय मांसपेशी में घना है क्योंकि वह हर सेकंड काम करता है?"], [["Mitochondria", "माइटोकॉन्ड्रिया"], ["Nucleus", "केंद्रक"], ["Ribosomes only", "केवल राइबोसोम"], ["Cell membrane", "कोशिका झिल्ली"]], 0, ["Continuous work needs continuous ATP, made by mitochondria.", "लगातार काम को लगातार एटीपी चाहिए, माइटोकॉन्ड्रिया बनाते हैं।"], [["Correct.", "सही।"], ["The nucleus holds DNA but does not power work.", "केंद्रक डीएनए रखता है पर काम को ऊर्जा नहीं देता।"], ["Ribosomes build protein; power comes from mitochondria.", "राइबोसोम प्रोटीन बनाते हैं; ऊर्जा माइटोकॉन्ड्रिया से है।"], ["The membrane gates traffic; it does not generate energy.", "झिल्ली आवागमन नियंत्रित करती है; ऊर्जा नहीं बनाती।"]]),
+      matchQ(["Match the part to its job.", "हिस्से को उसके काम से मिलाएँ।"], [{ left: ["Nucleus", "केंद्रक"], right: ["Holds DNA instructions", "डीएनए निर्देश रखता है"] }, { left: ["Mitochondria", "माइटोकॉन्ड्रिया"], right: ["Produce ATP energy", "एटीपी ऊर्जा बनाते हैं"] }, { left: ["Ribosomes", "राइबोसोम"], right: ["Build proteins", "प्रोटीन बनाते हैं"] }, { left: ["Membrane", "झिल्ली"], right: ["Selective gate", "चयनात्मक द्वार"] }], ["Nucleus stores, mitochondria power, ribosomes build, membrane gates.", "केंद्रक संग्रह करता है, माइटोकॉन्ड्रिया ऊर्जा देते हैं, राइबोसोम बनाते हैं, झिल्ली द्वार रखती है।"]),
+      multi(["Which tissues renew constantly from stem-cell reserves? Select all that apply.", "कौन से ऊतक स्टेम भंडार से लगातार नवीनीकृत होते हैं? सभी चुनें।"], [["Skin surface", "त्वचा की सतह"], ["Blood cells", "रक्त कोशिकाएँ"], ["Gut lining", "आंत की परत"], ["Heart muscle (largely)", "हृदय मांसपेशी (मुख्यतः)"]], [0, 1, 2], ["Skin, blood and gut lining renew daily. Adult heart muscle replaces itself only very slowly.", "त्वचा, रक्त और आंत की परत रोज़ नवीनीकृत होती है। वयस्क हृदय मांसपेशी बहुत धीरे बदलती है।"]),
+      mc(["A biopsy report describes tissue cells. What is it most directly showing?", "बायोप्सी रिपोर्ट ऊतक कोशिकाओं का वर्णन करती है। यह सबसे सीधे क्या दिखा रही है?"], [["Cell injury, death and repair", "कोशिका क्षति, मृत्यु और मरम्मत"], ["A person's future", "व्यक्ति का भविष्य"], ["Which medicine to take", "कौन सी दवा लेनी है"], ["Blood pressure", "रक्तचाप"]], 0, ["Microscope examination of sampled cells shows their state.", "नमूना कोशिकाओं की सूक्ष्म परीक्षा उनकी स्थिति दिखाती है।"], [["Correct.", "सही।"], ["Histology cannot forecast a life.", "ऊतक-विज्ञान जीवन का पूर्वानुमान नहीं कर सकता।"], ["Prescribing needs the whole clinical picture.", "पर्ची के लिए पूरा नैदानिक चित्र चाहिए।"], ["Pressure is measured at the arm, not under a microscope.", "दबाव बाजू पर मापा जाता है, माइक्रोस्कोप में नहीं।"]]),
+      trueFalse(["Red blood cells keep their nucleus for their whole life.", "लाल रक्त कोशिकाएँ जीवन भर केंद्रक रखती हैं।"], 1, [["True", "सत्य"], ["False", "असत्य"]], ["Mature red cells eject their nucleus and carry oxygen without one.", "परिपक्व लाल कोशिकाएँ केंद्रक निकाल देती हैं और बिना इसके ऑक्सीजन ले जाती हैं।"]),
+    ],
+    sourceIds: ["medlineplus", "nhs-conditions", "icmr"],
+    tags: ["cell", "dna", "mitochondria", "protein", "stem cell", "koshika", "कोशिका"],
+    readingMinutes: 8,
+  },
+  {
+    id: "genes-inheritance-and-risk",
+    moduleId: "m29",
+    title: ["Genes, inheritance and family risk", "जीन, वंशानुक्रम और पारिवारिक जोखिम"],
+    summary: ["You inherit instructions, not destinies. Genes raise or lower probabilities — and environment often decides the rest.", "आप निर्देश विरासत में पाते हैं, भाग्य नहीं। जीन संभावनाएँ बढ़ाते या घटाते हैं — और परिवेश अक्सर बाकी तय करता है।"],
+    objectives: [
+      ["Describe chromosomes and what a gene is.", "गुणसूत्र क्या हैं और जीन क्या है, बताएँ।"],
+      ["Distinguish dominant, recessive and multifactorial patterns.", "प्रभावी, अप्रभावी और बहु-कारकीय पैटर्न में अंतर बताएँ।"],
+      ["Explain gene–environment interaction with an example.", "उदाहरण से जीन–परिवेश अंतःक्रिया समझाएँ।"],
+      ["State what genetic testing can and cannot promise.", "बताएँ कि आनुवंशिक परीक्षण क्या वादा कर सकता है और क्या नहीं।"],
+    ],
+    whyItMatters: ["Family history is often the cheapest risk test available, and the most misread. 'It runs in the family' raises questions that screening and prevention can actually answer.", "पारिवारिक इतिहास अक्सर उपलब्ध सबसे सस्ता जोखिम परीक्षण है, और सबसे ग़लत पढ़ा जाने वाला भी। 'परिवार में चलता है' ऐसे प्रश्न उठाता है जिनका उत्तर जाँच और रोकथाम दे सकती है।"],
+    plain: [
+      ["DNA is packed into chromosomes — usually 46 in each cell, in 23 pairs. A gene is one stretch of DNA carrying instructions for a protein or trait. You inherit one copy of each pair from each parent.", "डीएनए गुणसूत्रों में पैक होता है — आमतौर पर हर कोशिका में 46, 23 जोड़ों में। जीन डीएनए का वह टुकड़ा है जो प्रोटीन या गुण के निर्देश लेता है। हर जोड़े की एक प्रति आपको हर माता-पिता से मिलती है।"],
+      ["In a dominant pattern one altered copy is enough to show the trait. In a recessive pattern both copies must be altered. Most common diseases are multifactorial: many genes plus environment together shift risk.", "प्रभावी पैटर्न में एक बदली प्रति ही गुण दिखाने के लिए काफ़ी है। अप्रभावी में दोनों प्रतियाँ बदली होनी चाहिए। अधिकांश आम बीमारियाँ बहु-कारकीय हैं: कई जीन और परिवेश मिलकर जोखिम बदलते हैं।"],
+      ["The same gene can behave differently in different lives. Diet, smoking, infections and medicines switch genes' effects up or down — that is gene–environment interaction.", "एक ही जीन अलग जीवनों में अलग व्यवहार कर सकता है। भोजन, धूम्रपान, संक्रमण और दवाएँ जीन प्रभाव बढ़ा-घटा सकती हैं — यही जीन–परिवेश अंतःक्रिया है।"],
+    ],
+    definition: ["A mutation is a change in DNA sequence. Some are harmful, most are neutral, and normal variation between people is what makes each person's genome unique.", "म्यूटेशन डीएनए क्रम में बदलाव है। कुछ हानिकारक हैं, अधिकांश तटस्थ हैं, और लोगों के बीच सामान्य भिन्नता ही हर व्यक्ति के जीनोम को अनोखा बनाती है।"],
+    anatomy: ["Genetic material sits in the nucleus of almost every cell, packaged on chromosomes. Small circular DNA also exists in mitochondria, inherited only from the mother.", "आनुवंशिक सामग्री लगभग हर कोशिका के केंद्रक में गुणसूत्रों पर पैक होती है। माइटोकॉन्ड्रिया में छोटा वृत्ताकार डीएनए भी होता है, केवल माँ से विरासत में मिला।"],
+    causes: [
+      ["Inherited illness comes from altered copies passed at conception; acquired mutations accumulate over life from damage, ageing and exposures.", "वंशागत बीमारी गर्भधारण पर मिली बदली प्रतियों से आती है; अर्जित म्यूटेशन जीवन भर क्षति, उम्र और संपर्कों से जमा होते हैं।"],
+      ["Family clustering can also reflect shared homes, food, infections and habits — not only shared genes.", "पारिवारिक जमाव साझा घर, भोजन, संक्रमण और आदतें भी दर्शा सकता है — केवल साझा जीन नहीं।"],
+    ],
+    symptoms: {
+      common: [["A condition appearing in several relatives at similar ages", "कई रिश्तेदारों में समान उम्र पर दिखती स्थिति"]],
+      lessCommon: [["A rare trait appearing in siblings but not parents", "माता-पिता में नहीं पर भाई-बहनों में दिखने वाला दुर्लभ गुण"]],
+      serious: [["Multiple relatives with the same cancer at young ages", "कम उम्र में एक ही कैंसर वाले कई रिश्तेदार"]],
+      emergency: [["Family history never replaces emergency assessment of present symptoms", "पारिवारिक इतिहास वर्तमान लक्षणों के आपात मूल्यांकन का विकल्प कभी नहीं है"]],
+    },
+    diagnosis: [
+      ["A careful family history — who, what condition, at what age — is often the first genetic test, and it is free.", "सावधान पारिवारिक इतिहास — कौन, कौन सी स्थिति, किस उम्र में — अक्सर पहला आनुवंशिक परीक्षण है, और मुफ़्त है।"],
+      ["Laboratory genetic tests read specific genes or chromosomes when a pattern suggests them; results need counselling because they can affect relatives too.", "जब पैटर्न संकेत दे तो प्रयोगशाला आनुवंशिक परीक्षण विशिष्ट जीन या गुणसूत्र पढ़ते हैं; परिणामों के लिए परामर्श चाहिए क्योंकि वे रिश्तेदारों को भी प्रभावित कर सकते हैं।"],
+    ],
+    treatment: [
+      ["Most genetic literacy is about surveillance and prevention, not gene editing: earlier screening, avoiding known triggers, and informing relatives. Specific treatments belong to specialists.", "अधिकांश आनुवंशिक साक्षरता निगरानी और रोकथाम की है, जीन संपादन की नहीं: पहले स्क्रीनिंग, ज्ञात ट्रिगर से बचना, और रिश्तेदारों को सूचित करना। विशिष्ट इलाज विशेषज्ञों का है।"],
+    ],
+    prevention: [
+      ["Record three generations of major illnesses with ages; bring it to consultations.", "तीन पीढ़ियों की प्रमुख बीमारियाँ उम्र सहित दर्ज करें; परामर्श में ले जाएँ।"],
+      ["Tell adult relatives when a strongly inherited condition is found in you.", "जब आपमें दृढ़ वंशागत स्थिति मिले तो वयस्क रिश्तेदारों को बताएँ।"],
+    ],
+    doNow: [
+      ["Ask when a relative was diagnosed — age matters as much as the disease name.", "रिश्तेदार का निदान कब हुआ पूछें — उम्र रोग नाम जितनी ही मायने रखती है।"],
+      ["Do not promise children a test result says they are 'safe' or 'doomed'.", "बच्चों से वादा न करें कि परीक्षण परिणाम कहता है वे 'सुरक्षित' या 'बर्बाद' हैं।"],
+    ],
+    avoid: [
+      ["Do not buy direct-to-consumer gene tests as a diagnosis.", "निदान के रूप में सीधे-उपभोक्ता जीन परीक्षण न ख़रीदें।"],
+      ["Do not blame a parent for an inherited condition; copies combine by chance.", "वंशागत स्थिति के लिए माता-पिता को दोष न दें; प्रतियाँ संयोग से मिलती हैं।"],
+    ],
+    scenario: {
+      title: ["'Runs in the family' at forty", "चालीस पर 'परिवार में चलता है'"],
+      body: ["A woman's mother and aunt both developed bowel cancer before sixty. She has no symptoms. Her risk is higher than average, so earlier and regular screening is worth discussing with her doctor — long before any symptom appears.", "एक महिला की माँ और चाची दोनों को साठ से पहले आंत का कैंसर हुआ। उसे कोई लक्षण नहीं है। उसका जोखिम औसत से ज़्यादा है, इसलिए डॉक्टर से पहले और नियमित स्क्रीनिंग पर चर्चा करना सार्थक है — किसी लक्षण के दिखने से बहुत पहले।"],
+      takeaway: ["Family history mainly changes timing: screen earlier, watch more closely, and inform relatives.", "पारिवारिक इतिहास मुख्यतः समय बदलता है: पहले स्क्रीनिंग, अधिक निगरानी, और रिश्तेदारों को सूचना।"],
+    },
+    terms: [
+      { term: ["Chromosome", "गुणसूत्र"], meaning: ["Packaged DNA strand; humans usually have 46.", "पैक डीएनए लड़; मनुष्यों में आमतौर पर 46 होते हैं।"] },
+      { term: ["Gene", "जीन"], meaning: ["A DNA stretch carrying instructions for a trait or protein.", "डीएनए टुकड़ा जो गुण या प्रोटीन के निर्देश लेता है।"] },
+      { term: ["Mutation", "म्यूटेशन"], meaning: ["A change in DNA sequence.", "डीएनए क्रम में बदलाव।"] },
+      { term: ["Carrier", "वाहक"], meaning: ["A person with one altered recessive copy, usually healthy.", "एक बदली अप्रभावी प्रति वाला व्यक्ति, आमतौर पर स्वस्थ।"] },
+    ],
+    takeaways: [
+      ["Inheritance gives probabilities, not verdicts.", "वंशानुक्रम संभावनाएँ देता है, फ़ैसले नहीं।"],
+      ["Dominant needs one altered copy; recessive needs two; common disease is usually many-gene plus environment.", "प्रभावी को एक बदली प्रति चाहिए; अप्रभावी को दो; आम बीमारी आमतौर पर कई जीन और परिवेश है।"],
+      ["Family history with ages is a real test — record it and share it.", "उम्र सहित पारिवारिक इतिहास असली परीक्षण है — दर्ज करें और साझा करें।"],
+    ],
+    quiz: [
+      mc(["A recessive condition most likely appears when…", "अप्रभावी स्थिति सबसे संभावित तब दिखती है जब…"], [["One parent passes an altered copy", "एक माता-पिता बदली प्रति दें"], ["Both parents pass an altered copy", "दोनों माता-पिता बदली प्रति दें"], ["Age passes forty", "उम्र चालीस पार करे"], ["Either copy is altered at random later in life", "बाद में जीवन में कोई प्रति यादृच्छिक बदले"]], 1, ["Recessive traits need two altered copies, one from each parent.", "अप्रभावी गुणों को दो बदली प्रतियाँ चाहिए, हर माता-पिता से एक।"], [["One copy makes a carrier, usually without the condition.", "एक प्रति वाहक बनाती है, आमतौर पर बिना स्थिति के।"], ["Correct.", "सही।"], ["Age alone does not create an inherited pattern.", "उम्र अकेले वंशागत पैटर्न नहीं बनाती।"], ["Later-life changes are acquired, not the inherited pattern.", "बाद-जीवन बदलाव अर्जित हैं, वंशागत पैटर्न नहीं।"]]),
+      matchQ(["Match the pattern to its description.", "पैटर्न को उसके विवरण से मिलाएँ।"], [{ left: ["Dominant", "प्रभावी"], right: ["One altered copy enough", "एक बदली प्रति काफ़ी"] }, { left: ["Recessive", "अप्रभावी"], right: ["Two altered copies needed", "दो बदली प्रतियाँ चाहिए"] }, { left: ["Multifactorial", "बहु-कारकीय"], right: ["Many genes plus environment", "कई जीन और परिवेश"] }, { left: ["Carrier", "वाहक"], right: ["One recessive copy, usually healthy", "एक अप्रभावी प्रति, आमतौर पर स्वस्थ"] }], ["Dominant shows with one copy, recessive needs two, multifactorial blends genes with life, and carriers usually stay well.", "प्रभावी एक प्रति से दिखता है, अप्रभावी को दो चाहिए, बहु-कारकीय जीन को जीवन से मिलाता है, और वाहक आमतौर पर स्वस्थ रहते हैं।"]),
+      multi(["Which statements about genes are sound? Select all that apply.", "जीन के बारे में कौन से कथन सही हैं? सभी चुनें।"], [["Genes shift probabilities", "जीन संभावनाएँ बदलते हैं"], ["Environment can switch gene effects up or down", "परिवेश जीन प्रभाव बढ़ा-घटा सकता है"], ["A gene test can promise a disease-free life", "जीन परीक्षण रोग-मुक्त जीवन का वादा कर सकता है"], ["Family history with ages is useful medical information", "उम्र सहित पारिवारिक इतिहास उपयोगी चिकित्सा जानकारी है"]], [0, 1, 3], ["Genes tilt odds, environment modifies expression, and a three-generation history guides screening. No test promises freedom from disease.", "जीन संभावनाएँ झुकाते हैं, परिवेश अभिव्यक्ति बदलता है, और तीन-पीढ़ी इतिहास स्क्रीनिंग मार्गदर्शन करता है। कोई परीक्षण रोग-मुक्ति का वादा नहीं करता।"]),
+      scenarioQ(["Two healthy parents have a child with a recessive condition. Most likely each parent is a…", "दो स्वस्थ माता-पिता के बच्चे को अप्रभावी स्थिति है। सबसे संभावित हर माता-पिता है…"], [["Carrier of one altered copy", "एक बदली प्रति का वाहक"], ["Certain to develop the condition", "निश्चित रूप से स्थिति विकसित करेगा"], ["Unaffected by genes entirely", "पूरी तरह जीन से अप्रभावित"], ["Genetically identical to the child", "बच्चे के आनुवंशिक रूप से समान"]], 0, ["Healthy carriers each passed one altered copy; the child received both.", "स्वस्थ वाहकों ने प्रत्येक एक बदली प्रति दी; बच्चे को दोनों मिलीं।"], [["Correct: carriers are usually healthy.", "सही: वाहक आमतौर पर स्वस्थ होते हैं।"], ["Carriers usually do not develop the recessive condition.", "वाहक आमतौर पर अप्रभावी स्थिति विकसित नहीं करते।"], ["Everyone carries gene copies that can be passed on.", "हर कोई ऐसी जीन प्रतियाँ रखता है जो आगे जा सकती हैं।"], ["Parents and child share half their genes, not identity.", "माता-पिता और बच्चा आधे जीन साझा करते हैं, पहचान नहीं।"]]),
+      fill(["The packaged DNA strands in cells are called ____.", "कोशिकाओं में पैक डीएनए लड़ों को ____ कहते हैं।"], ["chromosomes", "गुणसूत्र"], ["Humans usually carry 46 chromosomes, in 23 pairs, in most cells.", "मनुष्यों में आमतौर पर अधिकांश कोशिकाओं में 46 गुणसूत्र, 23 जोड़ों में, होते हैं।"]),
+    ],
+    sourceIds: ["medlineplus", "nhs-conditions", "icmr"],
+    tags: ["genes", "inheritance", "chromosome", "dna", "family history", "virasat", "जीन", "वंशानुक्रम"],
+    readingMinutes: 8,
+  },
+  {
+    id: "heart-structure-and-ecg",
+    moduleId: "m4",
+    title: ["The heart's chambers, valves and electrical spark", "हृदय के कक्ष, कपाट और विद्युत चिंगारी"],
+    summary: ["Four chambers, one-way valves and a built-in spark system keep blood moving in one direction, forever.", "चार कक्ष, एक-तरफ़ा कपाट और अंतर्निहित विद्युत प्रणाली खून को एक दिशा में, हमेशा, चलाती रहती है।"],
+    objectives: [
+      ["Trace blood through the four chambers in order.", "खून का चारों कक्षों में क्रम से पता लगाएँ।"],
+      ["Explain what valves prevent.", "बताएँ कि कपाट क्या रोकते हैं।"],
+      ["Describe the heart's own electrical sequence.", "हृदय के अपने विद्युत क्रम का वर्णन करें।"],
+      ["Say what an ECG records — and what it cannot.", "बताएँ कि ईसीजी क्या दर्ज करता है — और क्या नहीं कर सकता।"],
+    ],
+    whyItMatters: ["Heart failure, valve disease and rhythm problems are the same map read three ways: chambers that weaken, valves that leak, wires that misfire. An ECG is a tracing of the wires, not a picture of the pump.", "हृदय विफलता, कपाट रोग और धड़कन समस्याएँ एक ही नक्शा तीन तरीकों से पढ़ना हैं: कमज़ोर कक्ष, रिसते कपाट, ग़लत चलने वाले तार। ईसीजी तारों का ट्रेस है, पंप की तस्वीर नहीं।"],
+    plain: [
+      ["The right side receives used, oxygen-poor blood and sends it to the lungs. The left side receives oxygen-rich blood from the lungs and sends it to the whole body. Each side has an upper room (atrium) and a lower pumping room (ventricle).", "दायाँ भाग प्रयुक्त, कम-ऑक्सीजन वाला खून लेता है और फेफड़ों को भेजता है। बायाँ भाग फेफड़ों से ऑक्सीजन-युक्त खून लेता है और पूरे शरीर को भेजता है। हर तरफ़ एक ऊपरी कक्ष (अलिंद) और एक निचला पंप कक्ष (निलय) है।"],
+      ["Valves are one-way doors between rooms and at the exits. When a door leaks or stiffens, blood flows backward or struggles forward, and the chambers compensate until they cannot.", "कपाट कक्षों के बीच और निकासों पर एक-तरफ़ा दरवाज़े हैं। दरवाज़ा रिसे या कड़ा हो तो खून पीछे बहता है या आगे संघर्ष करता है, और कक्ष क्षतिपूर्ति करते हैं जब तक नहीं कर सकते।"],
+      ["A natural spark begins in the sinoatrial node, spreads across the atria, pauses at the AV node, then races down specialised fibres so the ventricles squeeze together. That pause is why atria empty before ventricles fire.", "प्राकृतिक चिंगारी सिनोएट्रियल नोड से शुरू होती है, अलिंदों में फैलती है, AV नोड पर रुकती है, फिर विशेष तंतुओं से दौड़ती है ताकि निलय एक साथ दबाएँ। वह रुकावट ही कारण है कि निलयों के चलने से पहले अलिंद खाली होते हैं।"],
+    ],
+    definition: ["Cardiac output is heart rate multiplied by stroke volume (blood ejected per beat). An ECG records the heart's electrical activity over time, displayed as waves for each phase of the cycle.", "हृदय निर्गम हृदय गति गुणा स्ट्रोक आयतन (प्रति धड़कन निकाला खून) है। ईसीजी समय के साथ हृदय की विद्युत गतिविधि दर्ज करता है, चक्र के हर चरण के लिए तरंगों के रूप में।"],
+    anatomy: ["The left ventricular wall is much thicker than the right because it pumps against whole-body resistance. Valves: mitral and tricuspid between atria and ventricles; pulmonary and aortic at the exits.", "बायाँ निलय दीवार दाएँ से कहीं मोटी है क्योंकि वह पूरे शरीर के प्रतिरोध के विरुद्ध पंप करता है। कपाट: अलिंद-निलय के बीच माइट्रल और ट्राइकस्पिड; निकासों पर फुफ्फुसीय और महाधमनी।"],
+    causes: [
+      ["Rhythm problems arise from irritated or scarred electrical tissue, electrolyte disturbance, thyroid excess or genuine heart disease.", "धड़कन समस्याएँ चिढ़े या निशान वाले विद्युत ऊतक, इलेक्ट्रोलाइट गड़बड़ी, थायरॉइड अधिकता या असली हृदय रोग से उठती हैं।"],
+      ["Valve disease follows infection, congenital shape, ageing stiffening or a stretched chamber tugging a doorway open.", "कपाट रोग संक्रमण, जन्मजात आकार, उम्र से कड़ापन, या खिंचा कक्ष दरवाज़ा खींचने से होता है।"],
+    ],
+    symptoms: {
+      common: [["Palpitations: feeling the heartbeat racing or thumping", "धड़कन का तेज़ या ज़ोर से महसूस होना"], ["Breathlessness on exertion", "मेहनत पर साँस फूलना"]],
+      lessCommon: [["Fainting during exertion", "मेहनत के दौरान बेहोशी"]],
+      serious: [["Chest pain with palpitations", "धड़कन के साथ छाती का दर्द"], ["New severe breathlessness lying flat", "लेटने पर नई गंभीर साँस फूलना"]],
+      emergency: [["Chest pain with sweating and vomiting", "पसीना और उल्टी के साथ छाती का दर्द"], ["Collapse with no normal breathing", "सामान्य साँस के बिना गिरना"]],
+    },
+    diagnosis: [
+      ["An ECG shows rhythm, rate and electrical conduction — and clues to chamber strain or a heart attack in progress. It does not show valve leaks directly; ultrasound (echocardiography) images the pump and valves.", "ईसीजी लय, गति और विद्युत संचालन दिखाता है — और कक्ष तनाव या चल रहे दिल दौरे के संकेत। यह कपाट रिसाव सीधे नहीं दिखाता; अल्ट्रासाउंड (इकोकार्डियोग्राफी) पंप और कपाट की तस्वीर बनाता है।"],
+      ["A normal ECG between episodes does not exclude an intermittent rhythm problem; longer recordings catch what brief ones miss.", "दौरों के बीच सामान्य ईसीजी अंतरालीय धड़कन समस्या को ख़ारिज नहीं करता; लंबी रिकॉर्डिंग वह पकड़ती है जो छोटी चूक जाती है।"],
+    ],
+    treatment: [
+      ["Treatments follow the fault: medicines or procedures for rhythm, repair or replacement for valves, pressure and risk control for the muscle. This lesson names categories only.", "इलाज दोष के अनुसार होता है: लय के लिए दवाएँ या प्रक्रियाएँ, कपाट के लिए मरम्मत या प्रतिस्थापन, मांसपेशी के लिए दबाव और जोखिम नियंत्रण। यह पाठ केवल श्रेणियाँ नाम देता है।"],
+    ],
+    prevention: [
+      ["Control pressure, sugar and cholesterol; do not smoke. The electrical tissue sits in muscle that needs clean supply.", "दबाव, शर्करा और कोलेस्ट्रॉल नियंत्रित करें; धूम्रपान न करें। विद्युत ऊतक उस मांसपेशी में है जिसे साफ़ आपूर्ति चाहिए।"],
+      ["Report fainting on effort promptly — it is a rhythm warning until proven otherwise.", "मेहनत पर बेहोशी तुरंत बताएँ — साबित होने तक यह धड़कन चेतावनी है।"],
+    ],
+    doNow: [
+      ["For palpitations, note timing, duration and triggers, and whether pain or faintness came with them.", "धड़कन के लिए समय, अवधि, ट्रिगर और साथ दर्द या बेहोशी आया या नहीं, नोट करें।"],
+      ["Chest pain with sweating: call emergency now, do not drive yourself.", "पसीने के साथ छाती दर्द: अभी आपातकाल बुलाएँ, स्वयं गाड़ी न चलाएँ।"],
+    ],
+    avoid: [
+      ["Do not judge valve health from an ECG alone.", "केवल ईसीजी से कपाट स्वास्थ्य का निर्णय न करें।"],
+      ["Do not dismiss exertional fainting as 'just tiredness'.", "मेहनत पर बेहोशी को केवल 'थकान' कहकर न टालें।"],
+    ],
+    scenario: {
+      title: ["A racing heart that will not settle", "तेज़ धड़कन जो स्थिर नहीं होती"],
+      body: ["A man's pulse races irregularly for an hour, with light-headedness. Between episodes his ECG a week later is normal. A longer recording eventually catches brief runs of the fast rhythm — intermittent faults need longer watching.", "एक व्यक्ति की नाड़ी एक घंटे अनियमित तेज़ रहती है, हल्के सिर-चक्कर के साथ। एक हफ़्ते बाद दौरे के बीच उसका ईसीजी सामान्य है। लंबी रिकॉर्डिंग अंततः तेज़ लय की छोटी झलकें पकड़ती है — अंतरालीय दोषों को लंबा देखना चाहिए।"],
+      takeaway: ["A normal snapshot does not clear an intermittent rhythm. Duration and recording length matter.", "सामान्य एकल तस्वीर अंतरालीय लय को क्लीन चिट नहीं देती। अवधि और रिकॉर्डिंग लंबाई मायने रखती है।"],
+    },
+    terms: [
+      { term: ["Atrium / ventricle", "अलिंद / निलय"], meaning: ["Upper receiving chamber / lower pumping chamber.", "ऊपरी ग्रहण कक्ष / निचला पंप कक्ष।"] },
+      { term: ["Valve", "कपाट"], meaning: ["One-way door preventing backward blood flow.", "पीछे बहाव रोकने वाला एक-तरफ़ा दरवाज़ा।"] },
+      { term: ["ECG", "ईसीजी"], meaning: ["Recording of the heart's electrical activity.", "हृदय की विद्युत गतिविधि की रिकॉर्डिंग।"] },
+      { term: ["Stroke volume", "स्ट्रोक आयतन"], meaning: ["Blood ejected per beat.", "प्रति धड़कन निकाला खून।"] },
+    ],
+    takeaways: [
+      ["Right side serves lungs, left side serves body; valves keep it one-way.", "दायाँ भाग फेफड़ों, बायाँ शरीर की सेवा करता है; कपाट एक-तरफ़ा रखते हैं।"],
+      ["Spark order — atria, pause, ventricles — makes the squeeze efficient.", "चिंगारी क्रम — अलिंद, रुकावट, निलय — दबाव को कुशल बनाता है।"],
+      ["ECG reads wires; echo pictures the pump. Different tools, different answers.", "ईसीजी तार पढ़ता है; इको पंप की तस्वीर बनाता है। अलग साधन, अलग उत्तर।"],
+    ],
+    quiz: [
+      sequenceQ(["Trace blood through the heart in order.", "खून का हृदय में क्रम से पता लगाएँ।"], [["Right atrium receives used blood", "दायाँ अलिंद प्रयुक्त खून लेता है"], ["Right ventricle pumps to lungs", "दायाँ निलय फेफड़ों को पंप करता है"], ["Left atrium receives oxygen-rich blood", "बायाँ अलिंद ऑक्सीजन-युक्त खून लेता है"], ["Left ventricle pumps to body", "बायाँ निलय शरीर को पंप करता है"]], ["Used blood goes right side to lungs; refreshed blood returns to the left side and out to the body.", "प्रयुक्त खून दाएँ भाग से फेफड़ों को जाता है; ताज़ा खून बाएँ भाग में लौटकर शरीर को जाता है।"]),
+      mc(["The brief pause in the electrical sequence at the AV node allows…", "AV नोड पर विद्युत क्रम में छोटी रुकावट अनुमति देती है…"], [["Atria to empty into ventricles first", "अलिंदों को पहले निलयों में खाली होने की"], ["Valves to open permanently", "कपाटों को स्थायी खुलने की"], ["Blood to skip the lungs", "खून को फेफड़े छोड़ने की"], ["The heart to stop entirely", "हृदय के पूरी तरह रुकने की"]], 0, ["The pause lets atria finish filling ventricles before the strong ventricular squeeze.", "रुकावट अलिंदों को मज़बूत निलय दबाव से पहले निलयों को भरने देती है।"], [["Correct.", "सही।"], ["Valves open and close each beat, not permanently.", "कपाट हर धड़कन खुलते-बंद होते हैं, स्थायी नहीं।"], ["All blood passes the lungs in this circuit.", "इस परिपथ में सारा खून फेफड़ों से गुज़रता है।"], ["The pause is milliseconds, not a stop.", "रुकावट मिलीसेकंड है, रुकना नहीं।"]]),
+      matchQ(["Match the tool to what it shows.", "साधन को उससे मिलाएँ जो वह दिखाता है।"], [{ left: ["ECG", "ईसीजी"], right: ["Electrical rhythm and conduction", "विद्युत लय और संचालन"] }, { left: ["Echocardiography", "इकोकार्डियोग्राफी"], right: ["Pump motion and valve leaks", "पंप गति और कपाट रिसाव"] }, { left: ["Chest examination sound", "छाती परीक्षण आवाज़"], right: ["Murmur hints at valve turbulence", "बड़बड़ाहट कपाट हलचल का संकेत"] }, { left: ["Blood tests", "खून जाँच"], right: ["Strain and injury markers in context", "तनाव और क्षति चिह्न संदर्भ में"] }], ["ECG traces wires, echo images the pump, murmurs hint valves, and blood markers add context.", "ईसीजी तारों का ट्रेस है, इको पंप की तस्वीर बनाता है, बड़बड़ाहट कपाट संकेत देती है, और खून चिह्न संदर्भ जोड़ते हैं।"]),
+      multi(["Which are warning signs needing prompt assessment? Select all that apply.", "कौन से चेतावनी संकेत तुरंत जाँच चाहते हैं? सभी चुनें।"], [["Fainting during exertion", "मेहनत के दौरान बेहोशी"], ["Sustained irregular racing pulse with dizziness", "चक्कर के साथ लगातार अनियमित तेज़ नाड़ी"], ["Brief awareness of heartbeat after stairs in a healthy teen", "स्वस्थ किशोर में सीढ़ियों बाद संक्षिप्त धड़कन अनुभव"], ["New breathlessness lying flat", "लेटने पर नई साँस फूलना"]], [0, 1, 3], ["Exertional fainting, sustained irregular racing and flat-breathlessness all need assessment. A brief post-exercise awareness in a well teen usually does not.", "मेहनत पर बेहोशी, लगातार अनियमित तेज़ धड़कन और लेटने पर साँस फूलना — सब जाँच चाहते हैं। स्वस्थ किशोर में व्यायाम बाद संक्षिप्त अनुभव आमतौर पर नहीं।"]),
+      scenarioQ(["An ECG between episodes is normal, but the person faints on effort. Best conclusion?", "दौरों के बीच ईसीजी सामान्य है, पर व्यक्ति मेहनत पर बेहोश होता है। सर्वोत्तम निष्कर्ष?"], [["Heart is proven healthy", "हृदय साबित रूप से स्वस्थ है"], ["Intermittent problems can hide between recordings — longer monitoring and assessment are needed", "अंतरालीय समस्याएँ रिकॉर्डिंगों के बीच छिप सकती हैं — लंबी निगरानी और जाँच चाहिए"], ["It must be anxiety", "यह चिंता ही होगी"], ["No follow-up is needed", "कोई अनुवर्तन नहीं चाहिए"]], 1, ["Snapshots miss intermittent faults. Exertional fainting deserves workup regardless of one normal tracing.", "एकल तस्वीरें अंतरालीय दोष चूकती हैं। एक सामान्य ट्रेस के बावजूद मेहनत पर बेहोशी जाँच चाहती है।"], [["One normal ECG cannot prove that.", "एक सामान्य ईसीजी यह साबित नहीं कर सकता।"], ["Correct.", "सही।"], ["Never assume anxiety first.", "चिंता पहले कभी न मानें।"], ["Symptoms guide follow-up, not reassurance by default.", "लक्षण अनुवर्तन तय करते हैं, डिफ़ॉल्ट आश्वासन नहीं।"]]),
+    ],
+    sourceIds: ["who-cvd", "nhs-heart-attack", "medlineplus"],
+    tags: ["heart chambers", "valves", "ecg", "conduction", "dil ki banawat", "हृदय", "ईसीजी"],
+    readingMinutes: 9,
+  },
+  {
+    id: "how-breathing-works",
+    moduleId: "m5",
+    title: ["How breathing moves oxygen in and waste out", "साँस ऑक्सीजन अंदर और कचरा बाहर कैसे लेती है"],
+    summary: ["Breathing is a pump, an exchange surface and a control system — and breathlessness is any of the three failing.", "साँस एक पंप, विनिमय सतह और नियंत्रण प्रणाली है — और साँस फूलना तीनों में किसी के बिगड़ने से होता है।"],
+    objectives: [
+      ["Explain inspiration and expiration mechanically.", "श्वसन और प्रश्वसन यांत्रिक रूप से समझाएँ।"],
+      ["Describe gas exchange at the alveoli.", "वायुकोषों पर गैस विनिमय का वर्णन करें।"],
+      ["Name controllers of breathing rate.", "साँस गति के नियंत्रक बताएँ।"],
+      ["Divide breathlessness causes into pump, surface and control.", "साँस फूलने के कारणों को पंप, सतह और नियंत्रण में बाँटें।"],
+    ],
+    whyItMatters: ["'Breathless' is a symptom, not a diagnosis. Sorting it into pump, exchange surface or control tells you where danger sits — and why severe breathlessness is always a call-now sign.", "'साँस फूलना' लक्षण है, निदान नहीं। इसे पंप, विनिमय सतह या नियंत्रण में बाँटने से पता चलता है खतरा कहाँ है — और गंभीर साँस फूलना हमेशा अभी-कॉल संकेत क्यों है।"],
+    plain: [
+      ["The diaphragm — a dome of muscle under the lungs — flattens when it contracts, enlarging the chest and drawing air in. When it relaxes, air flows out. Rib muscles assist.", "डायाफ्राम — फेफड़ों के नीचे मांसपेशी का गुंबद — संकुचित होने पर चपटा होता है, छाती बड़ी करके हवा अंदर खींचता है। शिथिल होने पर हवा बाहर बहती है। पसली मांसपेशियाँ सहायता करती हैं।"],
+      ["Air ends in millions of tiny sacs, alveoli, wrapped in capillaries. Oxygen crosses into blood; carbon dioxide crosses out. The surface is vast but one cell thin — fast exchange, easy damage.", "हवा लाखों छोटे कोष्ठों, वायुकोषों में पहुँचती है, जो केशिकाओं में लिपटे हैं। ऑक्सीजन खून में जाती है; कार्बन डाइऑक्साइड बाहर। सतह विशाल पर एक कोशिका पतली है — तेज़ विनिमय, आसान क्षति।"],
+      ["Breathing centres in the brainstem tune rate to carbon dioxide and acidity. Exercise raises production, so rate rises. That is control working, not lung failure.", "मस्तिष्क-स्तंभ के श्वसन केंद्र गति कार्बन डाइऑक्साइड और अम्लता के अनुसार समायोजित करते हैं। व्यायाम उत्पादन बढ़ाता है, इसलिए गति बढ़ती है। यह नियंत्रण का काम है, फेफड़े विफलता नहीं।"],
+    ],
+    definition: ["Minute ventilation is breathing rate multiplied by tidal volume. Gas exchange respects partial-pressure gradients: gases move from higher to lower pressure across the alveolar membrane.", "मिनट वेंटिलेशन श्वसन दर गुणा ज्वारीय आयतन है। गैस विनिमय आंशिक-दबाव ढालों का पालन करता है: गैसें वायुकोष झिल्ली के आर-पार ऊँचे से निचले दबाव की ओर जाती हैं।"],
+    anatomy: ["The airway branches like a tree: trachea, bronchi, bronchioles, alveoli. Cartilage rings keep the trachea open; smooth muscle in bronchioles narrows or widens them — the muscle asthma acts on.", "वायुमार्ग पेड़ की तरह शाखा बनाता है: श्वासनली, श्वसनलिकाएँ, सूक्ष्म श्वसनलिकाएँ, वायुकोष। उपास्थि छल्ले श्वासनली खुली रखते हैं; सूक्ष्म नलिकाओं की चिकनी मांसपेशी उन्हें सँकराती या चौड़ी करती है — वह मांसपेशी जिस पर दमा असर करता है।"],
+    causes: [
+      ["Pump failure: weak diaphragm, chest injury, severe obesity limiting expansion.", "पंप विफलता: कमज़ोर डायाफ्राम, छाती चोट, विस्तार सीमित करता गंभीर मोटापा।"],
+      ["Surface failure: pneumonia filling sacs, fluid flooding them in heart failure, scarring in chronic lung disease, smoke damage.", "सतह विफलता: कोष्ठ भरता निमोनिया, हृदय विफलता में जल भरना, दीर्घकालिक फेफड़े रोग में निशान, धूम्रपान क्षति।"],
+      ["Airway failure: narrowing in asthma and chronic obstructive disease, swelling in severe allergy, obstruction by a foreign body.", "वायुमार्ग विफलता: दमा और दीर्घकालिक अवरोधक रोग में सँकरना, गंभीर एलर्जी में सूजन, बाहरी वस्तु से रुकावट।"],
+    ],
+    symptoms: {
+      common: [["Breathlessness after exertion that settles with rest", "विश्राम से ठीक होती मेहनत बाद साँस फूलना"], ["Cough with a cold", "सर्दी के साथ खाँसी"]],
+      lessCommon: [["Wheeze — a musical narrowing sound", "घरघराहट — सँकरे वायुमार्ग की संगीतमय आवाज़"]],
+      serious: [["Breathlessness preventing full sentences", "पूरे वाक्य बोलने से रोकती साँस फूलना"], ["Lips looking blue-grey", "नीले-धूसर होंठ"]],
+      emergency: [["Struggling to breathe with exhaustion, confusion or silence where wheeze was", "थकान, भ्रम या घरघराहट की जगह ख़ामोशी के साथ साँस संघर्ष"], ["Noisy breathing with drooling and inability to swallow", "लार बहने और निगल न पाने के साथ शोरयुक्त साँस"]],
+    },
+    diagnosis: [
+      ["Clinicians first secure safety, then examine chest movement, listen to sounds, and measure oxygen saturation and breathing rate.", "डॉक्टर पहले सुरक्षा सुनिश्चित करते हैं, फिर छाती गति देखते हैं, आवाज़ें सुनते हैं, और ऑक्सीजन संतृप्ति व साँस दर मापते हैं।"],
+      ["Spirometry measures airflow volumes over time; imaging and blood gas tests localise pump versus surface problems.", "स्पाइरोमेट्री समय के साथ वायु प्रवाह आयतन मापती है; इमेजिंग और रक्त गैस जाँच पंप बनाम सतह समस्या स्थान तय करती है।"],
+    ],
+    treatment: [
+      ["Treatment targets the failing part: open narrowed airways, drain fluid, treat infection, support oxygen. Severe breathlessness needs emergency care first — students do not titrate oxygen at home.", "इलाज बिगड़ते हिस्से को लक्षित करता है: सँकरे वायुमार्ग खोलना, तरल निकालना, संक्रमण इलाज, ऑक्सीजन समर्थन। गंभीर साँस फूलने को पहले आपातकालीन देखभाल चाहिए — विद्यार्थी घर पर ऑक्सीजन समायोजित नहीं करते।"],
+    ],
+    prevention: [
+      ["Do not smoke; avoid smoke exposure for children.", "धूम्रपान न करें; बच्चों को धुएँ से बचाएँ।"],
+      ["Vaccinate against influenza and pneumonia where advised; exercise regularly.", "जहाँ सलाह हो वहाँ फ्लू और निमोनिया टीकाकरण कराएँ; नियमित व्यायाम करें।"],
+    ],
+    doNow: [
+      ["Severe breathlessness: sit the person upright, loosen tight clothing, call emergency now.", "गंभीर साँस फूलना: व्यक्ति को सीधा बिठाएँ, तंग कपड़े ढीले करें, अभी आपातकाल बुलाएँ।"],
+      ["Note whether speech is cut into phrases — that grades severity faster than any number.", "नोट करें कि बोली वाक्यांशों में कटी है या नहीं — यह गंभीरता किसी संख्या से तेज़ बताता है।"],
+    ],
+    avoid: [
+      ["Do not give another person's inhaler or medicine.", "दूसरे व्यक्ति का इन्हेलर या दवा न दें।"],
+      ["Do not make a severely breathless person lie flat or walk to the vehicle.", "गंभीर साँस फूलने वाले को लिटाएँ या वाहन तक चलवाएँ नहीं।"],
+    ],
+    scenario: {
+      title: ["Sentences shrink to words", "वाक्य शब्दों में सिकुड़ जाते हैं"],
+      body: ["A man with asthma can only speak two or three words at a time, shoulders rising with each breath, lips dusky. His pump and airways are both failing. This is a call-now emergency, not a wait-for-the-inhaler moment.", "दमा वाले व्यक्ति केवल दो-तीन शब्द एक बार में बोल पाता है, हर साँस के साथ कंधे उठते हैं, होंठ धूसर हैं। उसका पंप और वायुमार्ग दोनों बिगड़ रहे हैं। यह अभी-कॉल आपातकाल है, इन्हेलर के इंतज़ार का क्षण नहीं।"],
+      takeaway: ["Speech fragmentation plus accessory-muscle effort marks severe breathlessness. Call emergency first.", "बोली का टूटना और सहायक मांसपेशी प्रयास गंभीर साँस फूलना दर्शाता है। पहले आपातकाल बुलाएँ।"],
+    },
+    terms: [
+      { term: ["Diaphragm", "डायाफ्राम"], meaning: ["Muscle dome that drives most breathing.", "मांसपेशी गुंबद जो अधिकांश साँस चलाता है।"] },
+      { term: ["Alveoli", "वायुकोष"], meaning: ["Tiny air sacs where gases exchange with blood.", "छोटे वायु कोष्ठ जहाँ गैसें खून से विनिमय करती हैं।"] },
+      { term: ["Wheeze", "घरघराहट"], meaning: ["Musical sound from narrowed airways.", "सँकरे वायुमार्गों से संगीतमय आवाज़।"] },
+      { term: ["Spirometry", "स्पाइरोमेट्री"], meaning: ["Breathing test measuring airflow volumes.", "वायु प्रवाह आयतन मापने वाला श्वसन परीक्षण।"] },
+    ],
+    takeaways: [
+      ["Diaphragm pumps, alveoli exchange, brainstem controls.", "डायाफ्राम पंप करता है, वायुकोष विनिमय करते हैं, मस्तिष्क-स्तंभ नियंत्रित करता है।"],
+      ["Breathlessness sorted by pump, surface or airway locates the danger.", "पंप, सतह या वायुमार्ग से बाँटी साँस फूलना खतरा स्थान तय करती है।"],
+      ["Broken sentences and shoulder-lifting effort mean call now.", "टूटे वाक्य और कंधे उठाने वाला प्रयास का अर्थ है अभी कॉल करें।"],
+    ],
+    quiz: [
+      mc(["The diaphragm flattens when it contracts. This…", "डायाफ्राम संकुचित होने पर चपटा होता है। इससे…"], [["Draws air into the lungs", "फेफड़ों में हवा खिंचती है"], ["Pushes air out", "हवा बाहर धकेलती है"], ["Stops gas exchange", "गैस विनिमय रोकता है"], ["Closes the airways", "वायुमार्ग बंद करता है"]], 0, ["Enlarging the chest lowers its pressure, drawing air in — inspiration.", "छाती बड़ी करने से दबाव घटता है, हवा अंदर खिंचती है — श्वसन।"], [["Correct.", "सही।"], ["Relaxation and recoil push air out.", "शिथिलता और प्रत्यास्थता हवा बाहर धकेलती है।"], ["Exchange continues across alveoli throughout.", "वायुकोषों पर विनिमय हर समय चलता है।"], ["The diaphragm moves the chest, not the airway walls.", "डायाफ्राम छाती हिलाता है, वायुमार्ग दीवारें नहीं।"]]),
+      matchQ(["Match the failure to its example.", "विफलता को उसके उदाहरण से मिलाएँ।"], [{ left: ["Pump failure", "पंप विफलता"], right: ["Chest injury limiting expansion", "विस्तार सीमित करती छाती चोट"] }, { left: ["Surface failure", "सतह विफलता"], right: ["Pneumonia filling alveoli", "वायुकोष भरता निमोनिया"] }, { left: ["Airway narrowing", "वायुमार्ग सँकरना"], right: ["Asthma tightening bronchioles", "सूक्ष्म नलिकाएँ कसता दमा"] }, { left: ["Control change", "नियंत्रण बदलाव"], right: ["Faster breathing during exercise", "व्यायाम में तेज़ साँस"] }], ["Pump, surface, airway and control failures present differently and are treated differently.", "पंप, सतह, वायुमार्ग और नियंत्रण विफलताएँ अलग दिखती हैं और अलग इलाज पाती हैं।"]),
+      multi(["Which signs mark severe breathlessness? Select all that apply.", "कौन से संकेत गंभीर साँस फूलना दर्शाते हैं? सभी चुनें।"], [["Speaking only in short phrases", "केवल छोटे वाक्यांशों में बोलना"], ["Shoulders lifting with each breath", "हर साँस के साथ कंधे उठना"], ["Dusky or blue lips", "धूसर या नीले होंठ"], ["Breathless only after a sprint, settling quickly", "केवल दौड़ बाद साँस फूलना, जल्दी ठीक"]], [0, 1, 2], ["Fragmented speech, accessory-muscle effort and dusky lips signal severe respiratory distress.", "टूटी बोली, सहायक मांसपेशी प्रयास और धूसर होंठ गंभीर श्वसन संकट दर्शाते हैं।"]),
+      scenarioQ(["A child is silent, exhausted and cannot speak, where wheezing was heard earlier. Best action?", "एक बच्चा शांत, थका हुआ है और बोल नहीं पा रहा, जहाँ पहले घरघराहट सुनाई दी थी। सर्वोत्तम कदम?"], [["Wait — silence means it passed", "रुकें — ख़ामोशी का अर्थ गुज़र गया"], ["Call emergency now; a quiet chest in severe asthma is ominous", "अभी आपातकाल बुलाएँ; गंभीर दमे में शांत छाती ख़तरनाक है"], ["Give a home remedy drink", "घरेलू पेय दें"], ["Make the child lie flat to rest", "बच्चे को आराम के लिए लिटाएँ"]], 1, ["Loss of wheeze with exhaustion can mean airflow too low to make sound. Emergency first.", "थकान के साथ घरघराहट समाप्ति का अर्थ हो सकता है प्रवाह आवाज़ बनाने के लिए बहुत कम। पहले आपातकाल।"], [["Silence here is deterioration, not recovery.", "यहाँ ख़ामोशी सुधार नहीं, बिगाड़ है।"], ["Correct.", "सही।"], ["No drink treats failing airflow.", "कोई पेय बिगड़ता प्रवाह ठीक नहीं करता।"], ["Upright posture eases breathing; flat worsens it.", "सीधी स्थिति साँस आसान करती है; लेटना बिगाड़ता है।"]]),
+      fill(["The tiny air sacs where oxygen enters blood are the ____.", "छोटे वायु कोष्ठ जहाँ ऑक्सीजन खून में जाती है वे ____ हैं।"], ["alveoli", "वायुकोष"], ["Millions of alveoli give a vast, thin exchange surface.", "लाखों वायुकोष विशाल पतली विनिमय सतह देते हैं।"]),
+    ],
+    sourceIds: ["who-asthma", "nhs-conditions", "medlineplus"],
+    tags: ["breathing", "diaphragm", "alveoli", "gas exchange", "sans", "साँस", "श्वसन"],
+    readingMinutes: 8,
+  },
+  {
+    id: "nervous-system-map",
+    moduleId: "m7",
+    title: ["Brain, cord and nerves: the body's network", "मस्तिष्क, मेरुदंड और तंत्रिकाएँ: शरीर का नेटवर्क"],
+    summary: ["One control tower, one cable, and a web of local lines — damage location explains the symptom pattern.", "एक नियंत्रण मीनार, एक केबल, और स्थानीय लाइनों का जाल — क्षति का स्थान लक्षण पैटर्न समझाता है।"],
+    objectives: [
+      ["Divide the nervous system into central and peripheral parts.", "तंत्रिका तंत्र को केंद्रीय और परिधीय भागों में बाँटें।"],
+      ["Explain a neuron's signal in simple terms.", "न्यूरॉन के संकेत को सरल शब्दों में समझाएँ।"],
+      ["Connect lesion site to symptom pattern.", "क्षति स्थल को लक्षण पैटर्न से जोड़ें।"],
+      ["Name senses, movement and autonomic jobs handled automatically.", "इंद्रियों, गति और स्वचालित कार्य बताएँ जो स्वतः संभाले जाते हैं।"],
+    ],
+    whyItMatters: ["Weakness on one side, numbness in one patch, or loss across both legs are different maps pointing to different sites. Reading the pattern helps you describe it accurately to responders.", "एक तरफ़ कमज़ोरी, एक जगह सुन्नता, या दोनों टाँगों में हानि — अलग नक्शे अलग स्थलों की ओर इशारा करते हैं। पैटर्न पढ़ने से आप राहतकर्मियों को सटीक वर्णन कर पाते हैं।"],
+    plain: [
+      ["The brain and spinal cord form the central nervous system — the control tower and main cable. Nerves branching out to skin, muscle and organs are the peripheral system: local lines carrying signals both ways.", "मस्तिष्क और मेरुदंड केंद्रीय तंत्रिका तंत्र बनाते हैं — नियंत्रण मीनार और मुख्य केबल। त्वचा, मांसपेशी और अंगों तक शाखाएँ बनाने वाली तंत्रिकाएँ परिधीय तंत्र हैं: दोनों ओर संकेत ले जाने वाली स्थानीय लाइनें।"],
+      ["A neuron sends an electrical pulse down its axon; at the junction it releases chemical messengers (neurotransmitters) that excite or calm the next cell. Speed comes from insulation — myelin wrapping like plastic on wire.", "न्यूरॉन अपने अक्षतंतु से विद्युत स्पंद भेजता है; जंक्शन पर यह रासायनिक संदेशवाहक (न्यूरोट्रांसमीटर) छोड़ता है जो अगली कोशिका को उत्तेजित या शांत करते हैं। गति इन्सुलेशन से आती है — तार पर प्लास्टिक जैसी माइलिन परत।"],
+      ["Some jobs run automatically: heart rate, digestion, pupil size and sweating are autonomic work, adjusted without thought. Voluntary movement and sensation use the lines you control.", "कुछ काम स्वतः चलते हैं: हृदय दर, पाचन, पुतली आकार और पसीना स्वायत्त काम हैं, बिना सोच समायोजित। ऐच्छिक गति और संवेदना उन लाइनों का उपयोग करती हैं जिन्हें आप नियंत्रित करते हैं।"],
+    ],
+    definition: ["The nervous system senses, integrates and responds. Sensory neurons carry information inward; motor neurons carry commands outward; interneurons within the centre form circuits for reflexes, learning and thought.", "तंत्रिका तंत्र महसूस करता है, एकीकृत करता है और जवाब देता है। संवेदी न्यूरॉन जानकारी अंदर लाते हैं; गति न्यूरॉन बाहर आदेश ले जाते हैं; केंद्र के भीतर अंतर-न्यूरॉन प्रतिवर्तों, सीख और विचार के परिपथ बनाते हैं।"],
+    anatomy: ["The brain divides into cerebrum (thinking, voluntary movement), cerebellum (balance and fine coordination) and brainstem (breathing, arousal, autonomic control). The cord runs protected inside the spine, exiting nerves at each level.", "मस्तिष्क प्रमस्तिष्क (सोच, ऐच्छिक गति), अनुमस्तिष्क (संतुलन और सूक्ष्म समन्वय) और मस्तिष्क-स्तंभ (साँस, जागरूकता, स्वायत्त नियंत्रण) में बँटता है। मेरुदंड रीढ़ के भीतर सुरक्षित चलता है, हर स्तर पर तंत्रिकाएँ निकलती हैं।"],
+    causes: [
+      ["Blood-supply failure (stroke), infection of coverings, trauma, compression and degenerative change each injure different links.", "रक्त आपूर्ति विफलता (स्ट्रोक), आवरणों का संक्रमण, आघात, दबाव और अपकर्षक बदलाव अलग-अलग कड़ियाँ घायल करते हैं।"],
+      ["Insulation loss (demyelination) slows signals without destroying the wire — weakness and sensory change follow the affected tracts.", "इन्सुलेशन हानि (माइलिन क्षय) तार नष्ट किए बिना संकेत धीमा करता है — कमज़ोरी और संवेदी बदलाव प्रभावित मार्गों के अनुसार होते हैं।"],
+    ],
+    symptoms: {
+      common: [["Headache", "सिरदर्द"], ["Tingling in fingers or toes", "उँगलियों या पैर की उँगलियों में झुनझुनी"]],
+      lessCommon: [["Loss of smell or taste in one context", "एक संदर्भ में गंध या स्वाद हानि"]],
+      serious: [["One-sided weakness", "एकतरफ़ा कमज़ोरी"], ["Vision loss in one eye", "एक आँख में दृष्टि हानि"]],
+      emergency: [["Face droop with arm weakness and speech change", "बोली बदलाव के साथ चेहरे का लटकना और बाँह कमज़ोरी"], ["Sudden severe headache unlike any before", "पहले से अलग अचानक गंभीर सिरदर्द"], ["Repeated seizures", "बार-बार दौरे"]],
+    },
+    diagnosis: [
+      ["Neurological examination maps strength, sensation, reflexes, coordination and speech to a site: brain, cord, nerve or muscle.", "तंत्रिका परीक्षण शक्ति, संवेदना, प्रतिवर्त, समन्वय और बोली को स्थल से मिलाता है: मस्तिष्क, मेरुदंड, तंत्रिका या मांसपेशी।"],
+      ["Imaging pictures structure; electrical studies (nerve conduction, EEG) measure signal traffic. Neither replaces the examination pattern.", "इमेजिंग संरचना की तस्वीर बनाता है; विद्युत अध्ययन (तंत्रिका संचालन, ईईजी) संकेत यातायात मापते हैं। कोई भी परीक्षण पैटर्न का विकल्प नहीं है।"],
+    ],
+    treatment: [
+      ["Treatment targets the link: restore blood flow fast in stroke, relieve pressure, treat infection, protect the cord after trauma. Time-critical brain problems are hospital emergencies.", "इलाज कड़ी को लक्षित करता है: स्ट्रोक में तेज़ी से रक्त प्रवाह बहाल करना, दबाव घटाना, संक्रमण इलाज, आघात बाद मेरुदंड सुरक्षा। समय-महत्वपूर्ण मस्तिष्क समस्याएँ अस्पताल आपातकाल हैं।"],
+    ],
+    prevention: [
+      ["Control pressure, sugar and lipids; do not smoke — brain vessels share the body's risks.", "दबाव, शर्करा और वसा नियंत्रित करें; धूम्रपान न करें — मस्तिष्क वाहिकाएँ शरीर के जोखिम साझा करती हैं।"],
+      ["Protect the head: helmets, seatbelts and fall-proofing at home.", "सिर की रक्षा करें: हेलमेट, सीटबेल्ट और घर में गिरना-रोधी व्यवस्था।"],
+    ],
+    doNow: [
+      ["Sudden face, arm or speech change: note the time, call emergency now.", "अचानक चेहरा, बाँह या बोली बदलाव: समय नोट करें, अभी आपातकाल बुलाएँ।"],
+      ["Describe weakness by side and patch: one arm, one leg, both legs, fingertip area.", "कमज़ोरी को तरफ़ और स्थान से बताएँ: एक बाँह, एक टाँग, दोनों टाँगें, उँगली क्षेत्र।"],
+    ],
+    avoid: [
+      ["Do not wait for a stroke symptom to 'pass' before calling.", "स्ट्रोक लक्षण के 'गुज़रने' का कॉल से पहले इंतज़ार न करें।"],
+      ["Do not move a person with suspected neck or spine injury unnecessarily.", "संदिग्ध गर्दन या रीढ़ चोट वाले को अनावश्यक न हिलाएँ।"],
+    ],
+    scenario: {
+      title: ["The pattern points to the site", "पैटर्न स्थल की ओर इशारा करता है"],
+      body: ["A woman develops sudden right face droop, right arm weakness and slurred speech over minutes. The pattern — one-sided, brain-level signs — points to the left brain, not to a limb nerve. Minutes matter for the brain's blood supply.", "एक महिला में मिनटों में अचानक दायाँ चेहरा लटकना, दाएँ बाँह कमज़ोरी और अस्पष्ट बोली होती है। पैटर्न — एकतरफ़ा, मस्तिष्क-स्तर संकेत — बाएँ मस्तिष्क की ओर इशारा करता है, किसी अंग तंत्रिका की ओर नहीं। मस्तिष्क की रक्त आपूर्ति के लिए मिनट मायने रखते हैं।"],
+      takeaway: ["One-sided face-arm-speech change is a brain emergency until proven otherwise. Note time, call now.", "एकतरफ़ा चेहरा-बाँह-बोली बदलाव साबित होने तक मस्तिष्क आपातकाल है। समय नोट करें, अभी कॉल करें।"],
+    },
+    terms: [
+      { term: ["Neuron", "न्यूरॉन"], meaning: ["Nerve cell that sends electrical and chemical signals.", "तंत्रिका कोशिका जो विद्युत और रासायनिक संकेत भेजती है।"] },
+      { term: ["Central nervous system", "केंद्रीय तंत्रिका तंत्र"], meaning: ["Brain and spinal cord.", "मस्तिष्क और मेरुदंड।"] },
+      { term: ["Peripheral nerves", "परिधीय तंत्रिकाएँ"], meaning: ["Lines carrying signals between centre and body.", "केंद्र और शरीर के बीच संकेत ले जाने वाली लाइनें।"] },
+      { term: ["Myelin", "माइलिन"], meaning: ["Insulating wrap that speeds signal travel.", "इन्सुलेटिंग परत जो संकेत यात्रा तेज़ करती है।"] },
+    ],
+    takeaways: [
+      ["Centre decides, periphery carries, autonomic runs in background.", "केंद्र निर्णय करता है, परिधि ले जाती है, स्वायत्त पृष्ठभूमि में चलता है।"],
+      ["Symptom pattern localises the lesion: side and patch are diagnostic gold.", "लक्षण पैटर्न क्षति स्थान तय करता है: तरफ़ और स्थान निदान सोना है।"],
+      ["Sudden one-sided weakness or speech change is always an emergency call.", "अचानक एकतरफ़ा कमज़ोरी या बोली बदलाव हमेशा आपातकालीन कॉल है।"],
+    ],
+    quiz: [
+      mc(["Sudden right-sided face droop, arm weakness and slurred speech most likely localise to…", "अचानक दाएँ चेहरा लटकना, बाँह कमज़ोरी और अस्पष्ट बोली सबसे संभावित स्थान है…"], [["Left brain", "बायाँ मस्तिष्क"], ["Right leg nerve", "दाएँ टाँग तंत्रिका"], ["Skin receptors", "त्वचा रिसेप्टर"], ["Stomach lining", "पेट की परत"]], 0, ["One-sided brain-level signs point to the opposite cerebral hemisphere.", "एकतरफ़ा मस्तिष्क-स्तर संकेत विपरीत प्रमस्तिष्क गोलार्ध की ओर इशारा करते हैं।"], [["Correct.", "सही।"], ["A leg nerve cannot droop a face or slur speech.", "टाँग तंत्रिका चेहरा नहीं लटका सकती या बोली अस्पष्ट नहीं कर सकती।"], ["Skin receptors report sensation; they do not produce speech.", "त्वचा रिसेप्टर संवेदना बताते हैं; बोली नहीं बनाते।"], ["Digestive lining is unrelated to speech control.", "पाचन परत बोली नियंत्रण से असंबंधित है।"]]),
+      matchQ(["Match the division to its parts.", "विभाजन को उसके हिस्सों से मिलाएँ।"], [{ left: ["Central system", "केंद्रीय तंत्र"], right: ["Brain and spinal cord", "मस्तिष्क और मेरुदंड"] }, { left: ["Peripheral system", "परिधीय तंत्र"], right: ["Nerves to limbs and organs", "अंगों और तंत्रिकाओं तक तंत्रिकाएँ"] }, { left: ["Autonomic work", "स्वायत्त कार्य"], right: ["Heart rate, digestion, sweating", "हृदय दर, पाचन, पसीना"] }, { left: ["Myelin", "माइलिन"], right: ["Insulation speeding signals", "संकेत तेज़ करता इन्सुलेशन"] }], ["Brain plus cord are central; branching nerves are peripheral; autonomic jobs run automatically; myelin speeds conduction.", "मस्तिष्क और मेरुदंड केंद्रीय हैं; शाखा तंत्रिकाएँ परिधीय हैं; स्वायत्त काम स्वतः चलते हैं; माइलिन संचालन तेज़ करता है।"]),
+      multi(["Which are emergency neurological signs? Select all that apply.", "कौन से आपातकालीन तंत्रिका संकेत हैं? सभी चुनें।"], [["Sudden face droop with speech change", "बोली बदलाव के साथ अचानक चेहरा लटकना"], ["Sudden severe headache, worst ever", "अचानक गंभीर सिरदर्द, अब तक का सबसे बुरा"], ["Mild fingertip tingling after leaning on an elbow", "कोहनी पर झुकने बाद हल्की उँगली झुनझुनी"], ["Repeated seizures", "बार-बार दौरे"]], [0, 1, 3], ["Sudden focal signs, thunderclap headache and repeated seizures are emergencies. Brief pressure tingling usually resolves.", "अचानक स्थानीय संकेत, चमक-सिरदर्द और बार-बार दौरे आपातकाल हैं। दबाव की संक्षिप्त झुनझुनी आमतौर पर ठीक होती है।"]),
+      sequenceQ(["Order signal flow for a voluntary movement.", "ऐच्छिक गति के लिए संकेत प्रवाह क्रम रखें।"], [["Brain issues command", "मस्तिष्क आदेश जारी करता है"], ["Motor nerve carries it outward", "गति तंत्रिका बाहर ले जाती है"], ["Muscle contracts", "मांसपेशी संकुचित होती है"]], ["Command flows centre-outward to muscle; sensory reports flow inward.", "आदेश केंद्र से बाहर मांसपेशी तक बहता है; संवेदी रिपोर्ट अंदर बहती है।"]),
+      fill(["The insulating wrap that speeds nerve signals is ____.", "तंत्रिका संकेत तेज़ करने वाली इन्सुलेटिंग परत ____ है।"], ["myelin", "माइलिन"], ["Myelin lets signals jump between nodes, covering distance far faster.", "माइलिन संकेतों को नोडों के बीच कूदने देता है, दूरी कहीं तेज़ तय होती है।"]),
+    ],
+    sourceIds: ["nhs-stroke", "medlineplus", "who-cvd"],
+    tags: ["nervous system", "brain", "neuron", "myelin", "tantrika", "तंत्रिका तंत्र", "मस्तिष्क"],
+    readingMinutes: 8,
+  },
+  {
+    id: "digestive-journey",
+    moduleId: "m6",
+    title: ["The digestive journey: from bite to building blocks", "पाचन यात्रा: कौर से निर्माण खंडों तक"],
+    summary: ["A muscular tube plus helper glands turns food into absorbable pieces — and warns loudly when the tube is blocked or inflamed.", "मांसपेशीय नली और सहायक ग्रंथियाँ भोजन को अवशोषण योग्य टुकड़ों में बदलती हैं — और नली अवरुद्ध या सूजन होने पर ज़ोर से चेतावनी देती हैं।"],
+    objectives: [
+      ["Trace food from mouth to large intestine.", "भोजन का मुँह से बड़ी आंत तक पता लगाएँ।"],
+      ["Name the helper glands and their juices.", "सहायक ग्रंथियाँ और उनके रस बताएँ।"],
+      ["Explain absorption in the small intestine.", "छोटी आंत में अवशोषण समझाएँ।"],
+      ["List digestive warning signs.", "पाचन चेतावनी संकेत सूचीबद्ध करें।"],
+    ],
+    whyItMatters: ["Vomiting, severe pain, blood and inability to pass stool or gas separate 'wait and watch' from surgical emergencies. Knowing the tube's route tells you why pain location matters.", "उल्टी, गंभीर दर्द, खून और मल या गैस न निकल पाना 'रुको और देखो' को शल्य आपातकालों से अलग करते हैं। नली का मार्ग जानने से पता चलता है दर्द स्थान क्यों मायने रखता है।"],
+    plain: [
+      ["Digestion begins in the mouth: teeth grind, saliva moistens and starts starch breakdown. The tongue pushes the bolus to the oesophagus, whose muscles squeeze it downward even when you lie flat.", "पाचन मुँह में शुरू होता है: दाँत पीसते हैं, लार गीला करती है और स्टार्च तोड़ना शुरू करती है। जीभ कौर को अन्ननली में धकेलती है, जिसकी मांसपेशियाँ लेटे होने पर भी उसे नीचे दबाती हैं।"],
+      ["The stomach churns food with acid and enzymes into a soup called chyme. The small intestine, lined with finger-like villi, absorbs nutrients into blood. Helper glands — liver bile, gallbladder storage, pancreatic enzymes — join at the top of the small intestine.", "पेट भोजन को अम्ल और एंज़ाइम से काइम नामक सूप में मथता है। छोटी आंत, उँगली-जैसे विली से अस्तरित, पोषक तत्व खून में अवशोषित करती है। सहायक ग्रंथियाँ — लिवर पित्त, पित्ताशय भंडारण, अग्न्याशय एंज़ाइम — छोटी आंत के शीर्ष पर जुड़ती हैं।"],
+      ["The large intestine reclaims water and salts, houses helpful bacteria (the microbiome), and forms stool for expulsion. What is not absorbed is prepared for exit, not recycled indefinitely.", "बड़ी आंत पानी और लवण पुनः प्राप्त करती है, सहायक जीवाणुओं (माइक्रोबायोम) को रखती है, और निकालने के लिए मल बनाती है। जो अवशोषित नहीं होता वह निकासी के लिए तैयार होता है, अनंत पुनर्चक्र के लिए नहीं।"],
+    ],
+    definition: ["Digestion is mechanical breakdown plus chemical breakdown plus absorption. The gut also senses danger — stretching, chemicals and infection trigger pain, vomiting and diarrhoea as protective responses.", "पाचन यांत्रिक विघटन, रासायनिक विघटन और अवशोषण है। आंत खतरा भी भाँपती है — खिंचाव, रसायन और संक्रमण सुरक्षा प्रतिक्रियाओं के रूप में दर्द, उल्टी और दस्त उत्पन्न करते हैं।"],
+    anatomy: ["Liver sits top-right, gallbladder tucked beneath it storing bile; pancreas lies behind the stomach. The appendix is a small pouch off the first part of the large intestine, right-lower abdomen — the classic appendicitis site.", "लिवर ऊपर-दाएँ बैठता है, पित्ताशय उसके नीचे पित्त संग्रह करता है; अग्न्याशय पेट के पीछे है। अपेंडिक्स बड़ी आंत के पहले हिस्से से बना छोटा थैला है, दाएँ-निचले पेट में — क्लासिक अपेंडिसाइटिस स्थल।"],
+    causes: [
+      ["Infection, food toxins, obstruction, inflammation, stones, ulcers and tumours each disrupt a different segment.", "संक्रमण, खाद्य विष, रुकावट, सूजन, पथरी, अल्सर और ट्यूमर अलग-अलग खंड बिगाड़ते हैं।"],
+      ["Acid-related injury occurs where lining protection fails — stomach and gullet — producing burning pain and reflux.", "अम्ल-संबंधी क्षति वहाँ होती है जहाँ परत सुरक्षा विफल होती है — पेट और अन्ननली — जलन दर्द और रिफ्लक्स बनाती है।"],
+    ],
+    symptoms: {
+      common: [["Indigestion and burping after meals", "भोजन बाद अपच और डकारें"], ["Loose stool in gastroenteritis", "गैस्ट्रोएंटेराइटिस में ढीला मल"]],
+      lessCommon: [["Bad breath with tooth decay", "दाँत सड़ने के साथ साँस दुर्गंध"]],
+      serious: [["Persistent vomiting", "लगातार उल्टी"], ["Blood in stool or vomit", "मल या उल्टी में खून"], ["Unexplained weight loss", "बिना कारण वज़न घटना"]],
+      emergency: [["Severe rigid abdominal pain", "गंभीर कड़ी पेट दर्द"], ["Vomiting with inability to pass stool or gas", "मल या गैस न निकलने के साथ उल्टी"], ["Fainting with abdominal pain", "पेट दर्द के साथ बेहोशी"]],
+    },
+    diagnosis: [
+      ["History localises the segment: swallowing trouble points gullet-ward, right-upper pain to liver/gallbladder, right-lower pain to appendix territory.", "इतिहास खंड स्थान तय करता है: निगलने की दिक़्क़त अन्ननली की ओर, दाएँ-ऊपरी दर्द लिवर/पित्ताशय, दाएँ-निचला दर्द अपेंडिक्स क्षेत्र।"],
+      ["Blood counts, liver and pancreatic enzymes, stool tests and imaging (ultrasound first for gallbladder) define the fault; endoscopy views the upper tube directly.", "रक्त गणना, लिवर और अग्न्याशय एंज़ाइम, मल परीक्षण और इमेजिंग (पित्ताशय के लिए पहले अल्ट्रासाउंड) दोष परिभाषित करते हैं; एंडोस्कोपी ऊपरी नली सीधे देखती है।"],
+    ],
+    treatment: [
+      ["Treatment follows the segment and cause: fluids and rest for gastroenteritis, acid suppression for reflux/ulcer, surgery for obstruction or appendicitis. Categories only — no civilian prescribing.", "इलाज खंड और कारण के अनुसार: गैस्ट्रोएंटेराइटिस के लिए तरल और आराम, रिफ्लक्स/अल्सर के लिए अम्ल दमन, रुकावट या अपेंडिसाइटिस के लिए सर्जरी। केवल श्रेणियाँ — नागरिक नुस्ख़े नहीं।"],
+    ],
+    prevention: [
+      ["Safe water, hand hygiene and thoroughly cooked fresh food prevent most gut infections.", "सुरक्षित पानी, हाथ स्वच्छता और अच्छी तरह पका ताज़ा भोजन अधिकांश आंत संक्रमण रोकते हैं।"],
+      ["Do not ignore persistent indigestion with weight loss, blood or swallowing difficulty.", "वज़न घटना, खून या निगल दिक़्क़त के साथ लगातार अपच नज़रअंदाज़ न करें।"],
+    ],
+    doNow: [
+      ["Severe abdominal pain with rigidity, vomiting blood or fainting: call emergency now, keep the person nil-by-mouth if surgery may be needed and follow dispatcher advice.", "कड़ापन, खून उल्टी या बेहोशी के साथ गंभीर पेट दर्द: अभी आपातकाल बुलाएँ, सर्जरी संभव हो तो व्यक्ति को मुँह से खाली रखें और डिस्पैचर सलाह मानें।"],
+      ["For mild diarrhoea in a well adult, fluids and hygiene come first; worsening changes the plan.", "स्वस्थ वयस्क में हल्के दस्त के लिए तरल और स्वच्छता पहले; बिगड़ना योजना बदलता है।"],
+    ],
+    avoid: [
+      ["Do not take strong painkillers repeatedly to mask severe abdominal pain before assessment.", "जाँच से पहले गंभीर पेट दर्द छिपाने के लिए बार-बार तेज़ दर्दनिवारक न लें।"],
+      ["Do not give food or drink to a rigid, severely painful abdomen awaiting surgical review.", "शल्य समीक्षा की प्रतीक्षा में कड़े गंभीर दर्द वाले पेट को भोजन-पेय न दें।"],
+    ],
+    scenario: {
+      title: ["Pain that moves and settles low-right", "दर्द जो सरककर दाएँ-नीचे टिकता है"],
+      body: ["A teenager's pain begins around the navel, then after hours settles in the right-lower abdomen with fever and loss of appetite. The journey of pain across segments is itself information.", "एक किशोर का दर्द नाभि के आसपास शुरू होता है, फिर घंटों बाद बुखार और भूख हानि के साथ दाएँ-निचले पेट में टिकता है। खंडों में दर्द की यात्रा स्वयं जानकारी है।"],
+      takeaway: ["Migrating pain to the right-lower abdomen with fever needs same-day surgical assessment.", "बुखार के साथ दाएँ-निचले पेट सरकता दर्द उसी दिन शल्य जाँच चाहता है।"],
+    },
+    terms: [
+      { term: ["Chyme", "काइम"], meaning: ["Soup-like partly digested food leaving the stomach.", "पेट से निकलता सूप-जैसा आ partially पचा भोजन।"] },
+      { term: ["Villi", "विली"], meaning: ["Finger-like projections absorbing nutrients in small intestine.", "छोटी आंत में पोषक अवशोषित करने वाले उँगली-जैसे उभार।"] },
+      { term: ["Bile", "पित्त"], meaning: ["Liver juice emulsifying fat, stored in gallbladder.", "वसा घोलने वाला लिवर रस, पित्ताशय में संचित।"] },
+      { term: ["Microbiome", "माइक्रोबायोम"], meaning: ["Helpful gut bacteria living mostly in the large intestine.", "मुख्यतः बड़ी आंत में रहने वाले सहायक आंत जीवाणु।"] },
+    ],
+    takeaways: [
+      ["Mouth → gullet → stomach → small intestine (absorb) → large intestine (reclaim water).", "मुँह → अन्ननली → पेट → छोटी आंत (अवशोषण) → बड़ी आंत (पानी पुनःप्राप्ति)।"],
+      ["Helpers join downstream: bile and pancreatic juices enter at the small intestine's top.", "सहायक नीचे जुड़ते हैं: पित्त और अग्न्याशय रस छोटी आंत के शीर्ष पर प्रवेश करते हैं।"],
+      ["Rigid pain, blood, persistent vomiting or no stool/gas are emergency-grade signs.", "कड़ा दर्द, खून, लगातार उल्टी या मल/गैस न निकलना आपात-स्तर संकेत हैं।"],
+    ],
+    quiz: [
+      sequenceQ(["Order the digestive journey.", "पाचन यात्रा का क्रम रखें।"], [["Mouth: teeth and saliva", "मुँह: दाँत और लार"], ["Stomach: churns with acid", "पेट: अम्ल से मंथन"], ["Small intestine: absorbs nutrients", "छोटी आंत: पोषक अवशोषण"], ["Large intestine: reclaims water", "बड़ी आंत: पानी पुनःप्राप्ति"]], ["Grind, churn, absorb, reclaim — each segment adds its step.", "पीसें, मथें, अवशोषित करें, पुनःप्राप्त करें — हर खंड अपना चरण जोड़ता है।"]),
+      mc(["Pain beginning at the navel then settling right-lower with fever most classically suggests…", "नाभि से शुरू होकर बुखार के साथ दाएँ-नीचे टिकने वाला दर्द सबसे क्लासिक रूप से संकेत देता है…"], [["Appendicitis territory", "अपेंडिसाइटिस क्षेत्र"], ["Simple indigestion", "साधारण अपच"], ["Muscle strain only", "केवल मांसपेशी खिंचाव"], ["Tooth decay", "दाँत सड़न"]], 0, ["Migrating pain to the right-lower abdomen is the classic appendicitis story and needs prompt surgical assessment.", "दाएँ-निचले पेट सरकता दर्द क्लासिक अपेंडिसाइटिस कहानी है और तुरंत शल्य जाँच चाहता है।"], [["Correct.", "सही।"], ["Indigestion does not typically migrate low-right with fever.", "अपच आमतौर पर बुखार के साथ दाएँ-नीचे नहीं सरकता।"], ["Strain does not cause fever or appetite loss like this.", "खिंचाव इस तरह बुखार या भूख हानि नहीं करता।"], ["Dental decay is anatomically unrelated.", "दाँत सड़न शारीरिक रूप से असंबंधित है।"]]),
+      matchQ(["Match the helper to its juice.", "सहायक को उसके रस से मिलाएँ।"], [{ left: ["Liver", "लिवर"], right: ["Makes bile", "पित्त बनाता है"] }, { left: ["Gallbladder", "पित्ताशय"], right: ["Stores bile", "पित्त संग्रह करता है"] }, { left: ["Pancreas", "अग्न्याशय"], right: ["Enzymes for all food types", "सभी भोजन प्रकारों के एंज़ाइम"] }, { left: ["Salivary glands", "लार ग्रंथियाँ"], right: ["Moisten and start starch breakdown", "गीला करती हैं और स्टार्च तोड़ना शुरू करती हैं"] }], ["Liver makes bile, gallbladder stores it, pancreas supplies broad enzymes, saliva begins digestion in the mouth.", "लिवर पित्त बनाता है, पित्ताशय संग्रह करता है, अग्न्याशय विस्तृत एंज़ाइम देता है, लार मुँह में पाचन शुरू करती है।"]),
+      multi(["Which abdominal presentations need emergency assessment? Select all that apply.", "कौन सी पेट प्रस्तुतियाँ आपातकालीन जाँच चाहती हैं? सभी चुनें।"], [["Rigid severe pain", "कड़ा गंभीर दर्द"], ["Vomiting blood", "खून उल्टी"], ["Mild burping after a rich meal", "भारी भोजन बाद हल्की डकार"], ["Vomiting with no stool or gas passing", "मल/गैस न निकलने के साथ उल्टी"]], [0, 1, 3], ["Rigidity, blood and obstructive features are emergencies. Mild post-meal burping usually is not.", "कड़ापन, खून और रुकावट लक्षण आपातकाल हैं। भोजन बाद हल्की डकार आमतौर पर नहीं।"]),
+      trueFalse(["The large intestine is the main site of nutrient absorption.", "बड़ी आंत पोषक अवशोषण का मुख्य स्थल है।"], 1, [["True", "सत्य"], ["False", "असत्य"]], ["The small intestine, with its villi, absorbs nutrients; the large intestine mainly reclaims water and salts.", "छोटी आंत, विली सहित, पोषक अवशोषित करती है; बड़ी आंत मुख्यतः पानी और लवण पुनः प्राप्त करती है।"]),
+    ],
+    sourceIds: ["nhs-conditions", "medlineplus", "who-first-aid"],
+    tags: ["digestion", "stomach", "intestine", "appendicitis", "pachan", "पाचन", "appetite"],
+    readingMinutes: 8,
+  },
+  {
+    id: "kidney-filtration",
+    moduleId: "m9",
+    title: ["Kidneys: filters that also balance the blood", "गुर्दे: छानने वाले जो खून संतुलित भी करते हैं"],
+    summary: ["Each kidney filters blood, reclaims almost all water, and quietly sets pressure, salts and acidity.", "हर गुर्दा खून छानता है, लगभग सारा पानी पुनः प्राप्त करता है, और चुपचाप दबाव, लवण और अम्लता तय करता है।"],
+    objectives: [
+      ["Trace blood through filtration and urine formation.", "छनन और मूत्र निर्माण में खून का पता लगाएँ।"],
+      ["Name what kidneys balance besides urine.", "बताएँ कि गुर्दे मूत्र के अलावा क्या संतुलित करते हैं।"],
+      ["Explain why kidney failure affects the whole body.", "समझाएँ कि गुर्दा विफलता पूरे शरीर को क्यों प्रभावित करती है।"],
+      ["List urine warning signs.", "मूत्र चेतावनी संकेत सूचीबद्ध करें।"],
+    ],
+    whyItMatters: ["Kidneys fail silently because reserve is large — until it is gone. Swelling, breathlessness and confusion are late signs. Understanding filtration explains why blood pressure and sugar control protect kidneys years ahead.", "गुर्दे चुपचाप बिगड़ते हैं क्योंकि भंडार बड़ा है — जब तक समाप्त न हो। सूजन, साँस फूलना और भ्रम देर के संकेत हैं। छनन समझने से पता चलता है रक्तचाप और शर्करा नियंत्रण वर्षों आगे गुर्दों की रक्षा क्यों करते हैं।"],
+    plain: [
+      ["Blood arrives at millions of tiny filters called nephrons. Pressure pushes water and small solutes through a sieve into a tubule; cells and proteins stay in blood. About a large volume is filtered daily, and almost all water is reclaimed downstream.", "खून नेफ्रॉन नामक लाखों छोटे छाननों तक पहुँचता है। दबाव पानी और छोटे विलेयों को छलनी से नली में धकेलता है; कोशिकाएँ और प्रोटीन खून में रहते हैं। रोज़ बड़ी मात्रा छनती है, और लगभग सारा पानी नीचे पुनः प्राप्त होता है।"],
+      ["The tubule reclaims what the body needs — water, glucose, useful salts — and secretes wastes and excess acidity. What remains is urine, travelling to the bladder for storage.", "नली पुनः प्राप्त करती है जो शरीर को चाहिए — पानी, ग्लूकोज़, उपयोगी लवण — और अपशिष्ट व अतिरिक्त अम्लता स्रावित करती है। जो बचता है वह मूत्र है, भंडारण के लिए मूत्राशय जाता है।"],
+      ["Kidneys also sense pressure and release signals adjusting blood volume, red-cell production and bone minerals. Failure therefore shows as pressure rise, anaemia and bone disease, not only as urine trouble.", "गुर्दे दबाव भी भाँपते हैं और खून आयतन, लाल-कोशिका उत्पादन और हड्डी खनिज समायोजित करने वाले संकेत छोड़ते हैं। इसलिए विफलता दबाव वृद्धि, खून की कमी और हड्डी रोग के रूप में दिखती है, केवल मूत्र दिक़्क़त नहीं।"],
+    ],
+    definition: ["Filtration of plasma at the glomerulus plus tubular reabsorption and secretion produces urine. Glomerular filtration rate (GFR), estimated from blood markers, summarises kidney function.", "ग्लोमेरुलस पर प्लाज़्मा छनन और नली पुनःअवशोषण व स्रावण मूत्र बनाते हैं। ग्लोमेरुलर छनन दर (जीएफआर), रक्त चिह्नों से अनुमानित, गुर्दा कार्य का सार है।"],
+    anatomy: ["Each kidney drains via ureter to the bladder; the bladder neck and sphincter control exit through the urethra. The prostate in men surrounds the proximal urethra and can obstruct outflow when enlarged.", "हर गुर्दा मूत्रवाहिनी से मूत्राशय तक निकालता है; मूत्राशय ग्रीवा और अवरोधनी मूत्रमार्ग से निकास नियंत्रित करती है। पुरुषों में प्रोस्टेट समीपस्थ मूत्रमार्ग को घेरता है और बढ़ने पर बहाव रोक सकता है।"],
+    causes: [
+      ["Long-standing pressure and sugar injure filters slowly; sudden drops in blood flow or severe infection injure them fast.", "लंबे समय का दबाव और शर्करा छाननों को धीरे घायल करते हैं; रक्त प्रवाह में अचानक गिरावट या गंभीर संक्रमण तेज़ घायल करते हैं।"],
+      ["Obstruction below — stones, prostate enlargement — backs pressure up into the filters.", "नीचे रुकावट — पथरी, प्रोस्टेट वृद्धि — दबाव छाननों में पीछे धकेलती है।"],
+    ],
+    symptoms: {
+      common: [["Passing urine more often, including at night", "रात सहित बार-बार मूत्र"], ["Burning on passing urine", "मूत्र त्याग में जलन"]],
+      lessCommon: [["Foamy urine suggesting protein leak", "प्रोटीन रिसाव संकेतक झागदार मूत्र"]],
+      serious: [["Puffiness around eyes or ankles", "आँखों या टखनों के आसपास सूजन"], ["Blood in urine", "मूत्र में खून"]],
+      emergency: [["No urine output with breathlessness and swelling", "साँस फूलने और सूजन के साथ मूत्र शून्य"], ["Confusion with severe weakness", "गंभीर कमज़ोरी के साथ भ्रम"]],
+    },
+    diagnosis: [
+      ["Blood urea/creatinine and estimated GFR track filter performance; urine tests detect protein, blood and infection.", "रक्त यूरिया/क्रिएटिनिन और अनुमानित जीएफआर छानन प्रदर्शन ट्रैक करते हैं; मूत्र जाँच प्रोटीन, खून और संक्रमण भाँपती है।"],
+      ["Ultrasound images size and obstruction; trends over months distinguish slow chronic damage from sudden acute injury.", "अल्ट्रासाउंड आकार और रुकावट दिखाता है; महीनों के रुझान धीमी दीर्घकालिक क्षति को अचानक तीव्र चोट से अलग करते हैं।"],
+    ],
+    treatment: [
+      ["Treatment protects remaining filters: control pressure and sugar, relieve obstruction, treat infection, review kidney-stressing medicines with a clinician. Advanced failure may need dialysis — specialist territory, named here only as a category.", "इलाज शेष छाननों की रक्षा करता है: दबाव और शर्करा नियंत्रण, रुकावट मुक्ति, संक्रमण इलाज, गुर्दा-तनाव दवाओं की डॉक्टर से समीक्षा। उन्नत विफलता में डायलिसिस चाहिए हो सकती है — विशेषज्ञ क्षेत्र, यहाँ केवल श्रेणी रूप में नामित।"],
+    ],
+    prevention: [
+      ["Control blood pressure and diabetes; they are the two great protectors of filters.", "रक्तचाप और मधुमेह नियंत्रित करें; वे छाननों के दो बड़े रक्षक हैं।"],
+      ["Do not self-medicate through dehydration or illness without advice; report reduced urine early.", "निर्जलीकरण या बीमारी में सलाह बिना स्वयं दवा न लें; कम मूत्र जल्दी बताएँ।"],
+    ],
+    doNow: [
+      ["Notice urine changes: volume, colour, foam, blood — and tell a clinician promptly.", "मूत्र बदलाव नोट करें: मात्रा, रंग, झाग, खून — और डॉक्टर को तुरंत बताएँ।"],
+      ["No urine with swelling or breathlessness is an emergency assessment, today.", "सूजन या साँस फूलने के साथ मूत्र न होना आज आपातकालीन जाँच है।"],
+    ],
+    avoid: [
+      ["Do not 'flush the kidneys' with extreme water drinking or detox products.", "अत्यधिक पानी पीकर या डिटॉक्स उत्पादों से 'गुर्दे धोने' का दावा न करें।"],
+      ["Do not ignore foamy urine or ankle swelling in long-standing diabetes.", "लंबे मधुमेह में झागदार मूत्र या टखना सूजन नज़रअंदाज़ न करें।"],
+    ],
+    scenario: {
+      title: ["The quiet years before symptoms", "लक्षणों से पहले के शांत वर्ष"],
+      body: ["A man with twenty years of raised pressure feels well. Routine blood work shows falling filtration and protein in urine, before any swelling. Filters were lost silently; the test spoke first.", "बीस वर्ष उच्च दबाव वाले व्यक्ति को अच्छा महसूस होता है। नियमित रक्त जाँच में गिरता छनन और मूत्र में प्रोटीन दिखता है, किसी सूजन से पहले। छानन चुपचाप खोए; परीक्षण पहले बोला।"],
+      takeaway: ["Kidney disease is silent early. Regular pressure, sugar and urine checks are how it is caught.", "गुर्दा रोग शुरू में शांत है। नियमित दबाव, शर्करा और मूत्र जाँच ही इसे पकड़ती है।"],
+    },
+    terms: [
+      { term: ["Nephron", "नेफ्रॉन"], meaning: ["The kidney's filtering unit.", "गुर्दे की छानन इकाई।"] },
+      { term: ["GFR", "जीएफआर"], meaning: ["Estimated filtration rate summarising kidney function.", "गुर्दा कार्य का सार अनुमानित छनन दर।"] },
+      { term: ["Ureter / bladder", "मूत्रवाहिनी / मूत्राशय"], meaning: ["Tube to the storage pouch / the urine store.", "भंडारण थैले तक नली / मूत्र भंडार।"] },
+      { term: ["Dialysis", "डायलिसिस"], meaning: ["Machine filtering of blood when kidneys fail.", "गुर्दे बिगड़ने पर मशीन द्वारा खून छनन।"] },
+    ],
+    takeaways: [
+      ["Filter, reclaim, secrete: the nephron's three jobs make urine.", "छानें, पुनः प्राप्त करें, स्रावित करें: नेफ्रॉन के तीन काम मूत्र बनाते हैं।"],
+      ["Kidneys balance pressure, salts, acidity, blood and bone — failure is whole-body.", "गुर्दे दबाव, लवण, अम्लता, खून और हड्डी संतुलित करते हैं — विफलता पूरे शरीर की है।"],
+      ["Silence is not safety: pressure, sugar and urine checks catch kidney disease early.", "ख़ामोशी सुरक्षा नहीं है: दबाव, शर्करा और मूत्र जाँच गुर्दा रोग जल्दी पकड़ती है।"],
+    ],
+    quiz: [
+      sequenceQ(["Order urine formation inside the nephron.", "नेफ्रॉन के भीतर मूत्र निर्माण का क्रम रखें।"], [["Glomerular filtration into tubule", "ग्लोमेरुलर छनन नली में"], ["Reabsorption of needed water and salts", "आवश्यक पानी और लवण पुनःअवशोषण"], ["Secretion of wastes and excess acid", "अपशिष्ट और अतिरिक्त अम्ल स्रावण"], ["Urine to bladder", "मूत्र मूत्राशय को"]], ["Filter first, reclaim the useful, secrete the unwanted, store the rest.", "पहले छानें, उपयोगी पुनः प्राप्त करें, अवांछित स्रावित करें, बाकी संग्रह करें।"]),
+      mc(["Foamy urine persisting over weeks most suggests…", "हफ़्तों तक बना झागदार मूत्र सबसे अधिक संकेत देता है…"], [["Protein leaking through filters", "छाननों से प्रोटीन रिसाव"], ["Extra vitamin intake", "अतिरिक्त विटामिन सेवन"], ["Normal concentrated morning urine only", "केवल सामान्य गाढ़ा सुबह मूत्र"], ["Stronger bladder muscles", "मज़बूत मूत्राशय मांसपेशी"]], 0, ["Persistent foam is a classic clue to protein in urine — filter damage needs testing.", "लगातार झाग मूत्र में प्रोटीन का क्लासिक संकेत है — छानन क्षति को परीक्षण चाहिए।"], [["Correct.", "सही।"], ["Vitamins do not foam urine like protein.", "विटामिन प्रोटीन जैसा झाग नहीं बनाते।"], ["Morning concentration fades through the day; persistence matters.", "सुबह गाढ़ापन दिन में घटता है; बने रहना मायने रखता है।"], ["Bladder strength does not add protein.", "मूत्राशय शक्ति प्रोटीन नहीं जोड़ती।"]]),
+      matchQ(["Match the kidney job to its effect.", "गुर्दा काम को उसके प्रभाव से मिलाएँ।"], [{ left: ["Filtration", "छनन"], right: ["Removes wastes from blood", "खून से अपशिष्ट हटाता है"] }, { left: ["Reabsorption", "पुनःअवशोषण"], right: ["Reclaims water and glucose", "पानी और ग्लूकोज़ पुनः प्राप्त करता है"] }, { left: ["Pressure signalling", "दबाव संकेत"], right: ["Adjusts blood volume", "रक्त आयतन समायोजित करता है"] }, { left: ["Hormone for blood", "खून हार्मोन"], right: ["Supports red-cell production", "लाल-कोशिका उत्पादन समर्थन"] }], ["Filters clean blood, tubules reclaim essentials, and signalling roles reach pressure and blood-making.", "छानन खून साफ़ करता है, नलिकाएँ आवश्यक पुनः प्राप्त करती हैं, और संकेत भूमिकाएँ दबाव व रक्त-निर्माण तक पहुँचती हैं।"]),
+      multi(["Which findings need prompt kidney assessment? Select all that apply.", "कौन से निष्कर्ष तुरंत गुर्दा जाँच चाहते हैं? सभी चुनें।"], [["Blood in urine", "मूत्र में खून"], ["New ankle swelling with falling urine", "घटते मूत्र के साथ नई टखना सूजन"], ["One concentrated urine after a hot day", "गर्म दिन बाद एक गाढ़ा मूत्र"], ["Persistent foamy urine", "लगातार झागदार मूत्र"]], [0, 1, 3], ["Blood, swelling with oliguria and persistent foam need assessment. One concentrated urine after heat is usually dehydration.", "खून, कम मूत्र के साथ सूजन और लगातार झाग जाँच चाहते हैं। गर्मी बाद एक गाढ़ा मूत्र आमतौर पर निर्जलीकरण है।"]),
+      scenarioQ(["A diabetic patient feels well but urine shows protein and filtration is falling. Best interpretation?", "मधुमेह रोगी को अच्छा महसूस होता है पर मूत्र में प्रोटीन है और छनन गिर रहा है। सर्वोत्तम व्याख्या?"], [["Kidneys are fine because there are no symptoms", "लक्षण नहीं इसलिए गुर्दे ठीक हैं"], ["Silent early kidney damage — precisely when protection works best", "शांत प्रारंभिक गुर्दा क्षति — जब सुरक्षा सबसे अच्छी काम करती है"], ["Protein in urine is always harmless", "मूत्र में प्रोटीन हमेशा हानिरहित है"], ["Stop all medicines at once", "सभी दवाएँ एक साथ रोकें"]], 1, ["Kidney disease is silent early; tests detect it while intervention still protects remaining filters.", "गुर्दा रोग शुरू में शांत है; परीक्षण इसे तब भाँपते हैं जब हस्तक्षेप शेष छाननों की रक्षा कर सकता है।"], [["Silence is the trap, not reassurance.", "ख़ामोशी जाल है, आश्वासन नहीं।"], ["Correct.", "सही।"], ["Persistent proteinuria signals filter injury.", "लगातार प्रोटीनमेह छानन क्षति का संकेत है।"], ["Medicine changes belong to the treating clinician.", "दवा बदलाव इलाज करने वाले डॉक्टर का है।"]]),
+    ],
+    sourceIds: ["medlineplus", "nhs-conditions", "who-hypertension"],
+    tags: ["kidney", "nephron", "filtration", "urine", "gurde", "गुर्दा", "मूत्र"],
+    readingMinutes: 8,
+  },
+  {
+    id: "thyroid-explained",
+    moduleId: "m8",
+    title: ["The thyroid: the body's pace-setter", "थायरॉइड: शरीर की गति नियामक"],
+    summary: ["A butterfly gland in the neck tunes metabolism up or down — its failures speed you up or slow you down.", "गर्दन में तितली ग्रंथि चयापचय तेज़ या धीमा करती है — इसकी विफलताएँ आपको तेज़ या धीमा करती हैं।"],
+    objectives: [
+      ["Locate the thyroid and its hormone job.", "थायरॉइड का स्थान और हार्मोन काम बताएँ।"],
+      ["Contrast underactive and overactive patterns.", "कम-सक्रिय और अधिक-सक्रिय पैटर्न की तुलना करें।"],
+      ["Explain TSH feedback simply.", "टीएसएच फीडबैक सरलता से समझाएँ।"],
+      ["Name tests and why context matters.", "जाँचें बताएँ और संदर्भ क्यों मायने रखता है।"],
+    ],
+    whyItMatters: ["Tiredness, weight change, palpitations and mood change are thyroid-shaped symptoms shared with many conditions. Knowing the pattern prevents both dismissal and panic.", "थकान, वज़न बदलाव, धड़कन और मन बदलाव थायरॉइड-आकार लक्षण हैं जो कई स्थितियों में साझा होते हैं। पैटर्न जानने से अनदेखी और घबराहट दोनों रुकती हैं।"],
+    plain: [
+      ["The thyroid sits at the front of the neck and releases hormones that set the pace of body processes: heart rate, temperature, energy use and gut speed.", "थायरॉइड गर्दन के सामने बैठती है और हार्मोन छोड़ती है जो शरीर प्रक्रियाओं की गति तय करते हैं: हृदय दर, तापमान, ऊर्जा उपयोग और आंत गति।"],
+      ["Too little hormone slows everything: tiredness, weight gain, cold intolerance, constipation, puffy face. Too much speeds everything: racing pulse, heat intolerance, tremor, weight loss despite appetite.", "बहुत कम हार्मोन सब धीमा करता है: थकान, वज़न वृद्धि, ठंड असहिष्णुता, कब्ज़, फूला चेहरा। बहुत ज़्यादा सब तेज़ करता है: दौड़ती नाड़ी, गर्मी असहिष्णुता, कँपकँपी, भूख के बावजूद वज़न घटना।"],
+      ["A brain sensor (pituitary) releases TSH to urge the thyroid on. When hormone falls, TSH rises; when hormone surges, TSH falls. That seesaw is how one blood test helps locate the fault.", "मस्तिष्क सेंसर (पीयूष) थायरॉइड को उकसाने के लिए टीएसएच छोड़ता है। हार्मोन घटने पर टीएसएच बढ़ता है; हार्मोन उछलने पर टीएसएच घटता है। वह झूला ही बताता है कि एक रक्त परीक्षण दोष स्थान कैसे खोजता है।"],
+    ],
+    definition: ["Hypothyroidism is insufficient thyroid hormone effect; hyperthyroidism is excess. Causes include autoimmune attack, iodine imbalance, gland inflammation, overgrowth and, rarely, tumours.", "हाइपोथायरॉइडिज़्म अपर्याप्त थायरॉइड हार्मोन प्रभाव है; हाइपरथायरॉइडिज़्म अधिकता है। कारणों में ऑटोइम्यून आक्रमण, आयोडीन असंतुलन, ग्रंथि सूजन, अतिवृद्धि और दुर्लभ रूप से ट्यूमर शामिल हैं।"],
+    anatomy: ["The gland hugs the windpipe below the voice box, moves upward on swallowing — a bedside clue clinicians use. Adjacent parathyroid glands tune calcium, a separate concern after neck surgery.", "ग्रंथि स्वरयंत्र के नीचे श्वासनली से चिपकी है, निगलने पर ऊपर खिसकती है — डॉक्टरों द्वारा उपयोगा बिस्तर-संकेत। पास की पैराथायरॉइड ग्रंथियाँ कैल्शियम समायोजित करती हैं, गर्दन सर्जरी बाद अलग चिंता।"],
+    causes: [
+      ["Autoimmune conditions are common causes in adults, more often in women.", "वयस्कों में ऑटोइम्यून स्थितियाँ आम कारण हैं, महिलाओं में अधिक।"],
+      ["Iodine deficiency still causes goitre in unsalted-iodine regions; excess iodine and some medicines can also disturb the gland.", "बिना-आयोडीन-नमक क्षेत्रों में आयोडीन कमी अब भी घेंघा करती है; अधिक आयोडीन और कुछ दवाएँ भी ग्रंथि बिगाड़ सकती हैं।"],
+    ],
+    symptoms: {
+      common: [["Fatigue and slowness (underactive)", "थकान और सुस्ती (कम सक्रिय)"], ["Racing pulse and tremor (overactive)", "दौड़ती नाड़ी और कँपकँपी (अधिक सक्रिय)"]],
+      lessCommon: [["Hair thinning and dry skin", "बाल झड़ना और सूखी त्वचा"], ["Eye prominence in some overactive cases", "कुछ अधिक-सक्रिय मामलों में आँख उभार"]],
+      serious: [["Very slow pulse with confusion in hypothyroidism", "हाइपोथायरॉइड में भ्रम के साथ बहुत धीमी नाड़ी"], ["Irregular racing heartbeat in hyperthyroidism", "हाइपरथायरॉइड में अनियमित तेज़ धड़कन"]],
+      emergency: [["High fever with racing irregular pulse in known thyrotoxicosis", "ज्ञात थायरोटॉक्सिकोसिस में तेज़ अनियमित नाड़ी के साथ ऊँचा बुखार"], ["Reduced consciousness in severe underactivity", "गंभीर अल्पसक्रियता में घटती चेतना"]],
+    },
+    diagnosis: [
+      ["TSH plus free thyroid hormone levels usually separate under-, over- and normal function; antibody tests identify autoimmune causes.", "टीएसएच और मुक्त थायरॉइड हार्मोन स्तर आमतौर पर कम, अधिक और सामान्य कार्य अलग करते हैं; एंटीबॉडी परीक्षण ऑटोइम्यून कारण पहचानते हैं।"],
+      ["Necks are felt for enlargement (goitre) and scans used selectively. Isolated borderline values need repeating in context, not instant verdicts.", "गर्दन वृद्धि (घेघा) के लिए महसूसी जाती है और स्कैन चुनिंदा उपयोग होते हैं। अलग सीमा मानों को संदर्भ में दोहराना चाहिए, तुरंत फ़ैसला नहीं।"],
+    ],
+    treatment: [
+      ["Underactivity is usually treated with hormone replacement tablets monitored by blood tests; overactivity uses medicines, radioiodine or surgery chosen by specialists. No dose appears in this lesson, by design.", "अल्पसक्रियता का इलाज आमतौर पर रक्त जाँचों से निगरानी किए हार्मोन प्रतिस्थापन गोलियों से होता है; अतिसक्रियता में विशेषज्ञों द्वारा चुनी दवाएँ, रेडियोआयोडीन या सर्जरी। इस पाठ में कोई मात्रा नहीं आती, जानबूझकर।"],
+    ],
+    prevention: [
+      ["Use iodised salt where recommended; avoid mega-dose iodine supplements.", "जहाँ सिफ़ारिश हो वहाँ आयोडीन-युक्त नमक उपयोग करें; मेगा-खुराक आयोडीन पूरक से बचें।"],
+      ["Do not stop thyroid medicine because you 'feel fine' — levels, not feelings, guide dose.", "क्योंकि 'ठीक महसूस हो रहा है' इसलिए थायरॉइड दवा न रोकें — मात्रा स्तर मार्गदर्शन करते हैं, भावनाएँ नहीं।"],
+    ],
+    doNow: [
+      ["Persistent fatigue with weight change, or racing pulse with tremor, deserves a thyroid blood test discussion.", "वज़न बदलाव के साथ लगातार थकान, या कँपकँपी के साथ दौड़ती नाड़ी, थायरॉइड रक्त परीक्षण चर्चा चाहती है।"],
+      ["Bring a list of all supplements and medicines — several disturb thyroid tests.", "सभी पूरक और दवाओं की सूची लाएँ — कई थायरॉइड परीक्षण बिगाड़ती हैं।"],
+    ],
+    avoid: [
+      ["Do not buy thyroid glandulars or 'thyroid support' blends online.", "ऑनलाइन थायरॉइड ग्लैंडुलर या 'थायरॉइड समर्थन' मिश्रण न ख़रीदें।"],
+      ["Do not interpret one borderline TSH alone as lifelong disease.", "एक सीमा टीएसएच को अकेले आजीवन रोग न समझें।"],
+    ],
+    scenario: {
+      title: ["Slow everything, then fast everything", "सब धीमा, फिर सब तेज़"],
+      body: ["A schoolteacher gains weight, feels cold and sleeps long hours; tests show underactivity. Another patient loses weight ravenously hungry, heart racing, hands trembling; tests show overactivity. Opposite paces, one gland.", "एक अध्यापिका का वज़न बढ़ता है, ठंड लगती है और लंबी नींद आती है; परीक्षण अल्पसक्रियता दिखाते हैं। दूसरा मरीज़ भूखे रहते वज़न घटाता है, हृदय दौड़ता है, हाथ काँपते हैं; परीक्षण अतिसक्रियता दिखाते हैं। विपरीत गतिक, एक ग्रंथि।"],
+      takeaway: ["Ask which direction the pace moved. Pattern plus TSH locates the problem.", "पूछें गति किस दिशा बढ़ी। पैटर्न और टीएसएच समस्या स्थान तय करते हैं।"],
+    },
+    terms: [
+      { term: ["Thyroid hormone", "थायरॉइड हार्मोन"], meaning: ["Pace-setting messenger from the neck gland.", "गर्दन ग्रंथि का गति-निर्धारक संदेशवाहक।"] },
+      { term: ["TSH", "टीएसएच"], meaning: ["Brain signal urging the thyroid; seesaw with hormone levels.", "थायरॉइड को उकसाने वाला मस्तिष्क संकेत; हार्मोन स्तरों के साथ झूला।"] },
+      { term: ["Hypothyroidism", "हाइपोथायरॉइडिज़्म"], meaning: ["Too little thyroid hormone effect.", "बहुत कम थायरॉइड हार्मोन प्रभाव।"] },
+      { term: ["Goitre", "घेघा"], meaning: ["Enlarged thyroid visible in the neck.", "गर्दन में दिखती बढ़ी थायरॉइड।"] },
+    ],
+    takeaways: [
+      ["One gland, two directions: slow in underactivity, fast in overactivity.", "एक ग्रंथि, दो दिशाएँ: अल्प में धीमा, अति में तेज़।"],
+      ["TSH seesaws against hormone — the pair locates the fault.", "टीएसएच हार्मोन के विरुद्ध झूलता है — जोड़ी दोष स्थान तय करती है।"],
+      ["Borderline values need context and repetition, not panic or dismissal.", "सीमा मानों को संदर्भ और दोहराव चाहिए, घबराहट या अनदेखी नहीं।"],
+    ],
+    quiz: [
+      mc(["Weight gain with cold intolerance, constipation and fatigue most fits…", "वज़न वृद्धि, ठंड असहिष्णुता, कब्ज़ और थकान सबसे मेल खाती है…"], [["Underactive thyroid", "अल्पसक्रिय थायरॉइड"], ["Overactive thyroid", "अतिसक्रिय थायरॉइड"], ["Excess adrenaline only", "केवल अतिरिक्त एड्रेनलिन"], ["Simple ageing, always", "हमेशा साधारण उम्र बढ़ना"]], 0, ["Slowing of gut, temperature and metabolism is the hypothyroid pattern.", "आंत, तापमान और चयापचय का धीमा होना हाइपोथायरॉइड पैटर्न है।"], [["Correct.", "सही।"], ["Overactivity speeds, not slows.", "अतिसक्रियता धीमा नहीं, तेज़ करती है।"], ["Adrenaline surges are brief, not a months-long pace.", "एड्रेनलिन उछाल संक्षिप्त हैं, महीनों की गति नहीं।"], ["Ageing is a diagnosis of exclusion here.", "यहाँ उम्र बढ़ना बहिष्करण निदान है।"]]),
+      matchQ(["Match the hormone state to its test pattern.", "हार्मोन स्थिति को उसके परीक्षण पैटर्न से मिलाएँ।"], [{ left: ["Underactive thyroid", "अल्पसक्रिय थायरॉइड"], right: ["Low hormone, high TSH", "कम हार्मोन, ऊँचा टीएसएच"] }, { left: ["Overactive thyroid", "अतिसक्रिय थायरॉइड"], right: ["High hormone, low TSH", "ऊँचा हार्मोन, नीचा टीएसएच"] }, { left: ["Pituitary signal failure", "पीयूष संकेत विफलता"], right: ["Low hormone, not-high TSH", "कम हार्मोन, ऊँचा नहीं टीएसएच"] }, { left: ["Healthy seesaw", "स्वस्थ झूला"], right: ["Hormone and TSH both in range", "हार्मोन और टीएसएच दोनों सीमा में"] }], ["Gland failure raises TSH; gland excess suppresses it; pituitary failure breaks the seesaw.", "ग्रंथि विफलता टीएसएच बढ़ाती है; ग्रंथि अधिकता दबाती है; पीयूष विफलता झूला तोड़ती है।"]),
+      multi(["Which features suggest overactivity? Select all that apply.", "कौन से लक्षण अतिसक्रियता संकेत देते हैं? सभी चुनें।"], [["Heat intolerance and sweating", "गर्मी असहिष्णुता और पसीना"], ["Fine hand tremor", "हल्की हाथ कँपकँपी"], ["Constipation and weight gain", "कब्ज़ और वज़न वृद्धि"], ["Racing irregular pulse", "दौड़ती अनियमित नाड़ी"]], [0, 1, 3], ["Heat, tremor and racing pulse speed up; constipation with gain points the other way.", "गर्मी, कँपकँपी और दौड़ती नाड़ी तेज़ करते हैं; कब्ज़ और वृद्धि विपरीत इशारा करती है।"]),
+      scenarioQ(["A borderline-high TSH with normal hormone in a well person. Best next step?", "स्वस्थ व्यक्ति में सामान्य हार्मोन के साथ सीमा-ऊँचा टीएसएच। सर्वोत्तम अगला कदम?"], [["Start lifelong treatment immediately", "तुरंत आजीवन इलाज शुरू करें"], ["Repeat in context with clinician review", "डॉक्टर समीक्षा के साथ संदर्भ में दोहराएँ"], ["Buy thyroid support supplements", "थायरॉइड समर्थन पूरक ख़रीदें"], ["Ignore forever", "हमेशा के लिए अनदेखा करें"]], 1, ["Borderline values are common and often transient; repeat testing in context avoids both over- and under-treatment.", "सीमा मान आम हैं और अक्सर अस्थायी; संदर्भ में दोहरा परीक्षण अधिक और कम इलाज दोनों से बचाता है।"], [["Lifelong labels need confirmed, persistent patterns.", "आजीवन लेबल को पुष्ट, लगातार पैटर्न चाहिए।"], ["Correct.", "सही।"], ["Unregulated blends can disturb the gland further.", "अनियंत्रित मिश्रण ग्रंथि और बिगाड़ सकते हैं।"], ["A plan to recheck is not the same as ignoring.", "पुनर्जाँच योजना अनदेखी नहीं है।"]]),
+      fill(["The brain signal that urges the thyroid and seesaws with its hormone is ____.", "थायरॉइड को उकसाने और उसके हार्मोन के साथ झूलने वाला मस्तिष्क संकेत ____ है।"], ["TSH", "टीएसएच"], ["TSH rises when hormone is low and falls when hormone is high.", "टीएसएच हार्मोन कम होने पर बढ़ता है और ज़्यादा होने पर घटता है।"]),
+    ],
+    sourceIds: ["nhs-conditions", "medlineplus", "icmr"],
+    tags: ["thyroid", "tsh", "hypothyroidism", "hyperthyroidism", "gala granthi", "थायरॉइड", "घेघा"],
+    readingMinutes: 7,
+  },
+  {
+    id: "blood-cells-and-groups",
+    moduleId: "m10",
+    title: ["Blood: cells, plasma and groups", "खून: कोशिकाएँ, प्लाज़्मा और समूह"],
+    summary: ["Red cells carry, white cells defend, platelets seal, plasma transports — and your group decides whose blood you can safely receive.", "लाल कोशिकाएँ ले जाती हैं, श्वेत कोशिकाएँ बचाती हैं, प्लेटलेट सील करते हैं, प्लाज़्मा पहुँचाता है — और आपका समूह तय करता है आप किसका खून सुरक्षित ले सकते हैं।"],
+    objectives: [
+      ["Name the four blood components and their jobs.", "चार रक्त घटक और उनके काम बताएँ।"],
+      ["Explain oxygen carriage by haemoglobin.", "हीमोग्लोबिन द्वारा ऑक्सीजन वहन समझाएँ।"],
+      ["Describe ABO and Rh grouping in plain words.", "एबीओ और आरएच समूहन सरल शब्दों में बताएँ।"],
+      ["Connect cell counts to common test meanings.", "कोशिका गणना को आम परीक्षण अर्थों से जोड़ें।"],
+    ],
+    whyItMatters: ["A complete blood count is the most ordered test in medicine, and the most misread. Knowing what each cell line does turns printouts into sense — and explains anaemia, infection and bleeding risk at a glance.", "पूर्ण रक्त गणना चिकित्सा में सबसे अधिक आदेशित परीक्षण है, और सबसे ग़लत पढ़ा जाने वाला भी। हर कोशिका लाइन क्या करती है जानने से प्रिंटआउट समझ में बदलता है — और खून की कमी, संक्रमण और रक्तस्राव जोखिम एक नज़र में समझाता है।"],
+    plain: [
+      ["Plasma, the straw-coloured liquid, carries cells, nutrients, hormones and waste. Red cells — disc-shaped and nucleus-free — carry oxygen on haemoglobin, an iron-containing protein that picks oxygen up in lungs and releases it in tissues.", "प्लाज़्मा, पुआल-रंग का तरल, कोशिकाएँ, पोषक तत्व, हार्मोन और अपशिष्ट ले जाता है। लाल कोशिकाएँ — डिस्क-आकार और केंद्रकरहित — हीमोग्लोबिन पर ऑक्सीजन ले जाती हैं, आयरन-युक्त प्रोटीन जो फेफड़ों में ऑक्सीजन उठाता है और ऊतकों में छोड़ता है।"],
+      ["White cells defend: some engulf germs, some make antibodies, some coordinate alarms. Platelets are cell fragments that plug leaks and start clotting, working with plasma proteins to seal vessels.", "श्वेत कोशिकाएँ बचाती हैं: कुछ जीवाणु निगलती हैं, कुछ एंटीबॉडी बनाती हैं, कुछ अलार्म समन्वय करती हैं। प्लेटलेट कोशिका टुकड़े हैं जो रिसाव बंद करते हैं और थक्का शुरू करते हैं, वाहिकाएँ सील करने के लिए प्लाज़्मा प्रोटीनों के साथ काम करते हैं।"],
+      ["Blood groups reflect surface markers. ABO type (A, B, AB, O) and Rh factor (+/−) decide compatibility for transfusion: mismatched blood can be destroyed dangerously. Group O negative is the emergency universal donor type.", "रक्त समूह सतही चिह्न दर्शाते हैं। एबीओ प्रकार (ए, बी, एबी, ओ) और आरएच कारक (+/−) रक्ताधान संगतता तय करते हैं: बेमेल खून ख़तरनाक रूप से नष्ट हो सकता है। समूह ओ नेगेटिव आपातकालीन सार्वभौमिक दाता प्रकार है।"],
+    ],
+    definition: ["Anaemia is reduced oxygen-carrying capacity, usually low haemoglobin. A complete blood count reports haemoglobin, red/white cell counts and platelets against reference ranges.", "खून की कमी घटित ऑक्सीजन-वहन क्षमता है, आमतौर पर कम हीमोग्लोबिन। पूर्ण रक्त गणना हीमोग्लोबिन, लाल/श्वेत कोशिका गणना और प्लेटलेट संदर्भ सीमाओं के विरुद्ध बताती है।"],
+    anatomy: ["Stem cells in bone marrow produce all blood cell lines lifelong. The spleen culls aged red cells and filters blood-borne germs; lymph nodes house white-cell teams.", "अस्थि मज्जा की स्टेम कोशिकाएँ जीवन भर सभी रक्त कोशिका लाइनें बनाती हैं। प्लीहा वृद्ध लाल कोशिकाएँ हटाती है और रक्त-जनित जीवाणु छानती है; लसीका ग्रंथियाँ श्वेत-कोशिका टीमें रखती हैं।"],
+    causes: [
+      ["Anaemia follows blood loss, poor production (iron, B12, chronic disease) or premature cell destruction.", "खून की कमी रक्त हानि, कम उत्पादन (आयरन, बी12, दीर्घकालिक रोग) या समयपूर्व कोशिका विनाश से होती है।"],
+      ["White-cell extremes reflect infection, inflammation, medicines or marrow disease; platelet falls raise bleeding risk.", "श्वेत-कोशिका चरम संक्रमण, सूजन, दवाएँ या मज्जा रोग दर्शाते हैं; प्लेटलेट गिरावट रक्तस्राव जोखिम बढ़ाती है।"],
+    ],
+    symptoms: {
+      common: [["Tiredness and pallor in anaemia", "खून की कमी में थकान और पीलापन"], ["Fever with raised white cells in infection", "संक्रमण में बढ़ी श्वेत कोशिकाओं के साथ बुखार"]],
+      lessCommon: [["Easy bruising with low platelets", "कम प्लेटलेट के साथ आसानी से नील"]],
+      serious: [["Breathlessness and chest pain in severe anaemia", "गंभीर खून कमी में साँस फूलना और छाती दर्द"]],
+      emergency: [["Uncontrolled bleeding", "अनियंत्रित रक्तस्राव"], ["Bleeding with confusion or collapse", "भ्रम या गिरने के साथ रक्तस्राव"]],
+    },
+    diagnosis: [
+      ["A complete blood count plus indices (cell size, haemoglobin content) pattern-match causes: small pale cells suggest iron lack; large cells suggest B12/folate problems.", "पूर्ण रक्त गणना और सूचकांक (कोशिका आकार, हीमोग्लोबिन मात्रा) कारण पैटर्न-मेल करते हैं: छोटे पीले कोशिका आयरन कमी संकेत देते हैं; बड़े कोशिका बी12/फोलेट समस्या।"],
+      ["Blood group and cross-match precede transfusion; group cards and records prevent mix-ups.", "रक्ताधान से पहले रक्त समूह और क्रॉस-मैच होता है; समूह कार्ड और रिकॉर्ड ग़लतफ़हमी रोकते हैं।"],
+    ],
+    treatment: [
+      ["Treatment follows cause: replace iron or B12 when deficient, stop bleeding, treat infection, transfuse only when benefit outweighs risk. Transfusion decisions belong to clinicians and blood banks.", "इलाज कारण के अनुसार: कमी होने पर आयरन या बी12 प्रतिस्थापन, रक्तस्राव रोकना, संक्रमण इलाज, केवल तब रक्ताधान जब लाभ जोखिम से बड़ा हो। रक्ताधान निर्णय डॉक्टरों और रक्त बैंकों के हैं।"],
+    ],
+    prevention: [
+      ["Eat iron- and B12-containing foods across diets; get tested when tiredness persists.", "आहारों में आयरन और बी12 युक्त भोजन लें; लगातार थकान होने पर परीक्षण कराएँ।"],
+      ["Know your blood group; donate where eligible — groups save lives in emergencies.", "अपना रक्त समूह जानें; जहाँ योग्य हों वहाँ दान करें — समूह आपातकालों में जीवन बचाते हैं।"],
+    ],
+    doNow: [
+      ["Read a blood report by pattern: haemoglobin, white cells, platelets — then ask what pattern fits you.", "रक्त रिपोर्ट पैटर्न से पढ़ें: हीमोग्लोबिन, श्वेत कोशिकाएँ, प्लेटलेट — फिर पूछें आप पर कौन सा पैटर्न बैठता है।"],
+      ["Uncontrolled bleeding: direct pressure and emergency call now.", "अनियंत्रित रक्तस्राव: सीधा दबाव और अभी आपातकालीन कॉल।"],
+    ],
+    avoid: [
+      ["Do not take iron tablets for months without a confirmed deficiency.", "पुष्ट कमी के बिना महीनों आयरन गोलियाँ न लें।"],
+      ["Do not donate or receive blood outside screened systems.", "जाँची हुई प्रणालियों के बाहर रक्त दान या ग्रहण न करें।"],
+    ],
+    scenario: {
+      title: ["Small, pale cells and a tired teacher", "छोटी पीली कोशिकाएँ और थकी अध्यापिका"],
+      body: ["A teacher is exhausted, pale, with heavy periods. Her count shows low haemoglobin with small red cells — the classic iron-deficiency pattern. Treating iron stores and the cause of loss, not just the number, is the plan.", "एक अध्यापिका थकी हुई, पीली है, अत्यधिक मासिक के साथ। उसकी गणना में छोटी लाल कोशिकाओं के साथ कम हीमोग्लोबिन है — क्लासिक आयरन-कमी पैटर्न। आयरन भंडार और हानि कारण का इलाज, केवल संख्या नहीं, योजना है।"],
+      takeaway: ["Pattern-match the count: size plus haemoglobin points to cause.", "गणना पैटर्न-मेल करें: आकार और हीमोग्लोबिन कारण की ओर इशारा करते हैं।"],
+    },
+    terms: [
+      { term: ["Haemoglobin", "हीमोग्लोबिन"], meaning: ["Iron protein in red cells carrying oxygen.", "लाल कोशिकाओं में ऑक्सीजन ले जाने वाला आयरन प्रोटीन।"] },
+      { term: ["Anaemia", "खून की कमी"], meaning: ["Too little oxygen-carrying capacity.", "बहुत कम ऑक्सीजन-वहन क्षमता।"] },
+      { term: ["Platelets", "प्लेटलेट"], meaning: ["Cell fragments sealing leaks and starting clots.", "रिसाव सील करने और थक्का शुरू करने वाले कोशिका टुकड़े।"] },
+      { term: ["Rh factor", "आरएच कारक"], meaning: ["Plus/minus blood marker affecting transfusion and pregnancy matching.", "रक्ताधान और गर्भ संगतता प्रभावित करने वाला धन/ऋण चिह्न।"] },
+    ],
+    takeaways: [
+      ["Red carries, white defends, platelets seal, plasma transports.", "लाल ले जाती हैं, श्वेत बचाती हैं, प्लेटलेट सील करते हैं, प्लाज़्मा पहुँचाता है।"],
+      ["Cell size plus haemoglobin pattern-matches the cause of anaemia.", "कोशिका आकार और हीमोग्लोबिन खून कमी के कारण का पैटर्न-मेल करते हैं।"],
+      ["Group compatibility is safety-critical: O negative is the emergency universal donor.", "समूह संगतता सुरक्षा-महत्वपूर्ण है: ओ नेगेटिव आपातकालीन सार्वभौमिक दाता है।"],
+    ],
+    quiz: [
+      mc(["Oxygen carriage depends mainly on…", "ऑक्सीजन वहन मुख्यतः निर्भर करता है…"], [["Haemoglobin in red cells", "लाल कोशिकाओं में हीमोग्लोबिन"], ["Platelet plugs", "प्लेटलेट प्लग"], ["Plasma colour", "प्लाज़्मा रंग"], ["White-cell count", "श्वेत कोशिका गणना"]], 0, ["Haemoglobin is the oxygen-binding protein inside red cells.", "हीमोग्लोबिन लाल कोशिकाओं के भीतर ऑक्सीजन-बाँधने वाला प्रोटीन है।"], [["Correct.", "सही।"], ["Platelets seal leaks; they do not carry oxygen.", "प्लेटलेट रिसाव सील करते हैं; ऑक्सीजन नहीं ले जाते।"], ["Colour follows haemoglobin and plasma proteins, not carriage itself.", "रंग हीमोग्लोबिन और प्लाज़्मा प्रोटीनों के अनुसार है, वहन स्वयं नहीं।"], ["White cells defend; carriage is a red-cell job.", "श्वेत कोशिकाएँ बचाती हैं; वहन लाल कोशिका काम है।"]]),
+      matchQ(["Match the component to its job.", "घटक को उसके काम से मिलाएँ।"], [{ left: ["Red cells", "लाल कोशिकाएँ"], right: ["Carry oxygen", "ऑक्सीजन ले जाती हैं"] }, { left: ["White cells", "श्वेत कोशिकाएँ"], right: ["Defend against germs", "जीवाणुओं से बचाती हैं"] }, { left: ["Platelets", "प्लेटलेट"], right: ["Seal leaks, start clots", "रिसाव सील करते हैं, थक्का शुरू करते हैं"] }, { left: ["Plasma", "प्लाज़्मा"], right: ["Liquid transport medium", "तरल परिवहन माध्यम"] }], ["Red carries, white defends, platelets seal, plasma transports everything dissolved or suspended.", "लाल ले जाती हैं, श्वेत बचाती हैं, प्लेटलेट सील करते हैं, प्लाज़्मा घुली या लटकी हर चीज़ पहुँचाता है।"]),
+      multi(["Which count patterns are classic? Select all that apply.", "कौन से गणना पैटर्न क्लासिक हैं? सभी चुनें।"], [["Low haemoglobin, small pale red cells", "कम हीमोग्लोबिन, छोटे पीले लाल कोशिकाएँ"], ["Fever with raised white cells", "बढ़ी श्वेत कोशिकाओं के साथ बुखार"], ["Low platelets with easy bruising", "आसान नील के साथ कम प्लेटलेट"], ["High haemoglobin proving iron deficiency", "ऊँचा हीमोग्लोबिन आयरन कमी साबित करता है"]], [0, 1, 2], ["Small pale cells suggest iron lack, white cells rise in infection, low platelets bruise easily. High haemoglobin does not prove iron deficiency.", "छोटे पीले कोशिका आयरन कमी संकेत देते हैं, श्वेत कोशिकाएँ संक्रमण में बढ़ती हैं, कम प्लेटलेट आसानी से नील करते हैं। ऊँचा हीमोग्लोबिन आयरन कमी साबित नहीं करता।"]),
+      scenarioQ(["Before transfusion, why is cross-matching done?", "रक्ताधान से पहले क्रॉस-मैच क्यों किया जाता है?"], [["To check blood looks red", "यह देखने कि खून लाल दिखता है"], ["To confirm donor-recipient compatibility and prevent dangerous destruction", "दाता-ग्रहणकर्ता संगतता पुष्ट करने और ख़तरनाक विनाश रोकने"], ["To measure blood pressure", "रक्तचाप मापने"], ["To count platelets only", "केवल प्लेटलेट गिनने"]], 1, ["Compatibility testing prevents transfusion reactions that can be fatal.", "संगतता परीक्षण घातक रक्ताधान प्रतिक्रियाएँ रोकता है।"], [["Appearance cannot judge compatibility.", "दिखावट संगतता नहीं परख सकती।"], ["Correct.", "सही।"], ["Pressure is measured clinically, not by cross-match.", "दबाव नैदानिक रूप से मापा जाता है, क्रॉस-मैच से नहीं।"], ["Counts come from the blood count, not cross-matching.", "गणना रक्त गणना से आती है, क्रॉस-मैच से नहीं।"]]),
+      fill(["The emergency universal donor blood group is O ____.", "आपातकालीन सार्वभौमिक दाता रक्त समूह ओ ____ है।"], ["negative", "नेगेटिव"], ["O negative red cells lack A, B and Rh antigens, suiting most recipients in emergencies.", "ओ नेगेटिव लाल कोशिकाओं में ए, बी और आरएच एंटीजन नहीं होते, आपातकालों में अधिकांश ग्रहणकर्ताओं के अनुकूल।"]),
+    ],
+    sourceIds: ["medlineplus", "nhs-conditions", "icmr"],
+    tags: ["blood cells", "haemoglobin", "anaemia", "blood group", "khoon", "रक्त", "हीमोग्लोबिन"],
+    readingMinutes: 8,
+  },
+  {
+    id: "vaccines-how-they-protect",
+    moduleId: "m11",
+    title: ["Vaccines: training the defence without the disease", "टीके: बीमारी के बिना रक्षा को प्रशिक्षित करना"],
+    summary: ["A vaccine shows the immune system a harmless preview so the real encounter is met ready.", "टीका प्रतिरक्षा तंत्र को हानिरहित पूर्वावलोकन दिखाता है ताकि असली सामना तैयार मिले।"],
+    objectives: [
+      ["Explain immune memory simply.", "प्रतिरक्षा स्मृति सरलता से समझाएँ।"],
+      ["Distinguish vaccine types at literacy level.", "टीका प्रकारों में साक्षरता स्तर पर अंतर बताएँ।"],
+      ["State common reactions and rare serious ones honestly.", "आम प्रतिक्रियाएँ और दुर्लभ गंभीर प्रतिक्रियाएँ ईमानदारी से बताएँ।"],
+      ["Explain herd protection without slogans.", "नारों बिना समूह सुरक्षा समझाएँ।"],
+    ],
+    whyItMatters: ["Vaccines are the rare medical intervention tested in whole populations. Understanding memory and probability turns 'for and against' noise into a personal risk calculation.", "टीके दुर्लभ चिकित्सकीय हस्तक्षेप हैं जिनका परीक्षण पूरी आबादी में हुआ है। स्मृति और संभावना समझने से 'पक्ष-विपक्ष' शोर व्यक्तिगत जोखिम गणना में बदलता है।"],
+    plain: [
+      ["On first meeting a germ, the immune system needs days to learn and build targeted weapons — antibodies and trained cells. On second meeting, memory cells respond in hours. Vaccination creates that memory safely, using weakened, inactivated or fragment antigens.", "किसी जीवाणु से पहली मुलाक़ात पर, प्रतिरक्षा तंत्र को सीखने और लक्षित हथियार — एंटीबॉडी और प्रशिक्षित कोशिकाएँ — बनाने में दिन लगते हैं। दूसरी मुलाक़ात पर स्मृति कोशिकाएँ घंटों में जवाब देती हैं। टीकाकरण कमज़ोर, निष्क्रिय या टुकड़ा एंटीजन उपयोग करके यह स्मृति सुरक्षित बनाता है।"],
+      ["Most reactions are the training working: sore arm, mild fever, tiredness for a day or two. Serious allergic reactions are rare and immediate, which is why observation after vaccination exists.", "अधिकांश प्रतिक्रियाएँ प्रशिक्षण का काम हैं: दर्द भरी बाँह, हल्का बुखार, एक-दो दिन थकान। गंभीर एलर्जी प्रतिक्रियाएँ दुर्लभ और तात्कालिक हैं, इसलिए टीकाकरण बाद अवलोकन होता है।"],
+      ["When enough people are immune, chains of transmission break: the germ struggles to find susceptible hosts. Protection thus extends to newborns and those who cannot be vaccinated.", "काफ़ी लोग प्रतिरक्षित होने पर संक्रमण श्रृंखलाएँ टूटती हैं: जीवाणु को संवेदनशील मेज़बान खोजने में संघर्ष होता है। इस तरह सुरक्षा नवजातों और टीका न लगवा सकने वालों तक फैलती है।"],
+    ],
+    definition: ["A vaccine is a preparation that stimulates specific immunity without causing the disease. Immunity wanes for some vaccines, hence boosters; effectiveness is measured in populations, not promised per person.", "टीका ऐसा तैयारी है जो बीमारी किए बिना विशिष्ट प्रतिरक्षा उत्तेजित करता है। कुछ टीकों में प्रतिरक्षा घटती है, इसलिए बूस्टर; प्रभावशीलता आबादी में मापी जाती है, प्रति व्यक्ति वादा नहीं।"],
+    anatomy: ["Antigens are presented in lymph nodes where white-cell teams meet. Memory B and T cells persist for years, some for life, in marrow and lymphoid tissue.", "एंटीजन लसीका ग्रंथियों में प्रस्तुत होते हैं जहाँ श्वेत-कोशिका टीमें मिलती हैं। स्मृति बी और टी कोशिकाएँ वर्षों, कुछ जीवन भर, मज्जा और लसीका ऊतक में बनी रहती हैं।"],
+    causes: [
+      ["Severe vaccine reactions are usually severe allergy to a component — rare, immediate and treatable when observed.", "गंभीर टीका प्रतिक्रियाएँ आमतौर पर घटक से गंभीर एलर्जी हैं — दुर्लभ, तात्कालिक और अवलोकन में उपचार योग्य।"],
+      ["Vaccine failure — infection despite vaccination — occurs because no immune response is perfect, especially when immunity wanes or variants change.", "टीका विफलता — टीकाकरण के बावजूद संक्रमण — इसलिए होता है क्योंकि कोई प्रतिरक्षा प्रतिक्रिया पूर्ण नहीं, विशेषकर प्रतिरक्षा घटने या रूप बदलने पर।"],
+    ],
+    symptoms: {
+      common: [["Sore arm at injection site", "टीका स्थल पर दर्द भरी बाँह"], ["Mild fever and tiredness for a day", "एक दिन हल्का बुखार और थकान"]],
+      lessCommon: [["Swollen glands near the site", "स्थल के पास सूजी ग्रंथियाँ"]],
+      serious: [["Difficulty breathing shortly after vaccination", "टीकाकरण के तुरंत बाद साँस दिक़्क़त"]],
+      emergency: [["Widespread swelling with breathlessness after vaccination", "टीकाकरण बाद साँस फूलने के साथ व्यापक सूजन"]],
+    },
+    diagnosis: [
+      ["Vaccine policy rests on large trials plus decades of population surveillance — expected reactions, rare harms and disease prevented are all counted.", "टीका नीति बड़े परीक्षणों और दशकों की आबादी निगरानी पर टिकती है — अपेक्षित प्रतिक्रियाएँ, दुर्लभ नुकसान और रोकी बीमारी सब गिने जाते हैं।"],
+      ["After vaccination, clinicians distinguish expected training reactions from unrelated illness by timing and pattern.", "टीकाकरण बाद, डॉक्टर समय और पैटर्न से अपेक्षित प्रशिक्षण प्रतिक्रियाओं को असंबंधित बीमारी से अलग करते हैं।"],
+    ],
+    treatment: [
+      ["Routine reactions need reassurance, fluids and fever comfort measures as advised. Suspected severe allergy is an emergency treated immediately where vaccination occurs.", "नियमित प्रतिक्रियाओं को आश्वासन, तरल और सलाह अनुसार बुखार आराम उपाय चाहिए। संदिग्ध गंभीर एलर्जी आपातकाल है और जहाँ टीकाकरण होता है वहीं तुरंत इलाज पाती है।"],
+    ],
+    prevention: [
+      ["Stay current with the national schedule for your age and region; carry records.", "अपनी उम्र और क्षेत्र की राष्ट्रीय समयसारिणी अद्यतन रखें; रिकॉर्ड रखें।"],
+      ["Report previous severe reactions before any new vaccine.", "किसी नए टीके से पहले पिछली गंभीर प्रतिक्रियाएँ बताएँ।"],
+    ],
+    doNow: [
+      ["Expect a sore arm and a rough day; plan lighter work after vaccination.", "दर्द भरी बाँह और कठिन दिन अपेक्षा करें; टीकाकरण बाद हल्का काम योजना बनाएँ।"],
+      ["Breathing difficulty within minutes of a vaccine: emergency help immediately.", "टीके के मिनटों भीतर साँस दिक़्क़त: तुरंत आपातकालीन मदद।"],
+    ],
+    avoid: [
+      ["Do not delay vaccines because of mild fever alone without clinical advice.", "केवल हल्के बुखार के कारण बिना चिकित्सकीय सलाह टीके न टालें।"],
+      ["Do not claim natural infection is always the safer teacher — it carries the disease's full risks.", "दावा न करें कि प्राकृतिक संक्रमण हमेशा सुरक्षित गुरु है — यह बीमारी के पूरे जोखिम लेता है।"],
+    ],
+    scenario: {
+      title: ["Two risks, compared honestly", "दो जोखिम, ईमानदारी से तुलना"],
+      body: ["A parent fears a rare vaccine reaction more than the disease, which is now uncommon because most children are vaccinated. The disease, when it returns, hospitalises far more children than the vaccine harms — rarity of disease is the vaccine's own success, not proof it is unneeded.", "एक अभिभावक बीमारी से अधिक दुर्लभ टीका प्रतिक्रिया से डरता है, जो अब असामान्य है क्योंकि अधिकांश बच्चे टीकाकृत हैं। बीमारी, लौटने पर, टीके के नुकसान से कहीं अधिक बच्चों को अस्पताल भेजती है — बीमारी की दुर्लभता टीके की ही सफलता है, अनावश्यकता का प्रमाण नहीं।"],
+      takeaway: ["Compare absolute risks both ways: disease harm versus vaccine harm, in real numbers.", "दोनों ओर पूर्ण जोखिम तुलना करें: बीमारी नुकसान बनाम टीका नुकसान, वास्तविक संख्याओं में।"],
+    },
+    terms: [
+      { term: ["Antigen", "एंटीजन"], meaning: ["A germ fragment the immune system learns from.", "जीवाणु टुकड़ा जिससे प्रतिरक्षा तंत्र सीखता है।"] },
+      { term: ["Memory cells", "स्मृति कोशिकाएँ"], meaning: ["Long-lived cells enabling fast second responses.", "दूसरी तेज़ प्रतिक्रिया संभव करने वाली दीर्घजीवी कोशिकाएँ।"] },
+      { term: ["Booster", "बूस्टर"], meaning: ["Repeat dose refreshing waning immunity.", "घटती प्रतिरक्षा ताज़ा करने वाली दोहरा खुराक।"] },
+      { term: ["Herd protection", "समूह सुरक्षा"], meaning: ["Transmission slowing when enough people are immune.", "काफ़ी लोग प्रतिरक्षित होने पर संक्रमण मंद होना।"] },
+    ],
+    takeaways: [
+      ["Vaccines build memory without disease: first response days, second hours.", "टीके बीमारी बिना स्मृति बनाते हैं: पहली प्रतिक्रिया दिन, दूसरी घंटों में।"],
+      ["Sore arm and a day of fever are training; breathing difficulty minutes after is emergency.", "दर्द भरी बाँह और एक दिन बुखार प्रशिक्षण है; मिनटों बाद साँस दिक़्क़त आपातकाल है।"],
+      ["Rare disease today is vaccination's success, not a reason to stop.", "आज दुर्लभ बीमारी टीकाकरण की सफलता है, रोकने का कारण नहीं।"],
+    ],
+    quiz: [
+      mc(["Immune memory means a second encounter is met…", "प्रतिरक्षा स्मृति का अर्थ है दूसरे सामना से मिलना…"], [["In hours, by pre-trained cells", "घंटों में, पहले से प्रशिक्षित कोशिकाओं द्वारा"], ["Never, immunity is one-use only", "कभी नहीं, प्रतिरक्षा एक-बार उपयोग"], ["Only by new germs", "केवल नए जीवाणुओं द्वारा"], ["By the vaccine itself forever circulating", "टीके के स्वयं हमेशा घूमने से"]], 0, ["Memory B and T cells persist and respond within hours on re-encounter.", "स्मृति बी और टी कोशिकाएँ बनी रहती हैं और पुनः सामना पर घंटों में जवाब देती हैं।"], [["Correct.", "सही।"], ["Memory is the whole point of adaptive immunity.", "स्मृति अनुकूली प्रतिरक्षा का सार है।"], ["Memory is specific to encountered antigens.", "स्मृति मिले एंटीजन के लिए विशिष्ट है।"], ["Vaccine antigens clear; the memory cells remain, not the vaccine.", "टीका एंटीजन साफ़ हो जाते हैं; स्मृति कोशिकाएँ रहती हैं, टीका नहीं।"]]),
+      matchQ(["Match the term to its meaning.", "शब्द को उसके अर्थ से मिलाएँ।"], [{ left: ["Antigen", "एंटीजन"], right: ["Fragment immune system learns from", "टुकड़ा जिससे प्रतिरक्षा सीखती है"] }, { left: ["Memory cells", "स्मृति कोशिकाएँ"], right: ["Fast second response", "तेज़ दूसरी प्रतिक्रिया"] }, { left: ["Booster", "बूस्टर"], right: ["Refreshes waning immunity", "घटती प्रतिरक्षा ताज़ा करता है"] }, { left: ["Herd protection", "समूह सुरक्षा"], right: ["Transmission chains break", "संक्रमण श्रृंखलाएँ टूटती हैं"] }], ["Learning fragment, persisting memory, refreshing booster, broken chains — the four ideas behind vaccination programmes.", "सीखने का टुकड़ा, बनी स्मृति, ताज़ा करने वाला बूस्टर, टूटी श्रृंखलाएँ — टीकाकरण कार्यक्रमों के चार विचार।"]),
+      multi(["Which post-vaccination features need urgent assessment? Select all that apply.", "टीकाकरण बाद कौन से लक्षण तुरंत जाँच चाहते हैं? सभी चुनें।"], [["Breathing difficulty minutes after", "मिनटों बाद साँस दिक़्क़त"], ["Widespread swelling with wheeze", "घरघराहट के साथ व्यापक सूजन"], ["Sore arm for a day", "एक दिन दर्द भरी बाँह"], ["Mild fever the next day", "अगले दिन हल्का बुखार"]], [0, 1], ["Immediate breathing difficulty and widespread swelling signal possible severe allergy. Sore arm and next-day mild fever are expected training reactions.", "तात्कालिक साँस दिक़्क़त और व्यापक सूजन संभावित गंभीर एलर्जी संकेत देते हैं। दर्द भरी बाँह और अगले दिन हल्का बुखार अपेक्षित प्रशिक्षण प्रतिक्रियाएँ हैं।"]),
+      scenarioQ(["Disease is now rare where vaccination coverage is high. A parent concludes the vaccine is unnecessary. Best reply?", "उच्च टीकाकरण कवरेज वाले क्षेत्र में बीमारी अब दुर्लभ है। अभिभावक निष्कर्ष निकालता है टीका अनावश्यक है। सर्वोत्तम उत्तर?"], [["Agreed — stop vaccinating", "सहमत — टीकाकरण रोकें"], ["Rarity is the vaccine working; stopping lets the disease return", "दुर्लभता टीके का काम है; रोकने से बीमारी लौटेगी"], ["Vaccines cause the rarity by spreading germs", "टीके जीवाणु फैलाकर दुर्लभता करते हैं"], ["Only adults need vaccines then", "तब केवल वयस्कों को टीके चाहिए"]], 1, ["Coverage maintains rarity. History shows diseases rebound quickly when coverage falls.", "कवरेज दुर्लभता बनाए रखती है। इतिहास दिखाता है कवरेज गिरने पर बीमारियाँ तेज़ी से लौटती हैं।"], [["That reverses cause and effect.", "वह कारण-प्रभाव उलट देता है।"], ["Correct.", "सही।"], ["Vaccines prevent transmission, they do not seed epidemics.", "टीके संक्रमण रोकते हैं, महामारी नहीं बोते।"], ["Childhood schedules exist because childhood risks are highest.", "बचपन समयसारिणी इसलिए है क्योंकि बचपन जोखिम सबसे ऊँचे हैं।"]]),
+      fill(["Long-lived trained cells that enable fast second responses are ____ cells.", "तेज़ दूसरी प्रतिक्रिया संभव करने वाली दीर्घजीवी प्रशिक्षित कोशिकाएँ ____ कोशिकाएँ हैं।"], ["memory", "स्मृति"], ["Memory B and T cells are the cellular basis of lasting vaccine protection.", "स्मृति बी और टी कोशिकाएँ स्थायी टीका सुरक्षा का कोशिकीय आधार हैं।"]),
+    ],
+    sourceIds: ["nhm-india", "who-children", "medlineplus"],
+    tags: ["vaccines", "immunity", "memory cells", "herd protection", "teeka", "टीका", "टीकाकरण"],
+    readingMinutes: 8,
+  },
+  {
+    id: "bacteria-viruses-fungi",
+    moduleId: "m11",
+    title: ["Bacteria, viruses, fungi and parasites", "जीवाणु, विषाणु, कवक और परजीवी"],
+    summary: ["Four kinds of germs, four different logics — which is why one medicine cannot treat them all.", "चार प्रकार के जीवाणु, चार अलग तर्क — इसलिए एक दवा सबका इलाज नहीं कर सकती।"],
+    objectives: [
+      ["Distinguish bacteria, viruses, fungi and parasites simply.", "जीवाणु, विषाणु, कवक और परजीवी में सरल अंतर बताएँ।"],
+      ["Explain why antibiotics do not treat viruses.", "समझाएँ कि एंटीबायोटिक विषाणुओं का इलाज क्यों नहीं करते।"],
+      ["Describe transmission routes and incubation.", "संक्रमण मार्ग और ऊष्मायन काल बताएँ।"],
+      ["Separate colonisation from infection.", "उपनिवेशीकरण को संक्रमण से अलग करें।"],
+    ],
+    whyItMatters: ["Demanding antibiotics for a cold, or antifungals for a virus, wastes medicines and breeds resistance. The germ's kind dictates the treatment logic before any drug is chosen.", "सर्दी के लिए एंटीबायोटिक माँगना, या विषाणु के लिए एंटीफ़ंगल, दवाएँ बर्बाद करता है और प्रतिरोध पैदा करता है। दवा चुनने से पहले जीवाणु का प्रकार इलाज तर्क तय करता है।"],
+    plain: [
+      ["Bacteria are single cells that live independently, divide by splitting, and can be killed by antibiotics that attack their walls or machinery. Viruses are far smaller: packages of genetic instructions inside a coat, unable to multiply without hijacking a living cell.", "जीवाणु एकल कोशिकाएँ हैं जो स्वतंत्र जीती हैं, बँटकर बढ़ती हैं, और उनकी दीवारों या मशीनरी पर हमला करने वाले एंटीबायोटिक से मर सकती हैं। विषाणु कहीं छोटे हैं: आवरण के भीतर आनुवंशिक निर्देशों के पैकेट, जीवित कोशिका अपहृत किए बिना गुणन असंभव।"],
+      ["Fungi grow as moulds and yeasts, thriving on skin, gut and damp places; antifungal medicines attack their distinct cell walls. Parasites range from single-cell protozoa (malaria) to worms — large organisms needing specific treatments.", "कवक फफूँद और ख़मीर के रूप में बढ़ते हैं, त्वचा, आंत और नम जगहों पर पनपते हैं; एंटीफ़ंगल दवाएँ उनकी अलग कोशिका दीवारों पर हमला करती हैं। परजीवी एक-कोशिका प्रोटोज़ोआ (मलेरिया) से कीड़ों तक हैं — विशिष्ट इलाज चाहने वाले बड़े जीव।"],
+      ["Germs spread by touch, droplets, food, water, insects and blood. After entry, an incubation period passes before symptoms — days for flu, weeks for some infections. Carrying a germ on skin or gut without illness is colonisation; invasion with illness is infection.", "जीवाणु स्पर्श, बूँदों, भोजन, पानी, कीड़ों और रक्त से फैलते हैं। प्रवेश बाद लक्षणों से पहले ऊष्मायन काल गुज़रता है — फ्लू के लिए दिन, कुछ संक्रमणों के लिए हफ़्ते। बिना बीमारी त्वचा या आंत पर जीवाणु रखना उपनिवेशीकरण है; बीमारी के साथ आक्रमण संक्रमण है।"],
+    ],
+    definition: ["A pathogen is any germ capable of causing disease. Normal microbiota — trillions of mostly harmless bacteria and fungi — protect surfaces, aid digestion and train immunity.", "रोगजनक कोई भी जीवाणु है जो बीमारी करने में सक्षम है। सामान्य सूक्ष्मजीव तंत्र — खरबों अधिकांश हानिरहित जीवाणु और कवक — सतहों की रक्षा करते हैं, पाचन सहायता करते हैं और प्रतिरक्षा प्रशिक्षित करते हैं।"],
+    anatomy: ["Bacteria are about a micrometre across with DNA floating free; viruses are tens of times smaller and carry their instructions on DNA or RNA. Fungal cells have chitin walls; helminth worms are many cells with organs.", "जीवाणु लगभग एक माइक्रोमीटर चौड़े होते हैं जिनका डीएनए स्वतंत्र तैरता है; विषाणु दर्जनों गुना छोटे होते हैं और निर्देश डीएनए या आरएनए पर ले जाते हैं। कवक कोशिकाओं में काइटिन दीवारें होती हैं; कृमि कीड़े कई कोशिकाओं वाले अंगों सहित हैं।"],
+    causes: [
+      ["Exposure dose, entry route, germ virulence and host defence together decide whether colonisation becomes infection.", "संपर्क मात्रा, प्रवेश मार्ग, जीवाणु विषैलापन और मेज़बान रक्षा मिलकर तय करते हैं कि उपनिवेशीकरण संक्रमण बनेगा या नहीं।"],
+      ["Warmth, crowding, poor sanitation and broken skin raise transmission speed and severity.", "गर्मी, भीड़, ख़राब स्वच्छता और टूटी त्वचा संक्रमण गति और गंभीरता बढ़ाते हैं।"],
+    ],
+    symptoms: {
+      common: [["Fever from immune alarm", "प्रतिरक्षा अलार्म से बुखार"], ["Cough, diarrhoea or rash by entry path", "प्रवेश मार्ग के अनुसार खाँसी, दस्त या दाने"]],
+      lessCommon: [["Unexplained weight loss in chronic infections", "दीर्घकालिक संक्रमणों में बिना कारण वज़न घटना"]],
+      serious: [["Spreading redness with fever", "बुखार के साथ फैलती लालिमा"], ["Breathlessness with chest infection signs", "छाती संक्रमण संकेतों के साथ साँस फूलना"]],
+      emergency: [["Fever with neck stiffness and light sensitivity", "गर्दन अकड़न और प्रकाश संवेदनशीलता के साथ बुखार"], ["Collapse with a spreading rash", "फैलते दाने के साथ गिरना"]],
+    },
+    diagnosis: [
+      ["Pattern, site and timing suggest the germ kind; cultures grow bacteria, molecular tests detect viral fragments, microscopy shows fungi and parasites.", "पैटर्न, स्थल और समय जीवाणु प्रकार संकेत देते हैं; संवर्धन जीवाणु उगाते हैं, आणविक परीक्षण विषाणु टुकड़े भाँपते हैं, माइक्रोस्कोपी कवक और परजीवी दिखाती है।"],
+      ["Incubation history — who was met, what was eaten, where water came from — often identifies the route before any lab result.", "ऊष्मायन इतिहास — किससे मिले, क्या खाया, पानी कहाँ से आया — अक्सर किसी प्रयोगशाला परिणाम से पहले मार्ग पहचानता है।"],
+    ],
+    treatment: [
+      ["Antibiotics for proven or likely bacterial disease, antivirals where available and indicated, antifungals for fungal disease, antiparasitics for parasites — each logic different. Supportive care (fluids, fever comfort) applies across all.", "सिद्ध या संभावित जीवाणु रोग के लिए एंटीबायोटिक, जहाँ उपलब्ध और संकेतित वहाँ एंटीवायरल, कवक रोग के लिए एंटीफ़ंगल, परजीवियों के लिए परजीवीरोधी — हर तर्क अलग। सहायक देखभाल (तरल, बुखार आराम) सब पर लागू होती है।"],
+    ],
+    prevention: [
+      ["Hands, safe water, cooked food, covered coughs and vector control break transmission routes.", "हाथ, सुरक्षित पानी, पका भोजन, ढकी खाँसी और वाहक नियंत्रण संक्रमण मार्ग तोड़ते हैं।"],
+      ["Vaccines prevent specific viral and bacterial diseases before exposure.", "टीके संपर्क से पहले विशिष्ट विषाणु और जीवाणु रोग रोकते हैं।"],
+    ],
+    doNow: [
+      ["Ask 'bacterial or viral?' before accepting an antibiotic for a respiratory illness.", "श्वसन बीमारी के लिए एंटीबायोटिक स्वीकारने से पहले पूछें 'जीवाणु या विषाणु?'"],
+      ["Fever with neck stiffness or collapse: emergency assessment now, not home observation.", "गर्दन अकड़न या गिरने के साथ बुखार: घर अवलोकन नहीं, अभी आपातकालीन जाँच।"],
+    ],
+    avoid: [
+      ["Do not demand antibiotics for colds and flu — viruses ignore them.", "सर्दी-फ्लू के लिए एंटीबायोटिक न माँगें — विषाणु उन्हें अनदेखा करते हैं।"],
+      ["Do not stop antibiotics early because fever fell; incomplete courses breed resistance.", "बुखार घटने पर एंटीबायोटिक जल्दी न रोकें; अधूरे कोर्स प्रतिरोध पैदा करते हैं।"],
+    ],
+    scenario: {
+      title: ["The antibiotic for a viral cold", "विषाणु सर्दी के लिए एंटीबायोटिक"],
+      body: ["A teacher with three days of runny nose, sneezing and mild fever demands antibiotics 'just in case'. The illness is viral; antibiotics would change nothing except her gut bacteria and the resistance pool around her.", "तीन दिन नाक बहने, छींक और हल्के बुखार वाली अध्यापिका 'एहतियातन' एंटीबायोटिक माँगती है। बीमारी विषाणु है; एंटीबायोटिक उसकी आंत जीवाणुओं और आसपास के प्रतिरोध भंडार के सिवा कुछ नहीं बदलेगा।"],
+      takeaway: ["Right drug class for the germ kind — that is stewardship in one sentence.", "जीवाणु प्रकार के लिए सही दवा वर्ग — एक वाक्य में संयम यही है।"],
+    },
+    terms: [
+      { term: ["Bacterium", "जीवाणु"], meaning: ["Single-celled independent microbe; antibiotic target.", "एकल-कोशिका स्वतंत्र सूक्ष्मजीव; एंटीबायोटिक लक्ष्य।"] },
+      { term: ["Virus", "विषाणु"], meaning: ["Instruction package needing a host cell to multiply.", "गुणन के लिए मेज़बान कोशिका चाहने वाला निर्देश पैकेट।"] },
+      { term: ["Incubation", "ऊष्मायन"], meaning: ["Silent interval between entry and symptoms.", "प्रवेश और लक्षणों के बीच शांत अंतराल।"] },
+      { term: ["Colonisation", "उपनिवेशीकरण"], meaning: ["Germ carried without causing illness.", "बिना बीमारी किए रखा जीवाणु।"] },
+    ],
+    takeaways: [
+      ["Bacteria live alone, viruses hijack, fungi grow walls, parasites need specific drugs.", "जीवाणु अकेले जीते हैं, विषाणु अपहरण करते हैं, कवक दीवारें बढ़ाते हैं, परजीवी विशिष्ट दवाएँ चाहते हैं।"],
+      ["Antibiotics work on bacteria only — colds and flu are viral.", "एंटीबायोटिक केवल जीवाणुओं पर काम करते हैं — सर्दी-फ्लू विषाणु हैं।"],
+      ["Route plus incubation history often names the germ before labs do.", "मार्ग और ऊष्मायन इतिहास अक्सर प्रयोगशाला से पहले जीवाणु नाम तय करते हैं।"],
+    ],
+    quiz: [
+      mc(["Antibiotics fail against the common cold because colds are usually…", "एंटीबायोटिक सर्दी पर विफल होते हैं क्योंकि सर्दी आमतौर पर है…"], [["Viral", "विषाणुजनित"], ["Fungal", "कवकजनित"], ["Parasitic worms", "परजीवी कृमि"], ["Nutritional", "पोषणात्मक"]], 0, ["Viruses lack bacterial walls and machinery; antibiotics have nothing to attack.", "विषाणुओं में जीवाणु दीवारें और मशीनरी नहीं; एंटीबायोटिक के पास हमले को कुछ नहीं।"], [["Correct.", "सही।"], ["Col ds are not fungal skin disease.", "सर्दी कवक त्वचा रोग नहीं है।"], ["Worms do not cause colds.", "कीड़े सर्दी नहीं करते।"], ["A cold is infection, not deficiency.", "सर्दी संक्रमण है, कमी नहीं।"]]),
+      matchQ(["Match the germ to its logic.", "जीवाणु को उसके तर्क से मिलाएँ।"], [{ left: ["Bacterium", "जीवाणु"], right: ["Independent cell, antibiotic target", "स्वतंत्र कोशिका, एंटीबायोटिक लक्ष्य"] }, { left: ["Virus", "विषाणु"], right: ["Needs host cell to multiply", "गुणन के लिए मेज़बान कोशिका चाहिए"] }, { left: ["Fungus", "कवक"], right: ["Chitin wall, antifungal target", "काइटिन दीवार, एंटीफ़ंगल लक्ष्य"] }, { left: ["Protozoan parasite", "प्रोटोज़ोआ परजीवी"], right: ["Single-cell parasite e.g. malaria", "एकल-कोशिका परजीवी जैसे मलेरिया"] }], ["Independent bacteria, hijacking viruses, walled fungi and single-cell parasites each demand different drug logic.", "स्वतंत्र जीवाणु, अपहरणकारी विषाणु, दीवार वाले कवक और एकल-कोशिका परजीवी — हर एक अलग दवा तर्क चाहता है।"]),
+      multi(["Which break transmission routes? Select all that apply.", "कौन से संक्रमण मार्ग तोड़ते हैं? सभी चुनें।"], [["Hand washing with soap", "साबुन से हाथ धोना"], ["Safe drinking water", "सुरक्षित पेयजल"], ["Sharing a towel during skin infection", "त्वचा संक्रमण में तौलिया साझा करना"], ["Covering coughs and ventilation", "खाँसी ढकना और हवादारता"]], [0, 1, 3], ["Hands, water and airborne hygiene break routes. Sharing towels spreads skin germs.", "हाथ, पानी और वायु स्वच्छता मार्ग तोड़ते हैं। तौलिया साझा करना त्वचा जीवाणु फैलाता है।"]),
+      scenarioQ(["Fever with neck stiffness and light sensitivity in a teenager. Best action?", "किशोर में गर्दन अकड़न और प्रकाश संवेदनशीलता के साथ बुखार। सर्वोत्तम कदम?"], [["Home observation for a week", "एक हफ़्ते घर अवलोकन"], ["Emergency assessment now — possible meningitis", "अभी आपातकालीन जाँच — संभावित मस्तिष्क ज्वर"], ["Antibiotic leftovers from a relative", "रिश्तेदार की बची एंटीबायोटिक"], ["Cold compress and reassurance only", "केवल ठंडी पट्टी और आश्वासन"]], 1, ["Meningitis kills fast; fever with meningeal signs is an emergency.", "मस्तिष्क ज्वर तेज़ मारता है; मस्तिष्कावरण संकेतों के साथ बुखार आपातकाल है।"], [["Delay is dangerous here.", "यहाँ देरी ख़तरनाक है।"], ["Correct.", "सही।"], ["Shared leftovers are unsafe and may be the wrong drug.", "साझा बची दवाएँ असुरक्षित और ग़लत दवा हो सकती हैं।"], ["Comfort measures do not treat meningitis.", "आराम उपाय मस्तिष्क ज्वर का इलाज नहीं करते।"]]),
+      fill(["Carrying a germ without illness is called ____.", "बिना बीमारी जीवाणु रखना ____ कहलाता है।"], ["colonisation", "उपनिवेशीकरण"], ["Colonisation becomes infection when the germ invades and causes illness.", "उपनिवेशीकरण संक्रमण बनता है जब जीवाणु आक्रमण करके बीमारी करे।"]),
+    ],
+    sourceIds: ["ncdc-india", "nhs-antibiotics", "medlineplus"],
+    tags: ["bacteria", "viruses", "fungi", "parasites", "antibiotics", "jeevanu", "विषाणु", "संक्रमण"],
+    readingMinutes: 8,
+  },
+  {
+    id: "bones-joints-and-muscles",
+    moduleId: "m2",
+    title: ["Bones, joints and muscles: the moving frame", "हड्डियाँ, जोड़ और मांसपेशियाँ: चलती ढाँचा"],
+    summary: ["Levers, hinges and ropes with stored spare parts — the frame repairs itself better than any splint you can buy.", "लीवर, हिंज और रस्सियाँ संचित अतिरिक्त पुर्जों सहित — ढाँचा स्वयं किसी बाज़ार की खपच्ची से बेहतर मरम्मत करता है।"],
+    objectives: [
+      ["Name bone, cartilage, ligament and tendon jobs.", "हड्डी, उपास्थि, स्नायु और कंडरा के काम बताएँ।"],
+      ["Explain how muscles move bones and how bones remodel.", "बताएँ कि मांसपेशियाँ हड्डियाँ कैसे चलाती हैं और हड्डियाँ कैसे बदलती हैं।"],
+      ["Distinguish sprain, strain and fracture at literacy level.", "मोच, खिंचाव और फ्रैक्चर में साक्षरता स्तर पर अंतर बताएँ।"],
+      ["Describe bone health across life.", "जीवन भर हड्डी स्वास्थ्य का वर्णन करें।"],
+    ],
+    whyItMatters: ["Most musculoskeletal injuries are managed first by bystanders. Knowing lever from rope tells you what to rest, what to ice, and what must not be moved.", "अधिकांश मांसपेशी-कंकाल चोटें पहले पास के लोगों द्वारा संभाली जाती हैं। लीवर और रस्सी का अंतर बताता है क्या आराम दें, क्या बर्फ़ लगाएँ, और क्या न हिलाएँ।"],
+    plain: [
+      ["Bones are living levers, not dead sticks: they remodel constantly, adding where stressed and removing where idle. Cartilage caps joint ends with a slick, springy surface; ligaments bind bone to bone across a joint, and tendons anchor muscle to bone.", "हड्डियाँ जीवित लीवर हैं, मृत छड़ियाँ नहीं: वे लगातार बदलती हैं, जहाँ दबाव वहाँ जोड़ती और जहाँ निष्क्रिय वहाँ हटाती हैं। उपास्थि जोड़ सिरों को चिकनी लचीली सतह से ढकती है; स्नायु जोड़ के आर-पार हड्डी को हड्डी से बाँधते हैं, और कंडराएँ मांसपेशी को हड्डी से जोड़ती हैं।"],
+      ["Muscles pull — they never push. Pairs work as agonists and antagonists: biceps bends the elbow, triceps straightens it. Contraction shortens fibres, tendons drag bones, joints hinge.", "मांसपेशियाँ खींचती हैं — कभी धकेलती नहीं। जोड़े ऐगोनिस्ट और एंटागोनिस्ट के रूप में काम करते हैं: बाइसेप्स कोहनी मोड़ता है, ट्राइसेप्स सीधा करता है। संकुचन रेशे छोटे करता है, कंडराएँ हड्डियाँ खींचती हैं, जोड़ हिंज बनते हैं।"],
+      ["A sprain tears ligaments at a joint; a strain tears muscle or tendon; a fracture breaks bone. All three share pain and swelling, and all three worsen when tested by walking on them.", "मोच जोड़ पर स्नायु फाड़ती है; खिंचाव मांसपेशी या कंडरा फाड़ता है; फ्रैक्चर हड्डी तोड़ता है। तीनों दर्द और सूजन साझा करते हैं, और तीनों चलकर परखने पर बिगड़ते हैं।"],
+    ],
+    definition: ["Bone is mineralised connective tissue with marrow inside. Remodelling balances osteoblast building and osteoclast removal; peak bone mass in youth is the reserve old age draws on.", "हड्डी भीतर मज्जा सहित खनिजयुक्त संयोजी ऊतक है। पुनर्निर्माण ऑस्टियोब्लास्ट निर्माण और ऑस्टियोक्लास्ट हटाने को संतुलित करता है; युवावस्था में चरम हड्डी द्रव्यमान वह भंडार है जिससे वृद्धावस्था लेती है।"],
+    anatomy: ["Long bones have marrow cavities producing blood; flat bones (skull, pelvis) protect organs. The knee's cruciate ligaments cross inside the joint — injury there is unstable by feel. The spine stacks vertebrae with discs that cushion and herniate.", "लंबी हड्डियों में खून बनाने वाली मज्जा गुहाएँ होती हैं; चपटी हड्डियाँ (खोपड़ी, श्रोणि) अंगों की रक्षा करती हैं। घुटने के क्रूसिएट स्नायु जोड़ के भीतर क्रॉस करते हैं — वहाँ चोट अनुभव से अस्थिर है। रीढ़ डिस्कों सहित कशेरुकों का ढेर है जो कुशन देते और सरक सकते हैं।"],
+    causes: [
+      ["Trauma breaks, twists and tears; repetitive load inflames tendons; ageing thins bone (osteoporosis) and wears cartilage (osteoarthritis).", "आघात तोड़ता, मरोड़ता और फाड़ता है; दोहराव भार कंडराएँ सूजता है; उम्र हड्डी पतली (ऑस्टियोपोरोसिस) करती है और उपास्थि घिसती है (ऑस्टियोआर्थराइटिस)।"],
+      ["Inactivity removes the stress signal bone needs — bed rest loses measurable bone within weeks.", "निष्क्रियता वह तनाव संकेत हटाती है जो हड्डी को चाहिए — बिस्तर आराम हफ़्तों में मापने योग्य हड्डी खोता है।"],
+    ],
+    symptoms: {
+      common: [["Pain and swelling after injury", "चोट बाद दर्द और सूजन"], ["Stiffness after rest", "विश्राम बाद अकड़न"]],
+      lessCommon: [["A joint that gives way or locks", "धँसने या लॉक होने वाला जोड़"]],
+      serious: [["Deformity or inability to bear weight", "विकृति या वज़न न सह पाना"], ["Numbness beyond a back injury", "पीठ चोट से आगे सुन्नता"]],
+      emergency: [["Open fracture with bone visible", "दिखती हड्डी के साथ खुला फ्रैक्चर"], ["Limb pale, cold and pulseless after injury", "चोट बाद पीला, ठंडा और नाड़ीहीन अंग"]],
+    },
+    diagnosis: [
+      ["History of mechanism plus examination (where tender, what moves, what holds) separates sprain, strain and fracture; X-ray confirms bone breaks.", "तंत्र इतिहास और परीक्षण (कहाँ संवेदनशील, क्या चलता है, क्या थामता है) मोच, खिंचाव और फ्रैक्चर अलग करते हैं; एक्स-रे हड्डी टूटना पुष्टि करता है।"],
+      ["Persistent weakness, night pain or unexplained swelling needs imaging beyond X-ray and specialist review.", "लगातार कमज़ोरी, रात दर्द या बिना कारण सूजन को एक्स-रे से आगे इमेजिंग और विशेषज्ञ समीक्षा चाहिए।"],
+    ],
+    treatment: [
+      ["Rest, protection, elevation and cold early; splinting suspected fractures without testing movement; hospital care for open, displaced or neurovascular-compromised injuries. Rehabilitation rebuilds strength gradually.", "शुरुआत में आराम, सुरक्षा, ऊँचाई और ठंड; गति परखे बिना संदिग्ध फ्रैक्चर को खपच्ची; खुले, खिसके या तंत्रिका-वाहिका प्रभावित चोटों की अस्पताल देखभाल। पुनर्वास धीरे-धीरे शक्ति बनाता है।"],
+    ],
+    prevention: [
+      ["Load bones: weight-bearing activity, adequate calcium and vitamin D from diet and sunlight as advised.", "हड्डियों पर भार डालें: वज़न-धारण गतिविधि, सलाह अनुसार भोजन और धूप से पर्याप्त कैल्शियम और विटामिन डी।"],
+      ["Warm up, strengthen progressively, and stop sport with sharp joint pain or instability.", "वार्म-अप करें, धीरे-धीरे मज़बूत करें, और तेज़ जोड़ दर्द या अस्थिरता के साथ खेल रोकें।"],
+    ],
+    doNow: [
+      ["Protect the injured part, elevate it, apply cold over cloth, and do not test it by walking.", "घायल हिस्से की रक्षा करें, ऊँचा रखें, कपड़े पर ठंड लगाएँ, और चलकर न परखें।"],
+      ["Deformity, open wound over bone, or numb/pale limb: emergency assessment now.", "विकृति, हड्डी पर खुला घाव, या सुन्न/पीला अंग: अभी आपातकालीन जाँच।"],
+    ],
+    avoid: [
+      ["Do not 'walk it off' a suspected fracture or unstable knee.", "संदिग्ध फ्रैक्चर या अस्थिर घुटने को 'चलकर ठीक होगा' न मानें।"],
+      ["Do not massage a fresh severe injury or apply heat in the first day.", "ताज़ा गंभीर चोट मसाज न करें या पहले दिन गर्मी न लगाएँ।"],
+    ],
+    scenario: {
+      title: ["The knee that buckles", "धँसता घुटना"],
+      body: ["A footballer twists, feels a pop, and the knee swells within an hour. She cannot bear weight and it buckles when tested. Early swelling after a twist with a pop suggests internal joint injury — testing it repeatedly only damages further.", "एक फुटबॉलर मुड़ती है, पॉप महसूस करती है, और एक घंटे भीतर घुटना सूज जाता है। वह वज़न नहीं सह पाती और परखने पर धँसता है। पॉप के साथ मुड़ने बाद शीघ्र सूजन आंतरिक जोड़ चोट संकेत देती है — बार-बार परखना केवल और क्षति करता है।"],
+      takeaway: ["Pop plus rapid swelling plus instability: protect, do not test, seek assessment.", "पॉप, तेज़ सूजन और अस्थिरता: सुरक्षा करें, न परखें, जाँच खोजें।"],
+    },
+    terms: [
+      { term: ["Ligament", "स्नायु"], meaning: ["Band binding bone to bone across a joint.", "जोड़ के आर-पार हड्डी को हड्डी से बाँधने वाली पट्टी।"] },
+      { term: ["Tendon", "कंडरा"], meaning: ["Cord anchoring muscle to bone.", "मांसपेशी को हड्डी से जोड़ने वाली रस्सी।"] },
+      { term: ["Cartilage", "उपास्थि"], meaning: ["Slick springy cap on joint bone ends.", "जोड़ हड्डी सिरों पर चिकनी लचीली टोपी।"] },
+      { term: ["Osteoporosis", "ऑस्टियोपोरोसिस"], meaning: ["Thinned bone with fracture risk.", "फ्रैक्चर जोखिम सहित पतली हड्डी।"] },
+    ],
+    takeaways: [
+      ["Bones remodel to load; muscles pull; ligaments bind; tendons anchor.", "हड्डियाँ भार के अनुसार बदलती हैं; मांसपेशियाँ खींचती हैं; स्नायु बाँधते हैं; कंडराएँ जोड़ती हैं।"],
+      ["Sprain, strain, fracture share pain — mechanism and stability separate them.", "मोच, खिंचाव, फ्रैक्चर दर्द साझा करते हैं — तंत्र और स्थिरता अलग करते हैं।"],
+      ["Protect first, test never: suspected fractures and unstable joints get splinted and assessed.", "पहले सुरक्षा, परख कभी नहीं: संदिग्ध फ्रैक्चर और अस्थिर जोड़ खपच्ची पाते और जाँचे जाते हैं।"],
+    ],
+    quiz: [
+      mc(["A tendon connects…", "कंडरा जोड़ता है…"], [["Muscle to bone", "मांसपेशी को हड्डी से"], ["Bone to bone", "हड्डी को हड्डी से"], ["Skin to muscle", "त्वचा को मांसपेशी से"], ["Nerve to skin", "तंत्रिका को त्वचा से"]], 0, ["Tendons transmit muscle pull to bone; ligaments bind bone to bone.", "कंडराएँ मांसपेशी खिंचाव हड्डी तक पहुँचाती हैं; स्नायु हड्डी-हड्डी बाँधते हैं।"], [["Correct.", "सही।"], ["Bone-to-bone is a ligament.", "हड्डी-हड्डी स्नायु है।"], ["Skin attaches by fascia, not tendons.", "त्वचा फासिया से जुड़ती है, कंडरा से नहीं।"], ["Nerves are separate signalling structures.", "तंत्रिकाएँ अलग संकेत संरचनाएँ हैं।"]]),
+      matchQ(["Match the injury to what is torn.", "चोट को उससे मिलाएँ जो फटता है।"], [{ left: ["Sprain", "मोच"], right: ["Ligament at a joint", "जोड़ पर स्नायु"] }, { left: ["Strain", "खिंचाव"], right: ["Muscle or tendon", "मांसपेशी या कंडरा"] }, { left: ["Fracture", "फ्रैक्चर"], right: ["Bone breaks", "हड्डी टूटती है"] }, { left: ["Dislocation", "विस्थापन"], right: ["Joint surfaces separate", "जोड़ सतहें अलग होती हैं"] }], ["Sprain ligaments, strain muscle-tendon, fracture bone, dislocation joint surfaces.", "मोच स्नायु, खिंचाव मांसपेशी-कंडरा, फ्रैक्चर हड्डी, विस्थापन जोड़ सतहें।"]),
+      multi(["Which post-injury features need urgent assessment? Select all that apply.", "चोट बाद कौन से लक्षण तुरंत जाँच चाहते हैं? सभी चुनें।"], [["Visible deformity", "दिखती विकृति"], ["Open wound over bone", "हड्डी पर खुला घाव"], ["Mild ache improving over days", "दिनों में घटता हल्का दर्द"], ["Limb pale, cold, numb", "पीला, ठंडा, सुन्न अंग"]], [0, 1, 3], ["Deformity, open fracture and neurovascular signs are urgent. Improving mild ache usually is not.", "विकृति, खुला फ्रैक्चर और तंत्रिका-वाहिका संकेत तत्काल हैं। घटता हल्का दर्द आमतौर पर नहीं।"]),
+      sequenceQ(["Order first actions for a suspected fracture.", "संदिग्ध फ्रैक्चर के पहले कदमों का क्रम रखें।"], [["Stop using the limb", "अंग उपयोग रोकें"], ["Protect and splint without testing movement", "गति परखे बिना सुरक्षा और खपच्ची"], ["Elevate and apply cold over cloth", "ऊँचा करें और कपड़े पर ठंड लगाएँ"], ["Seek medical assessment", "चिकित्सकीय जाँच खोजें"]], ["Protect first, never test by movement, then assess.", "पहले सुरक्षा, गति से कभी न परखें, फिर जाँच करें।"]),
+      fill(["The slick cap covering joint bone ends is ____.", "जोड़ हड्डी सिरों को ढकने वाली चिकनी टोपी ____ है।"], ["cartilage", "उपास्थि"], ["Cartilage gives joints a low-friction, cushioned surface.", "उपास्थि जोड़ों को कम घर्षण, कुशन युक्त सतह देती है।"]),
+    ],
+    sourceIds: ["nhs-conditions", "medlineplus", "who-emergency-care"],
+    tags: ["bones", "joints", "muscles", "fracture", "sprain", "haddi", "हड्डी", "जोड़"],
+    readingMinutes: 8,
+  },
+];
+
+export const EXPANSION_A_LESSONS: Lesson[] = SPECS.map((spec) => lesson(spec));

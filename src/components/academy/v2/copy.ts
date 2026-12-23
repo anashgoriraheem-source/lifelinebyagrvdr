@@ -305,7 +305,27 @@ export type A2Key =
   | "tutorEmergencyOpen"
   | "tutorEmergencyNumbers"
   | "tutorEmergencyCall"
-  | "tutorYou";
+  | "tutorYou"
+  | "library"
+  | "medicalLab"
+  | "caseLab"
+  | "librarySearchLabel"
+  | "libraryDomains"
+  | "libraryNoResults"
+  | "domainInPreparation"
+  | "plannedNext"
+  | "openDomainLesson"
+  | "labIntro"
+  | "labControlHint"
+  | "caseIntro"
+  | "caseSafeChoice"
+  | "caseTryAgain"
+  | "caseNextDecision"
+  | "caseSeeDebrief"
+  | "caseRestart"
+  | "caseProfessionalNext"
+  | "caseOpenLesson"
+  | "weakDomainHint";
 
 const COPY: Record<A2Key, Bi> = {
   academy: { en: "Lifeline Academy", hi: "लाइफलाइन अकादमी" },
@@ -723,6 +743,32 @@ const COPY: Record<A2Key, Bi> = {
   tutorEmergencyNumbers: { en: "Verified helplines", hi: "सत्यापित हेल्पलाइन" },
   tutorEmergencyCall: { en: "Call", hi: "कॉल करें" },
   tutorYou: { en: "You", hi: "आप" },
+  library: { en: "Knowledge library", hi: "ज्ञान पुस्तकालय" },
+  medicalLab: { en: "Body lab", hi: "शरीर प्रयोगशाला" },
+  caseLab: { en: "Case studies", hi: "केस अध्ययन" },
+  librarySearchLabel: { en: "Search domains, lessons and topics", hi: "क्षेत्र, पाठ और विषय खोजें" },
+  libraryDomains: { en: "34 knowledge domains", hi: "34 ज्ञान क्षेत्र" },
+  libraryNoResults: { en: "Nothing matches that search yet. Try a body part, symptom word or topic.", hi: "उस खोज से अभी कुछ मेल नहीं खाता। शरीर का हिस्सा, लक्षण शब्द या विषय आज़माएँ।" },
+  domainInPreparation: { en: "In preparation", hi: "तैयारी में" },
+  plannedNext: { en: "Planned next", hi: "आगे प्रस्तावित" },
+  openDomainLesson: { en: "Open lesson", hi: "पाठ खोलें" },
+  labIntro: {
+    en: "Interactive physiology you can move yourself: pump, breathe, filter, regulate. Simplified educational models — not medical devices, not measurements of you.",
+    hi: "इंटरैक्टिव शरीर-क्रिया जिसे आप स्वयं चला सकते हैं: पंप करें, साँस लें, छानें, नियंत्रित करें। सरलीकृत शैक्षिक मॉडल — चिकित्सा उपकरण नहीं, आपके माप नहीं।",
+  },
+  labControlHint: { en: "Use the slider or buttons, then read what changed and why.", hi: "स्लाइडर या बटन उपयोग करें, फिर पढ़ें क्या बदला और क्यों।" },
+  caseIntro: {
+    en: "Branching civilian scenarios. Choose the safe next step at each decision — practice only: no XP, no saved progress, no diagnosis of you.",
+    hi: "शाखित नागरिक परिदृश्य। हर निर्णय पर सुरक्षित अगला कदम चुनें — केवल अभ्यास: कोई XP नहीं, कोई सहेजी प्रगति नहीं, आपका निदान नहीं।",
+  },
+  caseSafeChoice: { en: "Safe choice", hi: "सुरक्षित चुनाव" },
+  caseTryAgain: { en: "Try another choice", hi: "दूसरा चुनाव आज़माएँ" },
+  caseNextDecision: { en: "Next decision", hi: "अगला निर्णय" },
+  caseSeeDebrief: { en: "See debrief", hi: "निष्कर्ष देखें" },
+  caseRestart: { en: "Restart case", hi: "केस पुनः शुरू करें" },
+  caseProfessionalNext: { en: "What professionals do next", hi: "पेशेवर आगे क्या करते हैं" },
+  caseOpenLesson: { en: "Study the lesson", hi: "पाठ पढ़ें" },
+  weakDomainHint: { en: "Weakest domain to revisit", hi: "दोहराने योग्य सबसे कमज़ोर क्षेत्र" },
 };
 
 export function t2(lang: "en" | "hi", key: A2Key): string {

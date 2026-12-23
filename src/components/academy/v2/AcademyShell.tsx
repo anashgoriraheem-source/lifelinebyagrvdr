@@ -4,8 +4,11 @@ import {
   Award,
   Bell,
   BookMarked,
+  BookOpen,
   CalendarCheck,
+  ClipboardList,
   Flame,
+  FlaskConical,
   Gem,
   GitBranch,
   GraduationCap,
@@ -39,6 +42,9 @@ export type AcademyView =
   | "revision"
   | "glossary"
   | "anatomy"
+  | "library"
+  | "lab"
+  | "cases"
   | "achievements"
   | "exam"
   | "certificate"
@@ -59,6 +65,9 @@ const NAV: NavItem[] = [
   { view: "achievements", key: "achievements", icon: Award },
   { view: "glossary", key: "glossary", icon: BookMarked },
   { view: "anatomy", key: "anatomy", icon: HeartPulse },
+  { view: "library", key: "library", icon: BookOpen },
+  { view: "lab", key: "medicalLab", icon: FlaskConical },
+  { view: "cases", key: "caseLab", icon: ClipboardList },
   { view: "exam", key: "finalExam", icon: GraduationCap },
   { view: "reminders", key: "reminders", icon: CalendarCheck },
 ];

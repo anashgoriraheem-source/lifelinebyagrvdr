@@ -147,20 +147,31 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
       unit("body", 1, "body-u1", b("The body's organisation", "शरीर की व्यवस्था"), b("Cells, tissues, organs and homeostasis.", "कोशिकाएँ, ऊतक, अंग और आंतरिक संतुलन।"), [
         "body-organisation",
         "cells-tissues",
+        "homeostasis-and-feedback",
+        "inside-the-cell",
       ]),
       unit("body", 2, "body-u2", b("Bones, muscles and nerves", "हड्डियाँ, मांसपेशियाँ और तंत्रिकाएँ"), b("How the body supports, moves and controls itself.", "शरीर खुद को सहारा, गति और नियंत्रण कैसे देता है।"), [
         "vital-signs",
-      ], [
-        b("Bones, muscles and the nervous system", "हड्डियाँ, मांसपेशियाँ और तंत्रिका तंत्र"),
+        "nervous-system-map",
+        "bones-joints-and-muscles",
       ]),
       unit("body", 3, "body-u3", b("Heart, blood and breath", "हृदय, रक्त और साँस"), b("Circulation, oxygen and the measurements that reveal them.", "संचार, ऑक्सीजन और उन्हें दिखाने वाले माप।"), [
         "heart-circulation",
         "blood-pressure",
-      ], [
-        b("The respiratory, digestive and urinary systems", "श्वसन, पाचन और मूत्र तंत्र"),
+        "heart-structure-and-ecg",
+        "how-breathing-works",
+        "digestive-journey",
+        "kidney-filtration",
       ]),
-      unit("body", 4, "body-u4", b("Hormones, skin and defence", "हार्मोन, त्वचा और रक्षा"), b("The endocrine, skin and immune systems working quietly.", "अंतःस्रावी, त्वचा और प्रतिरक्षा तंत्र की शांत कार्यप्रणाली।"), [], [
-        b("Hormones, skin and the immune barrier", "हार्मोन, त्वचा और प्रतिरक्षा ढाल"),
+      unit("body", 4, "body-u4", b("Hormones, skin and defence", "हार्मोन, त्वचा और रक्षा"), b("The endocrine, skin and immune systems working quietly.", "अंतःस्रावी, त्वचा और प्रतिरक्षा तंत्र की शांत कार्यप्रणाली।"), [
+        "skin-barrier-and-wounds",
+      ], [
+        b("Hormone glands in depth", "हार्मोन ग्रंथियाँ गहराई में"),
+        b("The immune barrier in depth", "प्रतिरक्षा ढाल गहराई में"),
+      ]),
+      unit("body", 5, "body-u5", b("Body maps and the senses", "शरीर के नक्शे और इंद्रियाँ"), b("Directions, planes, landmarks — and how eyes, ears, nose and throat sample the world.", "दिशाएँ, तल, पहचान-चिह्न — और आँखें, कान, नाक और गला दुनिया का नमूना कैसे लेते हैं।"), [
+        "anatomy-directions-planes",
+        "sensory-organs",
       ]),
     ],
   },
@@ -178,14 +189,20 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
     units: [
       unit("medical-science", 1, "ms-u1", b("Disease and infection", "बीमारी और संक्रमण"), b("Acute, chronic, infectious and non-infectious conditions.", "तीव्र, दीर्घकालिक, संक्रामक और असंक्रामक स्थितियाँ।"), [
         "infection-basics",
+        "genes-inheritance-and-risk",
+        "bacteria-viruses-fungi",
       ], [b("Fever patterns that need assessment", "बुखार के वे पैटर्न जिनमें जाँच चाहिए")]),
       unit("medical-science", 2, "ms-u2", b("Immunity and inflammation", "प्रतिरक्षा और सूजन"), b("Defence, allergy, autoimmunity and sepsis.", "रक्षा, एलर्जी, ऑटोइम्यून और सेप्सिस।"), [
         "immune-response",
+        "blood-cells-and-groups",
       ]),
       unit("medical-science", 3, "ms-u3", b("Tests, evidence and ethics", "जाँच, साक्ष्य और नैतिकता"), b("What tests measure, how evidence is built, and how consent and privacy protect people.", "जाँच क्या मापती है, साक्ष्य कैसे बनता है, और सहमति व निजता लोगों की रक्षा कैसे करती है।"), [
         "medical-tests",
         "evidence-literacy",
         "ethics-consent",
+        "medicine-and-evidence",
+        "understanding-lab-reports",
+        "healthcare-system-and-teams",
       ]),
       unit("medical-science", 4, "ms-u4", b("Myths and misleading claims", "भ्रांतियाँ और भ्रामक दावे"), b("How to spot a dangerous health claim.", "खतरनाक स्वास्थ्य दावे को कैसे पहचानें।"), [
         "health-myths",
@@ -207,8 +224,8 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
       unit("emergency-recognition", 1, "er-u1", b("Is this an emergency?", "क्या यह आपातकाल है?"), b("Warning signs that should never be ignored.", "चेतावनी संकेत जिन्हें कभी नज़रअंदाज़ न करें।"), [
         "emergency-recognition",
       ]),
-      unit("emergency-recognition", 2, "er-u2", b("The ABCDE awareness frame", "ABCDE जागरूकता ढाँचा"), b("Airway, breathing, circulation, disability, exposure — as awareness, not a procedure.", "वायुमार्ग, साँस, संचार, विकलांगता, संपर्क — जागरूकता के रूप में, प्रक्रिया के रूप में नहीं।"), [], [
-        b("The ABCDE awareness frame", "ABCDE जागरूकता ढाँचा"),
+      unit("emergency-recognition", 2, "er-u2", b("The ABCDE awareness frame", "ABCDE जागरूकता ढाँचा"), b("Airway, breathing, circulation, disability, exposure — as awareness, not a procedure.", "वायुमार्ग, साँस, संचार, विकलांगता, संपर्क — जागरूकता के रूप में, प्रक्रिया के रूप में नहीं।"), [
+        "emergency-abcde-awareness",
       ]),
       unit("emergency-recognition", 3, "er-u3", b("Time-critical warning signs", "समय-संवेदनशील चेतावनी संकेत"), b("Heart attack, stroke and severe asthma.", "दिल का दौरा, स्ट्रोक और गंभीर दमा।"), [
         "heart-attack-angina",
@@ -217,8 +234,7 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
       ]),
       unit("emergency-recognition", 4, "er-u4", b("Shock, allergy and seizures", "शॉक, एलर्जी और दौरे"), b("Whole-body reactions that can worsen quickly.", "पूरे शरीर की प्रतिक्रियाएँ जो जल्दी बिगड़ सकती हैं।"), [
         "seizures",
-      ], [
-        b("Shock and severe allergic reaction", "शॉक और गंभीर एलर्जी प्रतिक्रिया"),
+        "shock-and-severe-allergy",
       ]),
     ],
   },
@@ -243,8 +259,7 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
       ]),
       unit("first-aid", 3, "fa-u3", b("Bleeding, burns and injuries", "रक्तस्राव, जलन और चोटें"), b("Control bleeding, cool burns, protect injuries.", "रक्तस्राव रोकें, जलन ठंडा करें, चोट बचाएँ।"), [
         "severe-bleeding-burns",
-      ], [
-        b("Fractures and head injury", "हड्डी टूटना और सिर की चोट"),
+        "fractures-and-head-injury",
       ]),
       unit("first-aid", 4, "fa-u4", b("Heat, cold and bites", "गर्मी, ठंड और काटना"), b("Temperature illness, animal bites and stings.", "तापमान से बीमारी, जानवर का काटना और डंक।"), [], [
         b("Cold exposure, bites and stings", "ठंड लगना, काटना और डंक"),
@@ -294,6 +309,7 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
     units: [
       unit("common-diseases", 1, "cd-u1", b("Heart and metabolic conditions", "हृदय और चयापचय संबंधी बीमारियाँ"), b("Blood pressure and diabetes, the two most common long-term conditions.", "रक्तचाप और मधुमेह, दो सबसे आम दीर्घकालिक बीमारियाँ।"), [
         "diabetes-hypoglycaemia",
+        "thyroid-explained",
       ], [b("Living with high blood pressure", "उच्च रक्तचाप के साथ जीना")]),
       unit("common-diseases", 2, "cd-u2", b("Lungs and fever", "फेफड़े और बुखार"), b("Asthma and fevers that need assessment.", "दमा और वे बुखार जिनमें जाँच चाहिए।"), [
         "dengue-malaria-fever",
@@ -302,7 +318,9 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
         b("Digestive conditions", "पाचन संबंधी स्थितियाँ"),
         b("Kidney and urinary conditions", "गुर्दा और मूत्र संबंधी स्थितियाँ"),
       ]),
-      unit("common-diseases", 4, "cd-u4", b("Living with a long-term condition", "दीर्घकालिक बीमारी के साथ जीना"), b("Consistent care, warning signs and cancer awareness.", "नियमित देखभाल, चेतावनी संकेत और कैंसर की समझ।"), [], [
+      unit("common-diseases", 4, "cd-u4", b("Living with a long-term condition", "दीर्घकालिक बीमारी के साथ जीना"), b("Consistent care, warning signs and cancer awareness.", "नियमित देखभाल, चेतावनी संकेत और कैंसर की समझ।"), [
+        "cancer-basics-and-screening",
+      ], [
         b("Living with a long-term condition", "दीर्घकालिक बीमारी के साथ जीना"),
       ]),
     ],
@@ -321,16 +339,19 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
     units: [
       unit("public-health", 1, "ph-u1", b("Public health basics", "जन स्वास्थ्य की बुनियाद"), b("Outbreaks, vaccination and community immunity.", "प्रकोप, टीकाकरण और सामुदायिक प्रतिरक्षा।"), [
         "public-health",
+        "vaccines-how-they-protect",
       ]),
-      unit("public-health", 2, "ph-u2", b("Water, food and hygiene", "पानी, भोजन और स्वच्छता"), b("The everyday routes that carry infection.", "संक्रमण फैलाने वाले रोज़मर्रा के रास्ते।"), [], [
-        b("Water, food and hygiene", "पानी, भोजन और स्वच्छता"),
+      unit("public-health", 2, "ph-u2", b("Water, food and hygiene", "पानी, भोजन और स्वच्छता"), b("The everyday routes that carry infection.", "संक्रमण फैलाने वाले रोज़मर्रा के रास्ते।"), [
+        "food-nutrients-and-labels",
+      ], [
+        b("Safe water and sanitation at home", "घर पर सुरक्षित पानी और स्वच्छता"),
       ]),
       unit("public-health", 3, "ph-u3", b("Vectors and tuberculosis", "वाहक और तपेदिक"), b("Mosquito-borne illness and TB awareness.", "मच्छर से फैलने वाली बीमारी और टीबी की समझ।"), [], [
         b("Mosquito-borne illness", "मच्छर से फैलने वाली बीमारी"),
         b("Tuberculosis awareness", "तपेदिक की समझ"),
       ]),
-      unit("public-health", 4, "ph-u4", b("Misinformation", "गलत जानकारी"), b("Why a confident claim is not evidence.", "भरोसेमंद दिखने वाला दावा साक्ष्य क्यों नहीं है।"), [], [
-        b("Health misinformation in the community", "समुदाय में स्वास्थ्य की गलत जानकारी"),
+      unit("public-health", 4, "ph-u4", b("Misinformation", "गलत जानकारी"), b("Why a confident claim is not evidence.", "भरोसेमंद दिखने वाला दावा साक्ष्य क्यों नहीं है।"), [
+        "evaluating-health-claims",
       ]),
     ],
   },
@@ -376,11 +397,12 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
     units: [
       unit("medicines", 1, "med-u1", b("Safe medicine use", "सुरक्षित दवा उपयोग"), b("Right medicine, dose, time and route.", "सही दवा, मात्रा, समय और रास्ता।"), [
         "medication-safety",
+        "how-medicines-work",
       ], [
         b("Reading a medicine label", "दवा का लेबल पढ़ना"),
       ]),
-      unit("medicines", 2, "med-u2", b("Antibiotics and resistance", "एंटीबायोटिक और प्रतिरोध"), b("Why finishing a course matters and when antibiotics do nothing.", "कोर्स पूरा करना क्यों ज़रूरी है और एंटीबायोटिक कब कुछ नहीं करते।"), [], [
-        b("Antibiotics and resistance", "एंटीबायोटिक और प्रतिरोध"),
+      unit("medicines", 2, "med-u2", b("Antibiotics and resistance", "एंटीबायोटिक और प्रतिरोध"), b("Why finishing a course matters and when antibiotics do nothing.", "कोर्स पूरा करना क्यों ज़रूरी है और एंटीबायोटिक कब कुछ नहीं करते।"), [
+        "antibiotics-and-resistance",
       ]),
       unit("medicines", 3, "med-u3", b("Myths about treatment", "इलाज की भ्रांतियाँ"), b("Unsafe remedies and misleading claims.", "असुरक्षित नुस्खे और भ्रामक दावे।"), [], [
         b("Unsafe home remedies", "असुरक्षित घरेलू नुस्खे"),
@@ -426,11 +448,12 @@ export const ACADEMY_WORLDS: AcademyWorld[] = [
         "child-fever",
         "poisoning",
       ]),
-      unit("special-populations", 2, "sp-u2", b("Pregnancy", "गर्भावस्था"), b("Warning signs that should never wait.", "चेतावनी संकेत जिन्हें कभी इंतज़ार नहीं करना चाहिए।"), [], [
-        b("Pregnancy warning signs", "गर्भावस्था के चेतावनी संकेत"),
+      unit("special-populations", 2, "sp-u2", b("Pregnancy", "गर्भावस्था"), b("Warning signs that should never wait.", "चेतावनी संकेत जिन्हें कभी इंतज़ार नहीं करना चाहिए।"), [
+        "puberty-menstrual-health",
+        "pregnancy-warning-signs",
       ]),
-      unit("special-populations", 3, "sp-u3", b("Older adults and disability", "वरिष्ठ नागरिक और विकलांगता"), b("Falls, confusion, medication and safe support.", "गिरना, भ्रम, दवा और सुरक्षित सहायता।"), [], [
-        b("Older adults, falls and disability support", "वरिष्ठ नागरिक, गिरना और विकलांगता सहायता"),
+      unit("special-populations", 3, "sp-u3", b("Older adults and disability", "वरिष्ठ नागरिक और विकलांगता"), b("Falls, confusion, medication and safe support.", "गिरना, भ्रम, दवा और सुरक्षित सहायता।"), [
+        "ageing-falls-and-frailty",
       ]),
     ],
   },
@@ -502,4 +525,4 @@ export const ACADEMY_SCHOLAR_TRACK: AcademyTrack[] = [
   track("healthcare-systems", b("Healthcare systems", "स्वास्थ्य सेवा व्यवस्था"), b("PHC, CHC, district hospitals and referral in India.", "भारत में पीएचसी, सीएचसी, जिला अस्पताल और रेफरल।"), ["public-health"]),
 ];
 
-export const ACADEMY_CONTENT_VERSION = "2026.12.3";
+export const ACADEMY_CONTENT_VERSION = "2026.12.4";

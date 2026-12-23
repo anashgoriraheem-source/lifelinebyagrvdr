@@ -550,3 +550,47 @@ Not verified:
 - Not verified: any live model answer (none exists here), signed-in progress
   context beyond the local profile, screen-reader traversal in the tutor view,
   and fluent-Hindi/clinical review of the tutor strings.
+
+## Academy 3.0: 34-domain expansion (2026-12-23)
+
+The 7-level / 29-module spine, the 12 worlds / 5 stages, every existing
+lesson id and the review status are unchanged. On top sits the 34-domain
+master curriculum in `src/data/academy/v3/`:
+
+- `domains.ts` — d01–d34 (medical science foundations through myths and
+  critical thinking). Each domain lists published lesson ids (every lesson
+  in exactly one domain) plus planned topics shown as "In preparation".
+  `academy3DomainIssues()` is the integrity check.
+- `lessons-a.ts` / `lessons-b.ts` — 30 new full fourteen-part bilingual
+  lessons (64 published total), built with `lessonBuilder.ts` into the same
+  `Lesson` shape, graded by the same engine, each on exactly one v2 unit
+  (one new unit, `body-u5`; 35 of 46 unit rows published). No dose, brand,
+  prescription or prognosis text is present; `academy3.test.ts` scans for
+  dose units.
+- `cases.ts` — 8 branching civilian case studies (breathlessness, chest
+  pressure, toddler dehydration, older-adult confusion, allergic reaction,
+  head injury, lab report, sports knee). Exactly one safe option per
+  decision, with feedback. Practice only: the player writes no XP/progress
+  and contains no dialler, SOS, share or sensor action; emergency debriefs
+  link `tel:112` and `/emergency`.
+- Views: `?view=library` (domain cards with mastery progress, search via
+  `searchAcademy` with emergency escalation, honest planned topics),
+  `?view=lab` (8 interactive physiology models — heart, breathing, kidney,
+  glucose, nerve, muscle, immune, narrowing artery — illustrative values
+  only, slider/button controlled, `prefers-reduced-motion` safe),
+  `?view=cases` (the case player). Anatomy gained skin, eyes, ears,
+  bladder and gallbladder organs linked to published lessons; lesson
+  headers show their domain chip.
+- `src/lib/academyMastery.ts` — pure per-domain completion/mastery rollups
+  and weak-domain recommendations over the existing v2 profile. No new
+  storage, no new tables, no answer storage.
+
+Domains with no published lesson yet (shown honestly as in preparation):
+d23 fitness/sleep/lifestyle, d30 specialties, d32 technology, d33
+terminology (the glossary view serves lookups meanwhile). `ACADEMY_CONTENT_VERSION`
+is `2026.12.4`; `ACADEMY_REVIEW` remains `2026.12.1`, awaiting clinical
+review, with no reviewer named. Verified here: `tsc --noEmit`,
+`npm test` (488 tests), `npm run build`, and browser checks of
+library/lab/cases plus Emergency Mode unchanged. Not verified: signed-in
+saves for the new lessons (same grading path, no session created in this
+workspace), clinical or fluent-Hindi review.

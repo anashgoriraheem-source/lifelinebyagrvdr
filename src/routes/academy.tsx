@@ -42,6 +42,10 @@ import { CertificateView } from "@/components/academy/v2/CertificateView";
 import { RemindersView } from "@/components/academy/v2/RemindersView";
 import { AcademySearchResults } from "@/components/academy/AcademySearchResults";
 import { TutorView } from "@/components/academy/v2/TutorView";
+import { LibraryView } from "@/components/academy/v2/LibraryView";
+import { MedicalLab } from "@/components/academy/v2/MedicalLab";
+import { CaseLab } from "@/components/academy/v2/CaseLab";
+import { ACADEMY_DOMAINS } from "@/data/academy/v3/domains";
 import { useAcademy2 } from "@/components/academy/v2/useAcademy2";
 import { label, tx, type Lang } from "@/components/academy/v2/ui";
 
@@ -53,6 +57,9 @@ const VIEWS: ViewName[] = [
   "revision",
   "glossary",
   "anatomy",
+  "library",
+  "lab",
+  "cases",
   "achievements",
   "exam",
   "certificate",
@@ -226,10 +233,10 @@ function AcademyPage() {
       >
         <div className="la-view">
           <p className="la-size-line">
-            {ACADEMY2_INVENTORY.worlds} {label(lang, "worlds")} · {ACADEMY2_INVENTORY.publishedUnits}{" "}
-            {label(lang, "units")} · {ACADEMY2_INVENTORY.lessons} {label(lang, "lessons")} ·{" "}
-            {ACADEMY2_INVENTORY.assessmentFormats} {lang === "hi" ? "प्रश्न प्रकार" : "question formats"} ·{" "}
-            {ACADEMY2_INVENTORY.contentVersion}
+            {ACADEMY2_INVENTORY.worlds} {label(lang, "worlds")} · {ACADEMY_DOMAINS.length}{" "}
+            {lang === "hi" ? "क्षेत्र" : "domains"} · {ACADEMY2_INVENTORY.publishedUnits} {label(lang, "units")} ·{" "}
+            {ACADEMY2_INVENTORY.lessons} {label(lang, "lessons")} · {ACADEMY2_INVENTORY.assessmentFormats}{" "}
+            {lang === "hi" ? "प्रश्न प्रकार" : "question formats"} · {ACADEMY2_INVENTORY.contentVersion}
           </p>
 
         {academy.status === "loading" && (
@@ -285,6 +292,21 @@ function AcademyPage() {
           <GlossaryView lang={lang} initialQuery={search.q ?? ""} />
         ) : view === "anatomy" ? (
           <AnatomyView lang={lang} onOpenLesson={openLesson} />
+        ) : view === "library" ? (
+          <LibraryView
+            lang={lang}
+            profile={academy.profile}
+            onOpenLesson={openLesson}
+            onOpenEmergency={() => navigate({ to: "/emergency" })}
+          />
+        ) : view === "lab" ? (
+          <MedicalLab lang={lang} onOpenLesson={openLesson} />
+        ) : view === "cases" ? (
+          <CaseLab
+            lang={lang}
+            onOpenLesson={openLesson}
+            onOpenEmergency={() => navigate({ to: "/emergency" })}
+          />
         ) : view === "achievements" ? (
           <AchievementsView lang={lang} profile={academy.profile} dashboard={academy.dashboard} />
         ) : view === "exam" ? (
