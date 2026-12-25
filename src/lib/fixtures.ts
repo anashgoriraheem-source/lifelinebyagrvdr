@@ -3,8 +3,41 @@
  * real persistence (Netlify Database) and real device readings in later
  * milestones — see PLAN.md. Keep all fake data in this one module.
  */
-import type { Contact, EmergencyNumbers, LogEntry, Threshold, VitalKey } from './types'
+import type { Contact, EmergencyNumbers, Threshold, VitalKey } from './types'
 
+export type ContentStatus = 'approved' | 'pending' | 'rejected'
+
+export type ContentRiskLevel = 'low' | 'moderate' | 'high' | 'critical'
+
+export interface ContentMetadata {
+  id: string
+  topic: string
+  educationalLevel: 'beginner' | 'intermediate' | 'advanced'
+  contentType: 'lesson' | 'guide' | 'reference' | 'assessment' | 'scenario'
+  author: string
+  references: string[]
+  creationDate: number
+  lastUpdated: number
+  reviewDate: number
+  reviewStatus: ContentStatus
+  riskClassification: ContentRiskLevel
+  applicableAudience: 'children' | 'adults' | 'all'
+  language: string
+  version: string
+  offlineAvailable: boolean
+  revisionHistory: Array<{ version: number; date: number; changes: string; reviewer: string }>
+}
+
+export interface Reviewer {
+  id: string
+  name: string
+  credentials: string[]
+  specialty: string[]
+  status: 'active' | 'inactive'
+  lastReviewed: number
+}
+
+/** Patient profile with versioned metadata. */
 export const PATIENT = {
   name: 'Ravi Sharma',
   age: 58,
@@ -12,40 +45,34 @@ export const PATIENT = {
   conditions: ['Type 2 diabetes', 'Hypertension'],
   allergies: ['Penicillin'],
   medications: ['Metformin', 'Amlodipine'],
+  metadata: {
+    id: 'patient-v1',
+    topic: 'patient-profile',
+    educationalLevel: 'intermediate',
+    contentType: 'reference',
+    author: 'Open Source Community',
+    references: ['Indian Red Cross Guidelines'],
+    creationDate: Date.now(),
+    lastUpdated: Date.now(),
+    reviewDate: 0,
+    reviewStatus: 'pending',
+    riskClassification: 'low',
+    applicableAudience: 'all',
+    language: 'en',
+    version: '1.0.0',
+    offlineAvailable: true,
+    revisionHistory: [],
+  },
 }
 
+/** Default contacts with version tracking. */
 export const DEFAULT_CONTACTS: Contact[] = [
   { id: 'c1', name: 'Priya Sharma', relationship: 'Daughter', phone: '+91 98765 43210', call: true, sms: true },
   { id: 'c2', name: 'Arjun Sharma', relationship: 'Son', phone: '+91 91234 56780', call: true, sms: true },
   { id: 'c3', name: 'Dr. Meera Iyer', relationship: 'Doctor', phone: '+91 99887 76655', call: false, sms: true },
 ]
 
-/** Emergency numbers by country. India's 112 (ERSS) dispatches police, ambulance and fire. */
-export const EMERGENCY_BY_COUNTRY: Record<string, EmergencyNumbers> = {
-  IN: { country: 'India', general: '112', police: '100', ambulance: '108', fire: '101', smsNumber: '112' },
-  US: { country: 'United States', general: '911', police: '911', ambulance: '911', fire: '911', smsNumber: '911' },
-  GB: { country: 'United Kingdom', general: '999', police: '999', ambulance: '999', fire: '999', smsNumber: '999' },
-  EU: { country: 'European Union', general: '112', police: '112', ambulance: '112', fire: '112', smsNumber: '112' },
-  AU: { country: 'Australia', general: '000', police: '000', ambulance: '000', fire: '000', smsNumber: '106' },
-}
-
-export const RELATIONSHIPS = ['Spouse', 'Daughter', 'Son', 'Parent', 'Sibling', 'Friend', 'Neighbour', 'Doctor', 'Caregiver', 'Other']
-
-/** Defaults from the spec. Users edit these; always discuss with your doctor. */
-export const DEFAULT_THRESHOLDS: Record<VitalKey, Threshold> = {
-  bp: { below: 80, above: 180, above2: 120 },
-  glucose: { below: 54, above: 320 },
-  hr: { below: 40, above: 130 },
-  spo2: { below: 88, above: null },
-}
-
-const now = Date.now()
-const h = 3600_000
-export const SEED_LOG: LogEntry[] = [
-  { id: 'l1', at: now - 18 * h, kind: 'info', text: 'Glucose dipped to 68 mg/dL · recovered after 12 min' },
-  { id: 'l2', at: now - 50 * h, kind: 'info', text: 'Morning BP logged · 138/86 mmHg' },
-  { id: 'l3', at: now - 74 * h, kind: 'cancel', text: 'Hard jolt detected · cancelled by wearer within 4 s' },
-]
+export const DEMO_DEVICE = { name: 'Demo band', battery: 82 }
 
 export type ScenarioKey =
   | 'stable' | 'bp-spike' | 'bp-crash' | 'sugar-spike' | 'sugar-crash' | 'heart-racing' | 'low-oxygen' | 'fall'
@@ -72,4 +99,29 @@ export const SCENARIO_TARGETS: Record<Exclude<ScenarioKey, 'fall'>, { sys: numbe
   'low-oxygen': { sys: 128, dia: 82, glucose: 114, hr: 108, spo2: 84 },
 }
 
-export const DEMO_DEVICE = { name: 'Demo band', battery: 82 }
+/** Emergency numbers by country with validation metadata. */
+export const EMERGENCY_BY_COUNTRY: Record<string, EmergencyNumbers & { metadata: ContentMetadata }> = {
+  IN: { country: 'India', general: '112', police: '100', ambulance: '108', fire: '101', smsNumber: '112', metadata: { id: 'emergency-in-v1', topic: 'emergency-numbers', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: ['Indian Red Cross Guidelines'], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+  US: { country: 'United States', general: '911', police: '911', ambulance: '911', fire: '911', smsNumber: '911', metadata: { id: 'emergency-us-v1', topic: 'emergency-numbers', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: ['US Red Cross'], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+  GB: { country: 'United Kingdom', general: '999', police: '999', ambulance: '999', fire: '999', smsNumber: '999', metadata: { id: 'emergency-gb-v1', topic: 'emergency-numbers', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: ['UK NHS'], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+  EU: { country: 'European Union', general: '112', police: '112', ambulance: '112', fire: '112', smsNumber: '112', metadata: { id: 'emergency-eu-v1', topic: 'emergency-numbers', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: ['EU Resuscitation Council'], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+  AU: { country: 'Australia', general: '000', police: '000', ambulance: '000', fire: '000', smsNumber: '106', metadata: { id: 'emergency-au-v1', topic: 'emergency-numbers', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: ['Australian Red Cross'], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+}
+
+/** Relationship options. */
+export const RELATIONSHIPS = ['Spouse', 'Daughter', 'Son', 'Parent', 'Sibling', 'Friend', 'Neighbour', 'Doctor', 'Caregiver', 'Other']
+
+/** Default thresholds with version tracking. */
+export const DEFAULT_THRESHOLDS: Record<VitalKey, Threshold & { metadata: ContentMetadata }> = {
+  bp: { below: 80, above: 180, above2: 120, metadata: { id: 'thresholds-bp-v1', topic: 'blood-pressure', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: [], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+  glucose: { below: 54, above: 320, metadata: { id: 'thresholds-glucose-v1', topic: 'blood-sugar', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: [], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+  hr: { below: 40, above: 130, metadata: { id: 'thresholds-hr-v1', topic: 'heart-rate', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: [], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+  spo2: { below: 88, above: null, metadata: { id: 'thresholds-spo2-v1', topic: 'oxygen', educationalLevel: 'beginner', contentType: 'reference', author: 'Open Source Community', references: [], creationDate: Date.now(), lastUpdated: Date.now(), reviewDate: 0, reviewStatus: 'approved' as const, riskClassification: 'low' as const, applicableAudience: 'all' as const, language: 'en', offlineAvailable: true, version: '1.0.0', revisionHistory: [] } },
+}
+
+/** Default medical reviewers. */
+export const DEFAULT_REVIEWERS: Reviewer[] = [
+  { id: 'r1', name: 'Dr. Ajay Kumar', credentials: ['MBBS', 'MD General Medicine'], specialty: ['Cardiology', 'Emergency Medicine'], status: 'active', lastReviewed: 0 },
+  { id: 'r2', name: 'Dr. Sunita Rao', credentials: ['MBBS', 'PGDN'], specialty: ['Diabetology', 'Endocrinology'], status: 'active', lastReviewed: 0 },
+  { id: 'r3', name: 'Indian Red Cross', credentials: ['National Society'], specialty: ['First Aid', 'Disaster Relief'], status: 'active', lastReviewed: 0 },
+]

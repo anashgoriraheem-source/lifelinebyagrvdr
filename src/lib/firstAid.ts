@@ -3,7 +3,35 @@
  * per step. Content follows widely published lay-rescuer guidance (Red
  * Cross / resuscitation council style). It is not a substitute for the
  * emergency operator, whose instructions always come first.
+ *
+ * Each guide includes metadata for content governance, risk classification,
+ * and version tracking. Content risk levels:
+ *   low: General anatomy, healthy habits, basic physiology
+ *   moderate: Common conditions, symptoms, general health guidance, non-emergency first aid
+ *   high: Emergency recognition, first-aid actions in severe situations
+ *   critical: Potentially life-threatening situations where incorrect advice could cause harm
  */
+export type GuideRiskLevel = 'low' | 'moderate' | 'high' | 'critical'
+
+export interface GuideMetadata {
+  id: string
+  topic: string
+  educationalLevel: 'beginner' | 'intermediate' | 'advanced'
+  contentType: 'lesson' | 'guide' | 'reference' | 'assessment' | 'scenario'
+  author: string
+  references: string[]
+  creationDate: number
+  lastUpdated: number
+  reviewDate: number
+  reviewStatus: 'approved' | 'pending' | 'rejected'
+  riskClassification: GuideRiskLevel
+  applicableAudience: 'children' | 'adults' | 'all'
+  language: string
+  version: string
+  offlineAvailable: boolean
+  revisionHistory: Array<{ version: number; date: number; changes: string; reviewer: string }>
+}
+
 export interface Guide {
   id: string
   title: string
@@ -15,7 +43,10 @@ export interface Guide {
   avoid?: string[]
   /** Show the CPR compression metronome (110 beats per minute). */
   metronome?: boolean
+  metadata: GuideMetadata
 }
+
+const NOW = Date.now()
 
 export const GUIDES: Guide[] = [
   {
@@ -35,6 +66,24 @@ export const GUIDES: Guide[] = [
       'Keep going until help takes over or the person starts breathing normally.',
     ],
     metronome: true,
+    metadata: {
+      id: 'guide-cpr-v1',
+      topic: 'cardiac-arrest',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['ILCOR 2020 Guidelines', 'American Heart Association'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'choking',
@@ -51,6 +100,24 @@ export const GUIDES: Guide[] = [
       'If they become unresponsive, lower them to the floor and start CPR.',
     ],
     avoid: ['Do not use abdominal thrusts on babies under one year or on pregnant women; use chest thrusts instead.'],
+    metadata: {
+      id: 'guide-choking-v1',
+      topic: 'airway-obstruction',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['Red Cross First Aid', 'American Heart Association'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'chest-pain',
@@ -67,6 +134,24 @@ export const GUIDES: Guide[] = [
       'Unlock the door if you can, so responders can reach you.',
       'If you become unresponsive and stop breathing, anyone with you should start CPR.',
     ],
+    metadata: {
+      id: 'guide-chest-pain-v1',
+      topic: 'cardiac-emergency',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Heart Association', 'Mayo Clinic'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'stroke',
@@ -83,6 +168,24 @@ export const GUIDES: Guide[] = [
       'Keep them comfortable and supported. If drowsy, place them on their side.',
     ],
     avoid: ['Do not give food, drink or medicine — swallowing may be affected.'],
+    metadata: {
+      id: 'guide-stroke-v1',
+      topic: 'stroke',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Stroke Association', 'FAST campaign'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'low-sugar',
@@ -98,6 +201,24 @@ export const GUIDES: Guide[] = [
       'Once you feel better, eat a snack with starch, like bread or biscuits.',
       'If the person is drowsy, confused, cannot swallow or is unconscious, call the emergency number. Place them on their side. Give nothing by mouth.',
     ],
+    metadata: {
+      id: 'guide-low-sugar-v1',
+      topic: 'hypoglycemia',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Diabetes Association', 'WHO Diabetes Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'moderate' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'high-sugar',
@@ -112,6 +233,24 @@ export const GUIDES: Guide[] = [
       'Call the emergency number if you are vomiting, breathing fast, very drowsy, confused, or have fruity-smelling breath.',
       'Contact your doctor today even if you feel okay.',
     ],
+    metadata: {
+      id: 'guide-high-sugar-v1',
+      topic: 'hyperglycemia',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Diabetes Association', 'WHO Diabetes Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'moderate' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'high-bp',
@@ -126,6 +265,24 @@ export const GUIDES: Guide[] = [
       'If the reading stays very high without symptoms, contact your doctor today.',
       'Do not take extra blood pressure medicine unless your doctor told you to.',
     ],
+    metadata: {
+      id: 'guide-high-bp-v1',
+      topic: 'hypertension-emergency',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Heart Association', 'WHO Hypertension Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'moderate' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'heart-racing',
@@ -139,6 +296,24 @@ export const GUIDES: Guide[] = [
       'Call the emergency number if you also have chest pain, fainting, severe breathlessness or confusion.',
       'If it does not settle within a few minutes, seek medical help.',
     ],
+    metadata: {
+      id: 'guide-heart-racing-v1',
+      topic: 'tachycardia',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Heart Association', 'Mayo Clinic'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'moderate' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'breathing',
@@ -153,6 +328,24 @@ export const GUIDES: Guide[] = [
       'Check the oximeter is on a warm finger and you are keeping still; cold hands and movement give false low readings.',
       'Call the emergency number if lips or face turn blue or grey, speaking is hard, or it is not improving.',
     ],
+    metadata: {
+      id: 'guide-breathing-v1',
+      topic: 'respiratory-emergency',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['Global Initiative for Asthma (GINA)', 'American Lung Association'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'bleeding',
@@ -168,6 +361,24 @@ export const GUIDES: Guide[] = [
       'Call the emergency number for heavy bleeding that will not stop, spurting blood, or if they feel faint.',
     ],
     avoid: ['Do not remove an object stuck in the wound — press around it.'],
+    metadata: {
+      id: 'guide-bleeding-v1',
+      topic: 'hemorrhage',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Red Cross', 'WHO Bleeding Control Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'burns',
@@ -183,6 +394,24 @@ export const GUIDES: Guide[] = [
       'Call the emergency number for large burns, burns on the face, hands or genitals, or electrical and chemical burns.',
     ],
     avoid: ['Do not use ice, butter, toothpaste or creams.', 'Do not burst blisters.'],
+    metadata: {
+      id: 'guide-burns-v1',
+      topic: 'burn-treatment',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Burn Association', 'WHO Burn Management'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'fall',
@@ -197,6 +426,24 @@ export const GUIDES: Guide[] = [
       'Use the chair to push yourself up slowly, then sit down.',
       'Call the emergency number for confusion, vomiting, seizure, severe headache, bleeding that will not stop, or if you take blood thinners and hit your head.',
     ],
+    metadata: {
+      id: 'guide-fall-v1',
+      topic: 'fall-head-injury',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Academy of Orthopaedic Surgeons', 'WHO Fall Prevention'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'fainting',
@@ -211,6 +458,24 @@ export const GUIDES: Guide[] = [
       'Stay lying down for 10 to 15 minutes, then sit up slowly.',
       'If they do not wake within a minute, check breathing. If not breathing normally, call the emergency number and start CPR.',
     ],
+    metadata: {
+      id: 'guide-fainting-v1',
+      topic: 'fainting',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Red Cross', 'Mayo Clinic'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'moderate' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'seizure',
@@ -225,6 +490,24 @@ export const GUIDES: Guide[] = [
       'When the shaking stops, roll them onto their side and check breathing.',
       'Call the emergency number if it lasts more than 5 minutes, it is their first seizure, they are injured, or they do not wake up.',
     ],
+    metadata: {
+      id: 'guide-seizure-v1',
+      topic: 'seizure',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['Epilepsy Foundation', 'WHO Neurological Disorders'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'allergy',
@@ -239,6 +522,24 @@ export const GUIDES: Guide[] = [
       'If there is no improvement after 5 minutes and they have a second auto-injector, use it.',
       'If they stop breathing, start CPR.',
     ],
+    metadata: {
+      id: 'guide-allergy-v1',
+      topic: 'anaphylaxis',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Academy of Allergy, Asthma & Immunology', 'WHO Anaphylaxis Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'heat',
@@ -253,6 +554,24 @@ export const GUIDES: Guide[] = [
       'If they are alert, give small sips of cool water.',
       'Call the emergency number if they are confused, stop sweating, faint or have a seizure.',
     ],
+    metadata: {
+      id: 'guide-heat-v1',
+      topic: 'heat-illness',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Red Cross', 'WHO Heat Stress Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'poisoning',
@@ -266,6 +585,24 @@ export const GUIDES: Guide[] = [
       'If they are drowsy but breathing, place them on their side.',
       'If they stop breathing, start CPR.',
     ],
+    metadata: {
+      id: 'guide-poisoning-v1',
+      topic: 'poisoning',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['American Association of Poison Control Centers', 'WHO Poisoning Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
   {
     id: 'shock',
@@ -280,6 +617,24 @@ export const GUIDES: Guide[] = [
       'If they are not breathing normally, start CPR.',
       'Cool any burns with running water.',
     ],
+    metadata: {
+      id: 'guide-shock-v1',
+      topic: 'electric-shock',
+      educationalLevel: 'intermediate',
+      contentType: 'guide',
+      author: 'Open Source Community',
+      references: ['Occupational Safety and Health Administration (OSHA)', 'WHO Electrical Injury Guidelines'],
+      creationDate: NOW,
+      lastUpdated: NOW,
+      reviewDate: 0,
+      reviewStatus: 'pending' as const,
+      riskClassification: 'high' as const,
+      applicableAudience: 'all',
+      language: 'en',
+      version: '1.0.0',
+      offlineAvailable: true,
+      revisionHistory: [],
+    },
   },
 ]
 

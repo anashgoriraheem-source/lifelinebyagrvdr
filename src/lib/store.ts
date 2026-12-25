@@ -1,5 +1,5 @@
 import { Store } from '@tanstack/react-store'
-import { DEFAULT_CONTACTS, DEFAULT_THRESHOLDS, EMERGENCY_BY_COUNTRY, SEED_LOG } from './fixtures'
+import { DEFAULT_CONTACTS, DEFAULT_THRESHOLDS, EMERGENCY_BY_COUNTRY } from './fixtures'
 import type {
   AlarmReason, AlarmState, Contact, LocationFix, LocationStatus, LogEntry, Reading, Threshold, VitalKey,
 } from './types'
@@ -31,7 +31,7 @@ const initial: AppState = {
   countryCode: 'IN',
   countdownSeconds: 15,
   alarm: { phase: 'idle', reason: null, startedAt: null, demo: false },
-  log: SEED_LOG,
+  log: [],
   location: { status: 'idle', fix: null, error: null },
   assistantOpen: false,
 }
