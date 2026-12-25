@@ -10,9 +10,7 @@ are subject to the user's settings and platform/provider availability; delivery
 is never guaranteed. Sensor capabilities and limits are documented in
 [docs/device-support.md](./docs/device-support.md).
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://lifelinebyagrvdr.lovable.app
+**Live app**: https://lifelinebyagrvdr.vercel.app/
 
 ## Two modes
 
